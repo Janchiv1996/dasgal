@@ -43,5 +43,6 @@ export function dash(content, quiet) {
   document.documentElement.append(el);
   el.animate([{ transform: 'translateX(-22vw)' }, { transform: 'translateX(112vw)' }], { duration: 640, easing: 'cubic-bezier(.35, .1, .6, 1)', fill: 'forwards' });
   setTimeout(() => el.remove(), 660);
-  for (const part of [content].flat().filter(Boolean)) part.animate([{ transform: 'translateX(46px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2, .8, .3, 1)' });
+  const room = part => Math.max(0, Math.min(46, document.documentElement.clientWidth - part.getBoundingClientRect().right));      // never past the edge of a phone
+  for (const part of [content].flat().filter(Boolean)) part.animate([{ transform: `translateX(${room(part)}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2, .8, .3, 1)' });
 }

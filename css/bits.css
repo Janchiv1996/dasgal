@@ -29,7 +29,7 @@
 .clip video { display: block; width: 100%; object-fit: cover; }
 .play { position: absolute; right: 14px; top: 14px; width: 54px; } .clip.on .play { display: none; }
 .clip .time { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgb(255 255 255 / .6); } .clip .time i { display: block; height: 100%; width: 0; background: var(--blue); }
-.clip .words { min-height: 4.4em; padding: 12px 20px; display: grid; align-content: center; background: var(--white); border: 3px solid var(--line); border-top: 0; border-radius: 0 0 24px 24px; font-weight: 700; text-align: center; text-wrap: balance; } .clip .words > * { display: contents; }
+.clip .words { min-height: 4.4em; padding: 12px 20px; display: grid; align-content: center; justify-items: center; background: var(--white); border: 3px solid var(--line); border-top: 0; border-radius: 0 0 24px 24px; font-weight: 700; text-align: center; text-wrap: balance; }
 .scene > svg { max-height: 300px; margin: auto; }
 .sticker img { display: block; width: 100%; height: auto; }
 .sticker.locked img { filter: brightness(0) opacity(.16); }

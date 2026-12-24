@@ -15,7 +15,7 @@ import { T } from '../../content/text.js';
 
 const L = T.lecture, SLOW = 0.85;                      // clips play a little slower here: there are words to read
 // a number stays with its unit, and "∆H < 0" stays on one line
-const rich = t => markup(t.replace(/(\d) (?=(?:кЖ|Ж|г|моль|дм³|см³|м³|K|°C|В|л|А|с|ГФА|жил)(?![а-яөү]))/g, '$1\u00a0').replace(/ ([<>]) /g, '\u00a0$1\u00a0'));
+const rich = t => markup(t.replace(/(\d) (?=(?:кЖ|Ж|г|моль|дм³|см³|м³|K|°C|В|л|А|с|ГФА|жил)(?![а-яөү]))/g, '$1\u00a0').replace(/ ([<>]) /g, '\u00a0$1\u00a0').replace(/([\d}]) · (?=\d)/g, '$1\u00a0·\u00a0'));
 const read = text => 1100 + Math.min(6500, plain(text).length * 58);      // how long a sentence stays before the next one, ms
 const clipTime = c => (c.long || 9) / SLOW * 1000 + 900;
 export const pagesOf = topic => [{ ask: topic.question, show: topic.art }, ...topic.lecture];

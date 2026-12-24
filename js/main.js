@@ -20,19 +20,20 @@ const root = document.getElementById('app');
 const go = where => { if (location.hash === '#' + where) show(); else location.hash = where; };
 let turn = 0;
 
-async function show() {
+async function show(again = false) {      // again: the same page once more, without the wave (another form on the sign-in page)
   const [route, ...args] = location.hash.slice(1).split('-'), r = ROUTES[route] || ROUTES.home, name = ROUTES[route] ? route : 'home', mine = ++turn;
   at({ screen: r.file, problem: null }); log('screen', location.hash || '#home');
   const load = (async () => {
-    try { return await (await import(`./screens/${r.file}.js`)).render({ route: name, args, go, redraw: show }); }
+    try { return await (await import(`./screens/${r.file}.js`)).render({ route: name, args, go, redraw: () => show(true) }); }
     catch (e) { fail(`js/screens/${r.file}.js`, e); return broken(); }
   })();
   const swap = page => {
     if (mine !== turn) return;       // the student has already gone somewhere else
     root.className = r.menu === undefined ? 'alone' : '';
     root.replaceChildren(...(r.menu === undefined ? [] : [menu(r.menu)]), h('main' + (r.file === 'home' || r.file === 'road' ? '' : '.page'), page));
-    scrollTo(0, 0);
+    if (again !== true) scrollTo(0, 0);
   };
+  if (again === true) return swap(await load);
   if (!root.querySelector('.start')) return sweep(load, swap);
   if (await hello() && mine === turn) sweep(load, swap); else swap(await load);      // the first screen
 }
@@ -44,7 +45,7 @@ async function hello() {
   return true;
 }
 
-addEventListener('hashchange', show);
+addEventListener('hashchange', () => show());
 addEventListener('error', e => fail(e.filename?.match(/js\/.*\.js/)?.[0] || 'js/main.js', e.error || e.message));
 addEventListener('unhandledrejection', e => fail('js/main.js', e.reason));
 addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.code === 'KeyE') { e.preventDefault(); askReport(); } });   // report from anywhere

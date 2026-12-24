@@ -13,7 +13,7 @@ export function clip(id, { auto = false, part = false } = {}) {
   const c = CLIPS[id];
   if (!c) throw new Error(`no clip "${id}" in content/clips.js`);
   const v = h('video', { src: `assets/clips/${c.file || id}.mp4`, poster: `assets/clips/${c.file || id}.jpg`, loop: true, playsinline: true, preload: auto ? 'auto' : 'none', style: { 'aspect-ratio': c.ratio || '720 / 450' } });
-  const bar = h('i'), words = c.say && h('p.words', { 'aria-live': 'off' });
+  const bar = h('i'), text = h('span'), words = c.say && h('p.words', { 'aria-live': 'off' }, text);
   const el = h('div.clip', { 'data-own': true }, h('button.film-button', { type: 'button', 'aria-label': `${T.clips.play}: ${c.mn} (${c.en})`, onclick: () => (v.paused ? v.play() : v.pause()) },
     v, svg(PLAY, 'play'), h('span.time', bar)), words);
   const stop = () => v.pause();
@@ -22,7 +22,7 @@ export function clip(id, { auto = false, part = false } = {}) {
     if (v.duration) bar.style.width = v.currentTime / v.duration * 100 + '%';
     if (!words) return;
     const n = c.say.findLastIndex(([at]) => v.currentTime >= at);
-    if (n !== shown && n >= 0) { shown = n; words.replaceChildren(...rich(c.say[n][1])); }
+    if (n !== shown && n >= 0) { shown = n; text.replaceChildren(...rich(c.say[n][1])); }
   };
   v.addEventListener('play', () => { if (!part) myTurn(stop); el.classList.add('on'); }); v.addEventListener('pause', () => el.classList.remove('on'));
   v.addEventListener('timeupdate', say); say();

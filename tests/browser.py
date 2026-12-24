@@ -30,7 +30,7 @@ D.forEach(([e,d,n],i)=>{if(hit(d,n))out.push('name on own circle: '+e.textConten
 def shot(p, name, full=True):
     if OUT: p.wait_for_timeout(500); p.screenshot(path=f'{OUT}/{name}.png', full_page=full)
 def fits(p, where):
-    w = p.evaluate('[document.documentElement.scrollWidth, innerWidth]'); check(w[0] <= w[1], f'{where}: page is wider than the screen {w}')
+    w = p.evaluate('[document.documentElement.scrollWidth, innerWidth]'); out = w[0] > w[1] and p.evaluate("[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 5).map(e => e.tagName + '.' + (e.className.baseVal ?? e.className))"); check(not out, f'{where}: page is wider than the screen {w}: {out}')
     small = p.evaluate('''[...document.querySelectorAll('main button, main a, nav a')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.height < 40 || r.width < (e.closest('.film-bar') ? 24 : 40)); }).map(e => e.textContent.trim().slice(0, 20))''')
     check(not small, f'{where}: too small to tap: {small}')
     cut = p.evaluate('''[...document.querySelectorAll('main *')].filter(e => e.children.length === 0 && e.textContent.trim() && !e.closest('svg, pre, .track') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline').map(e => e.textContent.trim().slice(0, 30))''')
@@ -130,7 +130,7 @@ with sync_playwright() as pw:
         q = new(b, w, hgt); open_(q, 'lesson-moles'); q.locator('.say .btn').click(); q.locator('.pick').nth(0).click(); q.locator('.pick').nth(1).click(); q.locator('.say .btn:not(.second)').click(); q.wait_for_timeout(150)      # leave a lesson at step 3, come back from the home page
         open_(q, 'home'); check('lesson-moles' in q.locator('.hero .btn').first.get_attribute('href'), 'the home page does not lead back to the lesson'); q.locator('.hero .btn').first.click(); q.wait_for_selector('.segments'); q.wait_for_timeout(200); check(q.locator('.slider').count() > 0, 'the lesson does not open where it was left')
         open_(p, 'practice-conc-prepare-4821'); one = p.locator('.ask').inner_text(); open_(p, 'practice-conc-prepare-4821'); check(one == p.locator('.ask').inner_text(), 'the same code gives another problem')
-        open_(p, 'login'); p.locator('.login .quiet').first.click(); p.wait_for_timeout(200); fits(p, tag + ' join'); p.locator('form .btn').click(); check(p.locator('.problem').inner_text() != '', 'empty form is accepted'); shot(p, tag + '-join')
+        open_(p, 'login'); p.locator('.login .quiet').first.click(); p.wait_for_timeout(200); fits(p, tag + ' join'); p.locator('form .btn').click(); p.wait_for_timeout(300); check(p.locator('.problem').inner_text() != '', 'empty form is accepted'); shot(p, tag + '-join')
 
     # the unit check: closed until the topics are finished, eight right of ten gives the scientist
     for tag, w, hgt in (('pc', 1280, 800), ('phone', 390, 844)):
