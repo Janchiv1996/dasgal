@@ -1,0 +1,30 @@
+# Unpacks update.zip if one was uploaded, runs the tests, puts the site online.
+name: site
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: site, cancel-in-progress: false }
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: unpack update.zip
+        run: |
+          if [ -f update.zip ]; then
+            unzip -oq update.zip && rm update.zip
+            if [ -f DELETED ]; then xargs -r -d '\n' rm -f < DELETED; rm DELETED; fi
+            git config user.name dasgal && git config user.email actions@users.noreply.github.com
+            git add -A && git commit -qm "$(node -p "'version ' + require('fs').readFileSync('js/core/config.js','utf8').match(/VERSION = '(.+?)'/)[1]")" && git push
+          fi
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tests/run.js
+      - run: mkdir _site && cp -r index.html assets content css js _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: d
+        uses: actions/deploy-pages@v4
