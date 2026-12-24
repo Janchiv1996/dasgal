@@ -1,5 +1,5 @@
 // Every number and switch that can be tuned. Change behaviour here first, before touching code.
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 
 // Server for accounts. null = progress stays on this device. See server/README.md
 export const SERVER = null; // { url: 'https://xxxx.supabase.co', key: 'publishable key' }

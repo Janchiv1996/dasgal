@@ -1,5 +1,7 @@
 # Дасгал: map
 
+Site: https://janchiv1996.github.io/dasgal/   Code: https://github.com/Janchiv1996/dasgal (public)
+
 Read this file first, then open only the file named below. No build step: the files are the app.
 
 ## Fixing something
@@ -62,6 +64,11 @@ Read this file first, then open only the file named below. No build step: the fi
 `node tests/run.js` prints only what is wrong and the file. `python3 tests/browser.py` opens every screen on a computer and phone size. `python3 tests/server.py` tries the database rules.
 The page `#debug` runs the content check, shows progress, last events and all drop faces. Ctrl+Shift+E opens the report anywhere.
 Raise VERSION in js/core/config.js.
+
+## Putting it online
+
+Any change on the main branch goes online in about a minute (.github/workflows/site.yml), but only if tests/run.js passes.
+Two ways: `git push`, or on github.com upload one `update.zip` with only the changed files in their folders; the workflow unpacks it. To delete files, put their paths in a file named `DELETED` inside the zip.
 
 ## Adding
 
