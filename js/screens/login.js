@@ -6,6 +6,7 @@ import { log } from '../core/log.js';
 import { drop } from '../ui/drop.js';
 import { button, link } from '../ui/bits.js';
 import { T } from '../../content/text.js';
+import { TT } from '../../content/text-teacher.js';
 
 const L = T.login;
 // the three forms: which boxes, what the button says, what it does
@@ -18,7 +19,7 @@ const LINKS = { login: L.enter, join: L.join, reset: L.forgot };
 let form = 'login';
 
 export function render({ go, redraw }) {
-  if (store.user) return h('div.login', drop('happy', { size: 110 }), h('h1', store.user.email), button(L.out, () => { logout(); go('home'); }, 'second'));
+  if (store.user) return h('div.login', drop('happy', { size: 110 }), h('h1', store.user.email), store.mine?.teacher && link(TT.title, '#teacher'), button(L.out, () => { logout(); go('home'); }, 'second'));
   const f = FORMS[form], fresh = form !== 'login', face = drop('happy', { size: 110 }), problem = h('p.problem', { 'aria-live': 'assertive' });
   const BOX = {
     name: [L.name, 'text', 'name', { maxlength: 60 }],
@@ -46,5 +47,5 @@ export function render({ go, redraw }) {
 
   return h('div.login', face, h('h1', f.title), !net.online() && h('p.note', L.off), f.note && h('p.note', f.note), el,
     h('div.row', f.more.map(id => h('button.quiet', { type: 'button', onclick: () => { form = id; redraw(); } }, LINKS[id]))),
-    link(L.guest, '#home', 'plain'));
+    link(L.guest, '#home', 'plain'), link(TT.title, '#teacher', 'plain'));
 }

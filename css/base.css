@@ -20,6 +20,7 @@ button { cursor: pointer; }
 .btn:hover { filter: brightness(1.05); }
 .btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--green-edge); }
 .btn.second { background: var(--white); color: var(--blue-text); box-shadow: 0 5px 0 var(--line); border: 2px solid var(--line); } .btn.second:active { box-shadow: 0 0 0 var(--line); }
+.btn[hidden] { display: none; }
 .btn.off { background: var(--track); color: #7A8699; box-shadow: none; transform: translateY(5px); }  /* waits for an answer */
 .plain, .quiet { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--blue-text); font-weight: 700; text-decoration: none; }
 .plain:hover, .quiet:hover { text-decoration: underline; }

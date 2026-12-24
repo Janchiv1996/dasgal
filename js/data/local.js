@@ -10,6 +10,10 @@ export const loadState = user => read(key(user));
 export const saveState = (user, state) => write(key(user), state);
 export const clearState = user => drop(key(user));
 
+// the class, its assignments and closed units, as the server gave them last: they also count without internet
+export const loadClass = user => read(key(user) + ':class');
+export const saveClass = (user, mine) => write(key(user) + ':class', mine);
+
 // answers waiting to be sent to the server
 export const loadQueue = user => read(key(user) + ':queue') || [];
 export const saveQueue = (user, list) => write(key(user) + ':queue', list.slice(-500));

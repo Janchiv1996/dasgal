@@ -12,7 +12,7 @@ import { sweep } from './ui/whoosh.js';
 // route name -> file in js/screens/, and which menu item is lit. No menu = full attention (lesson, practice)
 const ROUTES = {
   home: { file: 'home', menu: 'home' }, chem: { file: 'road', menu: 'chem' }, bio: { file: 'road', menu: 'bio' }, review: { file: 'review', menu: 'review' }, mistakes: { file: 'mistakes', menu: 'mistakes' },
-  clips: { file: 'clips', menu: 'clips' }, sounds: { file: 'sounds', menu: '' }, stickers: { file: 'stickers', menu: 'stickers' }, login: { file: 'login', menu: 'login' }, debug: { file: 'debug', menu: '' },
+  clips: { file: 'clips', menu: 'clips' }, sounds: { file: 'sounds', menu: '' }, teacher: { file: 'teacher', menu: 'teacher' }, stickers: { file: 'stickers', menu: 'stickers' }, login: { file: 'login', menu: 'login' }, debug: { file: 'debug', menu: '' },
   lesson: { file: 'lesson' }, practice: { file: 'practice' }, fix: { file: 'practice' }, check: { file: 'check' },
 };
 

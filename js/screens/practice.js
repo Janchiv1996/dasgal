@@ -18,9 +18,11 @@ import { party } from '../ui/party.js';
 import { giveUp } from '../ui/giveup.js';
 import { lectureButton, lectureWindow } from '../ui/lecture-window.js';
 import { dash } from '../ui/whoosh.js';
+import { locked } from '../ui/locked.js';
 import { T } from '../../content/text.js';
 
 export async function render({ route, args: [id, a, b], go }) {
+  const shut = route === 'practice' && locked(id); if (shut) return shut;
   const topic = await loadTopic(id), fix = route === 'fix' ? a : null, page = h('div.focus.practice');
   if (fix && !topic.mistakes[fix]) throw new Error(`no mistake "${fix}" in content/${id}/mistakes.js`);
   let lastKind = null, stuck = { kind: null, wrong: 0 }, row = 0;      // wrong answers in this kind of problem, wrong answers in a row

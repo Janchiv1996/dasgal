@@ -23,7 +23,7 @@ const files = [...walk('js'), ...walk('content'), ...walk('css')], all = Object.
 const MAY = {                       // which folders a folder may use
   'js/core': ['js/core'], 'js/brain': ['js/core', 'js/brain', 'content'], 'js/data': ['js/core', 'js/brain', 'js/data'],
   'js/home': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/steps', 'content'], 'js/ui': ['js/core', 'js/brain', 'js/data', 'js/ui', 'content'], 'js/steps': ['js/core', 'js/brain', 'js/ui', 'content'],
-  'js/screens': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/steps', 'js/home', 'content'], content: ['content', 'js/core/num.js'],
+  'js/screens': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/steps', 'js/home', 'js/teacher', 'content'], 'js/teacher': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/teacher', 'content'], content: ['content', 'js/core/num.js'],
 };
 for (const [f, text] of Object.entries(all)) {
   if (statSync(join(root, f)).size > 15000) bad.push(`${f} is over 15 KB: split it`);
@@ -74,6 +74,16 @@ for (const u of UNITS) { const plan = checkPlan(await Promise.all(u.topics.map(l
 const both = merge(r.state, play(P.empty(), [{ topic: 'moles' }], T0 + 5).state);
 same([both.topics.conc.done, both.topics.moles.tries, merge(null, null).topics], [true, 1, {}], 'merge.js: two devices');
 same(merge(r.state, r.state), r.state, 'merge.js: same thing twice');
+
+/* ---- assignments, locks, numbers for the teacher ---- */
+{ const K = await use('js/brain/tasks.js'), C = await use('js/brain/classroom.js'), at = d => new Date(T0 + d * DAY).toISOString(), st = play(P.empty(), many(Math.ceil(SCORE.done / SCORE.gain[1]))).state;
+  const task = (topics, due, lock, target = 80) => ({ id: 'a', topics, target, due: at(due), lock }), mine = (tasks, closed = []) => ({ tasks, closed }), why = (m, topic, unit, s = st) => K.closedBy(m, s, T0, topic, unit);
+  same([K.reached('conc', 80, st), K.reached('conc', 100, st), K.reached('moles', 80, st)], [true, false, false], 'tasks.js: what counts as done');
+  same([why(mine([task(['moles'], 3, 'late')]), 'atom', 'matter'), why(mine([task(['moles'], -1, 'late')]), 'atom', 'matter'), why(mine([task(['moles'], -1, 'late')]), 'moles', 'mole'), why(mine([task(['moles'], 3, 'now')]), 'atom', 'matter'), why(mine([task(['conc'], -1, 'now')]), 'atom', 'matter'), why(mine([task(['moles'], -1, 'no')]), 'atom', 'matter')], [null, 'task', null, 'task', null, null], 'tasks.js: when other topics are locked');
+  same([why(mine([], ['matter']), 'atom', 'matter'), why(mine([task(['atom'], 3, 'no')], ['matter']), 'atom', 'matter'), why({ teacher: true, ...mine([], ['matter']) }, 'atom', 'matter'), why(null, 'atom', 'matter'), why(mine([task(['moles'], 3, 'now')]), null, 'matter')], ['unit', null, null, null, 'task'], 'tasks.js: units the teacher closed');
+  const kid = (id, solved, correct, extra = {}) => ({ id, name: id, solved, correct, days: 1, last: at(-1), topics: st.topics, stickers: st.stickers, ...extra }), data = { students: [kid('a', 10, 9), kid('b', 20, 5), kid('c', 0, 0, { last: null, topics: null, stickers: null })], tasks: [task(['conc'], -1, 'no')], days: [{ day: '2026-12-20', solved: 30, correct: 14, students: 2 }] };
+  same(C.attention(data, T0).map(x => x.student.id + x.why), ['clate', 'bwrong'], 'classroom.js: who needs help'); const t = C.totals(data); same([t.active, t.students, t.solved, t.right], [2, 3, 30, 47], 'classroom.js: totals');
+  const days = C.everyDay(data.days, 7, '2026-12-25'); same([days.length, days[0].day, days[1].solved, days[6].solved], [7, '2026-12-19', 30, 0], 'classroom.js: every day of the week'); const g = C.progressOf(data.tasks[0], data.students, T0); same([g.done.length, g.open.map(r => r.student.id)], [2, ['c']], 'classroom.js: an assignment'); }
 
 /* ---- 4b. typed answers ---- */
 const { judge, numberOf } = await use('js/brain/judge.js'), { build } = await use('js/brain/problem.js');

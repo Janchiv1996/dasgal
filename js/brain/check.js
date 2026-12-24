@@ -73,10 +73,10 @@ function checkLesson(topic, bad) {
   });
 }
 
-// the lecture: 4 to 6 pages, one film, short sentences, three points at the end
+// the lecture: 3 to 8 pages, with films, short sentences, three points at the end
 function checkLecture(topic, bad) {
   const L = topic.lecture, say = (i, t) => bad.push(`content/${topic.id}/lecture.js page ${i + 1}: ${t}`);
-  if (L.length < 3 || L.length > 6) say(L.length - 1, `the lecture has ${L.length} pages, wanted 3 to 6`);
+  if (L.length < 3 || L.length > 8) say(L.length - 1, `the lecture has ${L.length} pages, wanted 3 to 8`);
   if (L.at(-1)?.sum?.length !== 3) say(L.length - 1, 'the last page needs sum with three points');
   L.forEach((p, i) => {
     const text = [p.big, ...(p.say || p.sum || CLIPS[p.clip]?.say?.map(x => x[1]) || [])].filter(Boolean).map(plain);

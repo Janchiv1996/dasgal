@@ -12,6 +12,7 @@ import { play } from '../ui/sound.js';
 import { STUCK } from '../core/config.js';
 import { lectureButton } from '../ui/lecture-window.js';
 import { dash } from '../ui/whoosh.js';
+import { locked } from '../ui/locked.js';
 import { T } from '../../content/text.js';
 import predict from '../steps/predict.js';
 import explore from '../steps/explore.js';
@@ -23,6 +24,7 @@ import molecule from '../steps/molecule.js';
 const STEPS = { lecture, molecule, predict, explore, link, solve };
 
 export async function render({ args: [id], go }) {
+  const shut = locked(id); if (shut) return shut;
   const topic = await loadTopic(id), steps = topic.lesson, page = h('div.focus.lesson');
   const p = store.state.place, seen = !!store.state.lessons[id];
   let at = p?.topic === id && p.step > 0 && p.step < steps.length && !seen ? p.step : 0;   // go on where the student stopped

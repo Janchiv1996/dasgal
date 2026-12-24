@@ -56,5 +56,15 @@ export const pushState = (s, state) => call('/rest/v1/dg_progress?on_conflict=st
 export const pushAnswers = (s, list) => call('/rest/v1/dg_answers?on_conflict=id', {
   token: s.token, body: list.map(a => ({ ...a, student: s.id })), headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } });
 
-/* ---- class goal: { class, solved, goal } ---- */
-export const classGoal = s => call('/rest/v1/rpc/dg_class_goal', { token: s.token, body: {} });
+/* ---- the class: { teacher, student, class, solved, goal, closed: [units], tasks: [...] }, see server/teacher.sql ---- */
+const ask = (s, name, body = {}) => call('/rest/v1/rpc/' + name, { token: s.token, body });
+export const myClass = s => ask(s, 'dg_my_class');
+
+/* ---- for teachers. The server gives a class only to its own teacher ---- */
+export const becomeTeacher = (s, code, name) => ask(s, 'dg_become_teacher', { p_code: code, p_name: name });
+export const teacherClasses = s => ask(s, 'dg_teacher_classes');
+export const teacherData = (s, cls, days) => ask(s, 'dg_teacher_data', { p_class: cls, p_days: days });
+export const setClass = (s, c) => ask(s, 'dg_class_set', { p_class: c.id, p_goal: c.goal, p_closed: c.closed, p_open: c.open });
+export const resetCode = (s, student) => ask(s, 'dg_teacher_reset', { p_student: student });
+export const addTask = (s, task) => call('/rest/v1/dg_tasks', { token: s.token, body: task, headers: { Prefer: 'return=minimal' } });
+export const dropTask = (s, id) => call(`/rest/v1/dg_tasks?id=eq.${id}`, { method: 'DELETE', token: s.token, headers: { Prefer: 'return=minimal' } });

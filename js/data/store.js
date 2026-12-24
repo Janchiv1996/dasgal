@@ -6,12 +6,14 @@ import { merge } from '../brain/merge.js';
 import { empty, answer, lessonDone, mark, unitPassed } from '../brain/progress.js';
 import { log, fail } from '../core/log.js';
 
-export const store = { state: empty(), user: null, goal: null, sending: false };
+// mine: the class with its goal, assignments and closed units (js/brain/tasks.js), null for a guest
+export const store = { state: empty(), user: null, mine: null, sending: false };
 let timer = 0;
 
 export async function open() {
   store.user = net.online() ? await net.session() : null;
   store.state = { ...empty(), ...local.loadState(store.user?.id) };
+  store.mine = store.user && local.loadClass(store.user.id);
   if (store.user) await sync();
   log('open', store.user ? 'account' : 'guest');
 }
@@ -26,7 +28,7 @@ export async function login(session, bringGuest) {
 }
 export function logout() {
   net.logout();
-  store.user = null; store.goal = null;
+  store.user = null; store.mine = null;
   store.state = { ...empty(), ...local.loadState(null) };
 }
 
@@ -59,7 +61,10 @@ export async function sync() {
   store.sending = true;
   try {
     store.user = (await net.session()) || store.user;
-    const me = store.user, theirs = await net.pullState(me);
+    const me = store.user;
+    store.mine = await net.myClass(me); local.saveClass(me.id, store.mine);
+    if (!store.mine.student) return void log('synced', 'teacher');        // a teacher's own practice stays on the device
+    const theirs = await net.pullState(me);
     if (theirs) { store.state = merge(store.state, theirs); save(); }
     await net.pushState(me, store.state);
     const queue = local.loadQueue(me.id);
@@ -68,7 +73,7 @@ export async function sync() {
       const sent = new Set(queue.map(a => a.id));
       local.saveQueue(me.id, local.loadQueue(me.id).filter(a => !sent.has(a.id)));
     }
-    store.goal = await net.classGoal(me);
+    if (queue.length) store.mine = await net.myClass(me);      // the class goal with these answers
     log('synced');
   } catch (e) {
     if (e.code === 'net') log('offline'); else fail('js/data/store.js', e);

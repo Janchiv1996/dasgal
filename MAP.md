@@ -44,7 +44,8 @@ Read this file first, then open only the file named below. No build step: the fi
 | Drawings: plot, bars, profile, levels, chain, benzene, beadchain, cups, tower | js/ui/scenes-graph.js |
 | Particles in a drawing cut into each other | js/ui/scatter.js |
 | Biology drawings: enzyme, cells, kidney filter, nephron | js/ui/scenes-bio.js |
-| Answer buttons, solution list, dots | js/ui/bits.js, css/bits.css |
+| Dates in words | js/ui/when.js |
+| Answer buttons, solution list, dots, padlock | js/ui/bits.js, css/bits.css |
 | 3D molecules: turning, colours, size of atoms | js/ui/molecule.js, js/steps/molecule.js, looks: css/film.css |
 | 3D molecules: a new one, real shapes | tools/molecules.py makes content/molecules.js |
 | Clip player on the clips page | js/ui/clip.js |
@@ -86,8 +87,14 @@ Read this file first, then open only the file named below. No build step: the fi
 | Sign in page | js/screens/login.js, css/lists.css |
 | Colours, letters, main button, page width | css/base.css |
 | Progress not saved, not sent | js/data/store.js, then js/data/local.js |
+| Teacher page: frame, class and tab buttons, the teacher code form | js/screens/teacher.js, looks: css/teacher.css, words: content/text-teacher.js |
+| Teacher page: one tab | js/teacher/look.js (overview), js/teacher/kids.js, js/teacher/topics.js (score table), js/teacher/mistakes.js, js/teacher/tasks.js (assignments), js/teacher/set.js (code, goal, closed units); tiles, day chart, tables: js/teacher/parts.js |
+| Teacher page: a wrong number, who needs help | js/brain/classroom.js, then server/teacher.sql (dg_teacher_data) |
+| An assignment counted as done or late wrongly, what is locked | js/brain/tasks.js |
+| The "locked" page, the assignment cards on the home page | js/ui/locked.js, js/home/tasks.js |
+| Teacher requests to the server | js/data/teacher.js, js/data/online.js |
 | Accounts, server errors | js/data/online.js, then server/account.ts |
-| Database tables, who may see what, class goal count, reset codes | server/schema.sql, how to switch on: server/README.md |
+| Database tables, who may see what, class goal count, reset codes | server/schema.sql, for teachers: server/teacher.sql, how to switch on: server/README.md |
 | Fractions, bold, red and blue words in texts | js/core/rich.js |
 | Random numbers, number format | js/core/num.js |
 | Error log and the report text | js/core/log.js |
@@ -97,7 +104,7 @@ Read this file first, then open only the file named below. No build step: the fi
 
 ## After a change
 
-`node tests/run.js` prints only what is wrong and the file. `python3 tests/browser.py` opens every screen on a computer and phone size. `python3 tests/server.py` tries the database rules.
+`node tests/run.js` prints only what is wrong and the file. `python3 tests/browser.py` opens every screen on a computer and phone size. `python3 tests/teacher.py` tries the teacher page, assignments and locks. `python3 tests/server.py` tries the database rules.
 The page `#debug` runs the content check, shows progress, last events and all drop faces. Ctrl+Shift+E opens the report anywhere.
 Raise VERSION in js/core/config.js.
 

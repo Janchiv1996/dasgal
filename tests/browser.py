@@ -233,7 +233,7 @@ with sync_playwright() as pw:
         if 'dg_progress' in u and m == 'GET': return send([{'state': db['state']}] if db['state'] else [])
         if 'dg_progress' in u: db['state'] = body['state']; return send(None, 201)
         if 'dg_answers' in u: db['answers'] += body; return send(None, 201)
-        send({'class': '10-1', 'goal': 500, 'solved': 41})
+        send({'class': '10-1', 'goal': 500, 'solved': 41, 'student': True, 'teacher': False, 'closed': [], 'tasks': []})
     def online():
         p = new(b, 390, 844); p.ok_to_fail = 1; p.route('https://pretend.server/**', server)
         cfg = re.sub(r'(?m)^export const SERVER = .*$', "export const SERVER = { url: 'https://pretend.server', key: 'k' };", open(ROOT + '/js/core/config.js').read())

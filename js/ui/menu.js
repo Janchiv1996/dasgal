@@ -4,6 +4,7 @@ import { gear } from './settings.js';
 import { store } from '../data/store.js';
 import { openMistakes, dueTopics } from '../brain/progress.js';
 import { T } from '../../content/text.js';
+import { TT } from '../../content/text-teacher.js';
 
 const icon = d => svg(`<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`);
 const ITEMS = [
@@ -21,4 +22,5 @@ export const menu = active => h('header.menu', h('div.in', logo(),
     const n = it.count?.() || 0;
     return h('a.item', { href: '#' + it.id, 'aria-current': it.id === active ? 'page' : null }, icon(it.d), h('span', T.menu[it.id]), n > 0 && h('b.count', n));
   })),
+  store.mine?.teacher && h('a.me.for-teacher', { href: '#teacher', 'aria-current': active === 'teacher' ? 'page' : null }, h('span', TT.menu)),
   h('a.me', { href: '#login' }, h('span', store.user ? store.user.email : T.login.title)), gear()));

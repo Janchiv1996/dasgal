@@ -16,11 +16,13 @@ import { drop } from '../ui/drop.js';
 import { giveUp } from '../ui/giveup.js';
 import { lectureWindow } from '../ui/lecture-window.js';
 import { dash } from '../ui/whoosh.js';
+import { locked } from '../ui/locked.js';
 import { T } from '../../content/text.js';
 
 export async function render({ args: [id], go, redraw }) {
   const unit = UNITS.find(u => u.id === id);
   if (!unit) throw new Error(`no unit "${id}" in content/road/`);
+  const shut = locked(null, id); if (shut) return shut;
   const page = h('div.focus.practice.unit-check');
   if (!unitOpen(id, store.state.stickers)) { page.append(top([]), h('div.empty', sticker(unitBadge(id), false), h('p', T.unitCheck.locked), link(T.road.open, '#' + unit.subject))); return page; }
   const topics = await Promise.all(unit.topics.map(loadTopic)), plan = checkPlan(topics), marks = [];

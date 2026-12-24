@@ -35,3 +35,6 @@ export const sticker = (s, got) => h('figure.sticker' + (got ? '' : '.locked'),
 
 // the X that leaves a lesson or practice
 export const closeX = () => h('a.close', { href: '#home', 'aria-label': T.back }, svg('<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 3 L19 19 M19 3 L3 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'));
+
+// a small padlock: closed topics, assignments with a lock
+export const lock = () => svg('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor"/><path d="M8 10 V7.500 A4 4 0 0 1 16 7.500 V10" fill="none" stroke="currentColor" stroke-width="2.600"/></svg>', 'lock');

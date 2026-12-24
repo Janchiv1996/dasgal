@@ -57,12 +57,17 @@ export function film(p, o, mistake) {
   const at = { shot: -1, beat: 0, done: false, pic: null }; let playing = false, timer = 0, beats = [], stopGlide = null;
 
   function draw(i) {                               // the picture that belongs to shot i
-    if (!pics) { if (clipId && !at.clip) { const c = clip(clipId); picture.firstChild.append(c); at.clip = c.querySelector('video'); } return; }
+    const stage = picture.firstChild;
+    if (clipId && (!pics || (i === 0 && !right))) {      // the clip of the mistake first, then the drawings of this problem
+      if (!at.box) { at.box = clip(clipId, { part: true }); at.clip = at.box.querySelector('video'); at.clip.loop = !pics; }
+      if (!at.box.isConnected) { stopGlide?.(); stage.replaceChildren(at.box); } return;
+    }
+    if (at.box?.isConnected) { at.clip.pause(); stage.replaceChildren(); at.pic = null; }
     const k = Math.min(pics.length - 1, right ? i + 1 : i), next = pics[Math.max(0, k)];
     stopGlide?.(); stopGlide = tween(picture.firstChild, at.pic || pics[0], next, calm() ? 0 : 900); at.pic = next;
   }
   function open(i) {
-    const s = shots[i]; at.shot = i; at.beat = 0; at.done = false;
+    const s = shots[i]; at.shot = i; at.beat = 0; at.done = false; at.seen = -1;
     add(clear(title), [s.title, s.en && h('span.en', ` (${s.en})`)]); const kids = s.make().filter(Boolean); add(clear(words), kids);
     words.className = 'film-words' + (s.cls || '').replace('.', ' ');
     beats = kids.flatMap(k => [...k.querySelectorAll('.piece')].length ? [...k.querySelectorAll('.piece')] : [k]);
@@ -72,7 +77,7 @@ export function film(p, o, mistake) {
   }
   const time = b => 900 + Math.min(4200, b.textContent.length * 48);
   function run() {
-    myTurn(stopAll); playing = true; show(); if (at.clip && !calm()) at.clip.play().catch(() => {});
+    myTurn(stopAll); playing = true; show(); if (at.box?.isConnected && !calm()) at.clip.play().catch(() => {});
     if (calm()) { beats.forEach(b => b.classList.add('on')); at.beat = beats.length; at.done = at.shot === shots.length - 1; return pause(); }        // less motion: every part stands still, the student clicks on
     clearTimeout(timer); timer = setTimeout(tick, 250);
   }
@@ -80,6 +85,7 @@ export function film(p, o, mistake) {
     if (!el.isConnected) return void (playing = false);
     if (!playing) return;
     if (at.beat < beats.length) { const b = beats[at.beat++]; b.classList.add('on'); if (at.shot > 0 || right) nodes[shots[at.shot].at]?.classList.toggle('told', at.beat === beats.length); sound('step'); timer = setTimeout(tick, time(b)); return; }
+    if (pics && at.box?.isConnected && !at.clip.ended && !at.clip.error && at.clip.currentTime > (at.seen ?? -1)) { at.seen = at.clip.currentTime; timer = setTimeout(tick, 400); return; }      // let the clip of the mistake end
     if (at.shot < shots.length - 1) { open(at.shot + 1); timer = setTimeout(tick, 350); return; }
     at.done = true; pause();
   }

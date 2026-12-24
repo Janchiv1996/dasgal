@@ -8,16 +8,18 @@ import { has, unitBadge, unitOpen, pending, isFull } from '../brain/badges.js';
 import { scene } from '../ui/scenes.js';
 import { drop } from '../ui/drop.js';
 import { play } from '../ui/sound.js';
-import { sticker, link } from '../ui/bits.js';
+import { sticker, link, lock } from '../ui/bits.js';
+import { whyClosed, wayTo } from '../ui/locked.js';
+import { holding } from '../brain/tasks.js';
 import { T } from '../../content/text.js';
 
 const WAVE = 22, GAP = 30, R = 71, AROUND = Math.round(2 * Math.PI * R);      // every second topic stands lower; room under a name; the ring round a topic
 
 function stop(id, now) {
-  const t = TOPICS[id], s = topicOf(store.state, id), done = !!store.state.stickers[id], share = Math.min(1, s.score / SCORE.done), here = id === now.topic;
-  const inside = [h('span.disc', scene(t.art), svg(`<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" fill="none" stroke="#E6EBF2" stroke-width="12"/>${share ? `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${done ? '#2ED158' : '#1E7BFF'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.round(AROUND * share)} 999" transform="rotate(-90 80 80)"/>` : ''}</svg>`, 'around'), done && (isFull(id, store.state) ? h('b.tick.star', { title: T.party.full }, '★') : h('b.tick', '✓'))),
+  const t = TOPICS[id], s = topicOf(store.state, id), done = !!store.state.stickers[id], share = Math.min(1, s.score / SCORE.done), here = id === now.topic, shut = whyClosed(id);
+  const inside = [h('span.disc', scene(t.art), svg(`<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" fill="none" stroke="#E6EBF2" stroke-width="12"/>${share ? `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${done ? '#2ED158' : '#1E7BFF'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.round(AROUND * share)} 999" transform="rotate(-90 80 80)"/>` : ''}</svg>`, 'around'), done && (isFull(id, store.state) ? h('b.tick.star', { title: T.party.full }, '★') : h('b.tick', '✓')), shut && h('b.tick.shut-mark', lock())),
     h('span.name', h('strong', t.mn), h('span.en', `(${t.en})`), !t.ready && h('small', T.home.soon))];
-  const cls = 'stop' + (done ? '.done' : '') + (here ? '.here' : '') + (t.ready ? '' : '.soon');
+  const cls = 'stop' + (done ? '.done' : '') + (here ? '.here' : '') + (t.ready ? '' : '.soon') + (shut ? '.closed' : '');
   const el = t.ready ? h('a.' + cls, { href: (store.state.lessons[id] ? '#practice-' : '#lesson-') + id }, inside) : h('div.' + cls, inside);
   if (here) el.firstChild.append(h('span.me-here', drop('happy', { size: 64 })));
   return el;
@@ -25,7 +27,7 @@ function stop(id, now) {
 
 // the last stop of a unit: the check, with the scientist waiting on it
 function checkStop(u, now) {
-  const done = store.state.stickers, got = has('unit:' + u.id, done), open = unitOpen(u.id, done), here = now.check === u.id;
+  const done = store.state.stickers, got = has('unit:' + u.id, done), open = unitOpen(u.id, done) && !whyClosed(null, u.id), here = now.check === u.id;
   const inside = [h('span.disc', h('span.scene', sticker(unitBadge(u.id), got)), got && h('b.tick', '✓')), h('span.name', h('strong', T.unitCheck.title), h('small', T.unitCheck.line))];
   const cls = 'stop.exam' + (got ? '.done' : '') + (here ? '.here' : '') + (open ? '' : '.shut');
   const el = open ? h('a.' + cls, { href: '#check-' + u.id }, inside) : h('div.' + cls, { title: T.unitCheck.locked }, inside);
@@ -70,7 +72,9 @@ function unit(u, i, now, open) {
 
 export function render({ route }) {
   const units = unitsOf(route), wait = pending(store.state.stickers), now = resume(readyIn(route), store.state), ids = units.flatMap(u => u.topics), done = ids.filter(id => store.state.stickers[id]).length;
-  if (wait?.subject === route) { now.check = wait.id; now.topic = null; now.started = true; now.href = '#check-' + wait.id; }
+  const first = holding(store.mine, store.state, Date.now()).flatMap(t => t.left).find(t => TOPICS[t]?.subject === route);
+  if (first) Object.assign(now, { topic: first, started: true, href: wayTo(first) });       // the assignment that keeps the rest closed
+  else if (wait?.subject === route) { now.check = wait.id; now.topic = null; now.started = true; now.href = '#check-' + wait.id; }
   const name = now.check ? [h('span', wait.mn), h('strong', T.unitCheck.title)] : [h('span', T.road.now), h('strong', TOPICS[now.topic].mn)];
   // one unit is open at a time, so the page stays short
   const open = (el, byHand) => { const on = !el.classList.contains('open'); rows.forEach(r => r.set(r === el && on)); if (byHand) play(on ? 'open' : 'close'); if (byHand && on) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 330); };
