@@ -1,6 +1,7 @@
 // Turns a problem recipe from content/<topic>/problems.js into a finished problem.
 import { rng, fmt } from '../core/num.js';
-import { SCORE } from '../core/config.js';
+import { SCORE, TYPED } from '../core/config.js';
+import { entryOf } from './judge.js';
 
 const show = v => (typeof v === 'number' ? fmt(v) : String(v));
 
@@ -16,10 +17,11 @@ export function build(topic, kind, seed) {
     for (const [mistake, value] of Object.entries(p.wrong)) for (const x of [value].flat()) options.push({ value: x, mistake });
     const texts = options.map(o => show(o.value));
     if (new Set(texts).size < options.length) continue;   // two answers look the same: roll other numbers
+    const list = r.shuffle(options.map((o, n) => ({ text: texts[n], mistake: o.mistake, right: o.mistake === null })));
     return {
       code: `${topic.id}-${kind}-${seed}`, topic: topic.id, kind, seed, level: recipe.level,
       ask: p.ask, given: p.given, steps: p.steps, unit: p.unit || '', answer: show(p.answer),
-      options: r.shuffle(options.map((o, n) => ({ text: texts[n], mistake: o.mistake, right: o.mistake === null }))),
+      options: list, entry: recipe.level > 3 || seed % TYPED.of < TYPED.typed ? entryOf(p.ask, p.unit || '', list) : null,       // entry: the student types the answer
     };
   }
   throw new Error(`problem "${kind}" in content/${topic.id}/problems.js never gives different answers`);

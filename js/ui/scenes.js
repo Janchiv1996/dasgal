@@ -75,3 +75,13 @@ export function scene(s) {
   return svg(`<svg viewBox="0 0 220 250" aria-hidden="true">${draw(s)}</svg>`, 'scene');
 }
 export const sceneKinds = Object.keys(ALL);
+
+// a drawing that glides from picture a to picture b: numbers move, everything else changes at once. Gives back a function that stops it
+const between = (a, b, k) => (typeof b === 'number' && typeof a === 'number' ? (Number.isInteger(a) && Number.isInteger(b) && Math.abs(b - a) < 60 ? Math.round(a + (b - a) * k) : a + (b - a) * k)
+  : Array.isArray(b) && Array.isArray(a) ? b.map((x, i) => between(a[i] ?? x, x, k)) : b);
+export function tween(place, a, b, ms) {
+  const draw = k => place.replaceChildren(scene(Object.fromEntries(Object.keys(b).map(key => [key, a.kind === b.kind ? between(a[key] ?? b[key], b[key], k) : b[key]]))));
+  if (!ms || a === b) { draw(1); return null; }
+  let go = true; const t0 = performance.now(), step = t => { if (!go || !place.isConnected) return; const x = Math.min(1, (t - t0) / ms); draw(1 - (1 - x) ** 3); if (x < 1) requestAnimationFrame(step); };
+  draw(0); requestAnimationFrame(step); return () => { go = false; };
+}

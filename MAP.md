@@ -14,6 +14,7 @@ Read this file first, then open only the file named below. No build step: the fi
 | A word in a menu, button, message | content/text.js |
 | A problem: numbers, answer, solution steps | content/(topic)/problems.js |
 | Why an answer is wrong: text, English name, its clip | content/(topic)/mistakes.js |
+| A long problem (level 4, 3 to 6 steps, with hints) | content/hard/index.js says which file: content/hard/mole.js, content/hard/react.js, content/hard/energy.js, content/hard/equil.js, content/hard/phys.js, content/hard/organic.js |
 | Lesson steps and texts of a topic | content/(topic)/lesson.js |
 | Roadmap: units, topic order, grade, picture, home question, "coming soon" | content/road/chem.js, content/road/bio.js (joined in content/topics.js) |
 | Mistakes many topics share | content/common.js |
@@ -37,12 +38,21 @@ Read this file first, then open only the file named below. No build step: the fi
 | Drawings: particles, heating, sieve, balance, piston, burette, scale, tube, flame, jump, reactor, split, cellpair, electro | js/ui/scenes-lab.js |
 | Drawings: plot, bars, profile, levels, chain, benzene, beadchain, cups, tower | js/ui/scenes-graph.js |
 | Biology drawings: enzyme, cells, kidney filter, nephron | js/ui/scenes-bio.js |
-| Answer buttons, solution list, clip player, dots | js/ui/bits.js, css/bits.css |
+| Answer buttons, solution list, dots | js/ui/bits.js, css/bits.css |
+| Clip player, its captions | js/ui/clip.js, words: content/clips.js, making new films: tools/clips.py |
+| Two things play at once | js/ui/turn.js |
+| Typing a number: the box, plus and minus, powers | js/ui/type.js, css/film.css |
+| A typed answer judged wrongly, how much rounding is allowed | js/brain/judge.js |
+| How many problems are typed, how many have choices | TYPED in js/core/config.js |
+| The explanation film: order, speed, path with the drop | js/ui/film.js, css/film.css |
+| The explanation film: its pictures | content/film.js |
+| Sounds, vibration | js/ui/sound.js |
+| Settings window | js/ui/settings.js, saved by js/core/prefs.js |
 | Celebration, confetti | js/ui/party.js, css/windows.css |
 | Menu | js/ui/menu.js, css/menu.css |
 | Report window, broken screen message | js/ui/report.js, css/windows.css |
 | Lesson frame, message bar | js/screens/lesson.js, css/lesson.css |
-| One kind of lesson step | js/steps/predict.js, js/steps/explore.js, js/steps/link.js, js/steps/solve.js |
+| One kind of lesson step | js/steps/clip.js, js/steps/predict.js, js/steps/explore.js, js/steps/link.js, js/steps/solve.js |
 | Home page: order of the sections | js/screens/home.js, looks: css/home.css (one block per section) |
 | Home: first section with the big drop and water | js/home/hero.js |
 | Home: class goal, week, review cards | js/home/status.js |

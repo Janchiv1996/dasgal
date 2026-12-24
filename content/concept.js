@@ -13,6 +13,8 @@ export const bank = (level, items) => ({
   },
 });
 export const calc = (level, mistakes, make, more = {}) => ({ level, mistakes, make, ...more });
+// a long problem of level 4: always typed, with hints (js/ui/question.js)
+export const hard = (mistakes, make, more = {}) => calc(4, mistakes, make, more);
 export const round = (x, n = 2) => +x.toFixed(n);
 export const sig = (x, n = 3) => +x.toPrecision(n);
 

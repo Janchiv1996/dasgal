@@ -9,17 +9,16 @@
 .score small { min-height: 1.1em; font-weight: 800; color: var(--green-edge); } .score .minus { color: var(--red-text); }
 .ask { display: grid; gap: 22px; justify-items: start; } .ask h1 { font-size: clamp(23px, 2.8vw, 31px); max-width: 880px; } .ask .choices { width: 100%; }
 .hint { min-height: 1.5em; color: var(--red-text); font-weight: 700; } .hint:empty { display: none; }
-.result { padding: clamp(18px, 2.6vw, 30px); border-radius: 30px; display: grid; gap: 20px; animation: rise .35s ease-out; }
+.result { scroll-margin-bottom: 130px; padding: clamp(12px, 1.6vw, 20px); border-radius: 30px; display: grid; gap: 16px; animation: rise .35s ease-out; }
 .result.ok { background: var(--green-soft); } .result.no { background: var(--red-soft); }
 @keyframes rise { from { transform: translateY(18px); opacity: 0; } }
 .result .head { display: flex; align-items: center; gap: 18px; } .result .head p { margin-top: 4px; }
-.result .body { display: grid; gap: 26px; align-items: start; } .result .body:has(> .clip) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .why { display: grid; gap: 22px; padding: 22px; border-radius: 22px; background: var(--white); }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--grey); font-size: 15px; } .foot .quiet { font-size: 16px; padding: 0; } .foot code { font: 500 14px/1.4 ui-monospace, monospace; }
 @media (max-width: 760px) {
   .practice { gap: 20px; } .ask { gap: 16px; } .ask .btn, .why .btn { width: 100%; }
-  .meter { flex-basis: 100%; }
-  .result .body:has(> .clip) { grid-template-columns: 1fr; } .why { padding: 16px; }
+  .meter { flex-basis: 100%; order: 3; } .practice .marks { flex-basis: 100%; order: 3; } .practice .name { min-width: 0; }
+  .why { padding: 16px; }
 }
 /* the unit check, js/screens/check.js */
 .marks { display: flex; gap: 7px; flex: 1.3; min-width: 240px; } .marks i { flex: 1; height: 14px; border-radius: 7px; background: var(--track); } .marks .now { background: #9CC6FF; } .marks .ok { background: var(--green); } .marks .no { background: var(--red); }

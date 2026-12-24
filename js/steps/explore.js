@@ -2,6 +2,7 @@
 import { h, add } from '../core/h.js';
 import { rich } from '../core/rich.js';
 import { scene } from '../ui/scenes.js';
+import { note } from '../ui/sound.js';
 
 export default function explore(step, api) {
   const x = { ...step.start }, hits = new Set();
@@ -18,7 +19,7 @@ export default function explore(step, api) {
     if (hits.size >= step.need) { api.say('ok', step.ok); api.done(); } else api.say('ok', step.more);
   }
   const sliders = step.sliders.map(s => h('label.slider', h('span', s.mn, ' ', h('span.en', `(${s.en})`)),
-    h('input', { type: 'range', min: s.min, max: s.max, step: s.step, value: x[s.key], oninput: e => { x[s.key] = +e.target.value; draw(); }, onchange: judge })));
+    h('input', { type: 'range', min: s.min, max: s.max, step: s.step, value: x[s.key], oninput: e => { x[s.key] = +e.target.value; note((x[s.key] - s.min) / (s.max - s.min) * 7); draw(); }, onchange: judge })));
   // the value has to be set after min and max, or the browser clips it
   sliders.forEach((el, i) => { el.querySelector('input').value = x[step.sliders[i].key]; });
   draw(); api.say('idle', step.tell(x));

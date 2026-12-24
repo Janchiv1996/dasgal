@@ -9,7 +9,10 @@
 .say { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-radius: 24px; background: #F3F6FA; min-height: 92px; }
 .say p { flex: 1; } .say .btn { flex: none; }
 .say.ok { background: var(--ok); color: var(--ok-ink); } .say.no { background: var(--no); color: var(--no-ink); }
-.say:not(.ok, .no) .btn { background: var(--track); color: var(--grey); box-shadow: 0 5px 0 var(--line); }
+/* the bar with the button: always at hand at the bottom of the screen */
+.dock { position: sticky; bottom: 14px; z-index: 3; box-shadow: 0 8px 28px rgb(16 24 40 / .16); transition: background-color .25s; } .dock.up, .dock.ok, .dock.no { animation: up .3s cubic-bezier(.3, 1.5, .5, 1); } @keyframes up { from { transform: translateY(26px); } }
+.dock-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
+.watch { width: min(860px, 100%, max(480px, (100vh - 390px) * 1.6)); margin: 0 auto; }
 .nudge { animation: nudge .35s; } @keyframes nudge { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
 
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 760px; width: 100%; margin: 0 auto; }
@@ -38,7 +41,7 @@
 .given { width: fit-content; padding: 8px 16px; border-radius: 14px; background: var(--blue-soft); font-weight: 700; }
 @media (max-width: 760px) {
   .lesson { gap: 18px; }
-  .say { flex-wrap: wrap; gap: 10px 14px; padding: 12px 14px; } .say .btn { width: 100%; }
+  .say { flex-wrap: wrap; gap: 10px 14px; padding: 12px 14px; } .say .btn { width: 100%; } .dock { bottom: 6px; } .dock-buttons { width: 100%; } .dock-buttons .btn { flex: 1; width: auto; padding-inline: 14px; }
   .pair { gap: 12px; } .pick { padding: 12px; } .pick svg { max-height: 190px; }
   .explore { grid-template-columns: 1fr; gap: 18px; } .picture { padding: 12px; } .picture svg { max-height: 190px; } .controls { gap: 14px; } .readout { font-size: 24px; }
   .stage { grid-template-columns: 1fr; gap: 14px; } .chain { grid-template-columns: 1fr 1fr; } .stage .picture svg { max-height: 130px; }

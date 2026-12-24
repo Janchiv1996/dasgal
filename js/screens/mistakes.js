@@ -6,7 +6,8 @@ import { store } from '../data/store.js';
 import { openMistakes } from '../brain/progress.js';
 import { drop } from '../ui/drop.js';
 import { scene } from '../ui/scenes.js';
-import { link, clip, beads } from '../ui/bits.js';
+import { link, beads } from '../ui/bits.js';
+import { clip } from '../ui/clip.js';
 import { T } from '../../content/text.js';
 
 export async function render() {

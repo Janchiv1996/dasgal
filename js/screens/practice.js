@@ -12,6 +12,7 @@ import { loadTopic } from '../../content/topics.js';
 import { store, record, remember } from '../data/store.js';
 import { question } from '../ui/question.js';
 import { button, link, beads, closeX } from '../ui/bits.js';
+import { gear } from '../ui/settings.js';
 import { party } from '../ui/party.js';
 import { T } from '../../content/text.js';
 
@@ -29,15 +30,16 @@ export async function render({ route, args: [id, a, b], go }) {
       const news = record({ topic: id, kind: p.kind, seed: p.seed, level: p.level, right: o.right, mistake: o.mistake, canShow: p.options.map(x => x.mistake).filter(Boolean) });
       const now = header(topicOf(store.state, id).score - before); top.replaceWith(now); top = now;
       party(news, id).then(() => { if (fix && news.includes('fixed:' + fix)) go('mistakes'); });
-      return [button(o.right ? T.nextProblem : T.again, () => { next(o.right ? null : p.kind); scrollTo(0, 0); }), link(T.lessonAgain, '#lesson-' + id, 'plain')];
+      return [button(o.right ? T.nextProblem : T.again, () => { next(o.right ? null : p.kind); scrollTo(0, 0); })];
     }));
+    page.querySelector('.foot').prepend(link(T.lessonAgain, '#lesson-' + id, 'quiet'));
   }
 
   function header(change) {
     const score = topicOf(store.state, id).score, m = fix && store.state.mistakes[id + '-' + fix];
     return h('header.top', closeX(), h('div.name', h('strong', topic.mn), ' ', h('span.en', `(${topic.en})`), fix && h('small', topic.mistakes[fix].name + ' ', beads(m?.fixed || 0, MISTAKE.clearAfter))),
       h('div.meter', h('div.track', h('i' + (score >= SCORE.done ? '.full' : ''), { style: { width: score + '%' } }), h('em', { style: { left: SCORE.done + '%' } }, SCORE.done)),
-        h('div.score', h('b', score), h('small' + (change < 0 ? '.minus' : ''), change ? (change > 0 ? '+' : '−') + Math.abs(change) : ' '))));
+        h('div.score', h('b', score), h('small' + (change < 0 ? '.minus' : ''), change ? (change > 0 ? '+' : '−') + Math.abs(change) : ' '))), gear());
   }
 
   // after a mistake the same kind comes again with new numbers

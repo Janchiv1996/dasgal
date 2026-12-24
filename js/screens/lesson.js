@@ -7,13 +7,16 @@ import { loadTopic } from '../../content/topics.js';
 import { store, finishLesson, remember } from '../data/store.js';
 import { drop } from '../ui/drop.js';
 import { button, closeX } from '../ui/bits.js';
+import { gear } from '../ui/settings.js';
+import { play } from '../ui/sound.js';
 import { T } from '../../content/text.js';
 import predict from '../steps/predict.js';
 import explore from '../steps/explore.js';
 import link from '../steps/link.js';
 import solve from '../steps/solve.js';
+import clip from '../steps/clip.js';
 
-const STEPS = { predict, explore, link, solve };
+const STEPS = { clip, predict, explore, link, solve };
 
 export async function render({ args: [id], go }) {
   const topic = await loadTopic(id), steps = topic.lesson, page = h('div.focus.lesson');
@@ -23,16 +26,16 @@ export async function render({ args: [id], go }) {
   function show() {
     remember(id, at);
     const step = steps[at], last = at === steps.length - 1;
-    const title = h('h1', step.ask ? rich(step.ask) : ''), face = drop('curious', { size: 62 }), text = h('p', { 'aria-live': 'polite' }), bar = h('div.say.idle', face, text);
+    const title = h('h1', step.ask ? rich(step.ask) : ''), face = drop('curious', { size: 62 }), text = h('p', { 'aria-live': 'polite' }), bar = h('div.say.idle.dock', face, text);
     let ready = false;
     const api = {
       ask: kids => { title.replaceChildren(); add(title, kids); },
       say(kind, message) {
-        bar.className = 'say ' + kind;
+        bar.className = 'say dock ' + kind; if (kind !== 'idle') play(kind === 'ok' ? 'right' : 'wrong');
         if (kind === 'no') face.mood('sad', 'think'); else face.mood(kind === 'ok' ? 'cheer' : 'curious', kind === 'ok' ? 'happy' : null);
         text.replaceChildren(); add(text, [kind === 'no' && h('strong', T.wrong + ' '), rich(message || '')]);
       },
-      done: () => { ready = true; },
+      done: () => { ready = true; next.classList.remove('off'); },
     };
     const next = button(last ? T.finish : T.next, () => {
       if (!ready) { bar.classList.remove('nudge'); void bar.offsetWidth; bar.classList.add('nudge'); return face.mood('think'); }
@@ -40,11 +43,11 @@ export async function render({ args: [id], go }) {
       if (last) { finishLesson(id); return go('practice-' + id); }
       at++; show(); scrollTo(0, 0);
     });
-    bar.append(next);
+    next.classList.add('off'); bar.append(next);
     const run = STEPS[step.type];
     if (!run) throw new Error(`no step type "${step.type}" in js/steps/ (content/${id}/lesson.js step ${at + 1})`);
     page.replaceChildren(
-      h('header.top', closeX(), h('div.segments', steps.map((_, i) => h('i' + (i < at ? '.on' : i === at ? '.now' : '')))), h('b', `${at + 1} / ${steps.length}`)),
+      h('header.top', closeX(), h('div.segments', steps.map((_, i) => h('i' + (i < at ? '.on' : i === at ? '.now' : '')))), h('b', `${at + 1} / ${steps.length}`), gear()),
       title, run(step, api, topic), bar);
   }
   show();

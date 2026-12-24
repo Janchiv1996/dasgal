@@ -1,4 +1,4 @@
-// The roadmap of one subject: units one under another, topics on a winding path, the drop stands where the student is.
+// The roadmap of one subject: units open and close, topics on a winding path, the drop stands where the student is.
 import { h, svg } from '../core/h.js';
 import { SCORE } from '../core/config.js';
 import { TOPICS, unitsOf, readyIn } from '../../content/topics.js';
@@ -7,50 +7,74 @@ import { topicOf, resume } from '../brain/progress.js';
 import { has, unitBadge, unitOpen, pending } from '../brain/badges.js';
 import { scene } from '../ui/scenes.js';
 import { drop } from '../ui/drop.js';
+import { play } from '../ui/sound.js';
 import { sticker, link } from '../ui/bits.js';
 import { T } from '../../content/text.js';
 
-// the path swings right and left; height of one topic; how far it swings (px, same numbers in css/road.css)
-const BEND = [0, 1, 0, -1], ROW = 252, SMALL = matchMedia('(max-width: 900px)').matches, WIDE = SMALL ? 340 : 400, SWING = SMALL ? 72 : 110;
-const R = 71, AROUND = Math.round(2 * Math.PI * R);
+const ROW = 238, R = 71, AROUND = Math.round(2 * Math.PI * R);      // height of one row of topics; the ring round a topic
 
-function stop(id, i, now) {
+function stop(id, now) {
   const t = TOPICS[id], s = topicOf(store.state, id), done = !!store.state.stickers[id], share = Math.min(1, s.score / SCORE.done), here = id === now.topic;
   const inside = [h('span.disc', scene(t.art), svg(`<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" fill="none" stroke="#E6EBF2" stroke-width="12"/>${share ? `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${done ? '#2ED158' : '#1E7BFF'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.round(AROUND * share)} 999" transform="rotate(-90 80 80)"/>` : ''}</svg>`, 'around'), done && h('b.tick', '✓')),
     h('span.name', h('strong', t.mn), h('span.en', `(${t.en})`), !t.ready && h('small', T.home.soon))];
-  const cls = 'stop' + (done ? '.done' : '') + (here ? '.here' : '') + (t.ready ? '' : '.soon'), style = { '--x': BEND[i % 4] };
-  const el = t.ready ? h('a.' + cls, { href: (store.state.lessons[id] ? '#practice-' : '#lesson-') + id, style }, inside) : h('div.' + cls, { style }, inside);
-  if (here) el.append(h('span.me-here', drop('happy', { size: 92 })));
+  const cls = 'stop' + (done ? '.done' : '') + (here ? '.here' : '') + (t.ready ? '' : '.soon');
+  const el = t.ready ? h('a.' + cls, { href: (store.state.lessons[id] ? '#practice-' : '#lesson-') + id }, inside) : h('div.' + cls, inside);
+  if (here) el.firstChild.append(h('span.me-here', drop('happy', { size: 78 })));
   return el;
 }
 
 // the last stop of a unit: the check, with the scientist waiting on it
-function checkStop(u, i, now) {
+function checkStop(u, now) {
   const done = store.state.stickers, got = has('unit:' + u.id, done), open = unitOpen(u.id, done), here = now.check === u.id;
   const inside = [h('span.disc', h('span.scene', sticker(unitBadge(u.id), got)), got && h('b.tick', '✓')), h('span.name', h('strong', T.unitCheck.title), h('small', T.unitCheck.line))];
-  const cls = 'stop.exam' + (got ? '.done' : '') + (here ? '.here' : '') + (open ? '' : '.shut'), style = { '--x': BEND[i % 4] };
-  const el = open ? h('a.' + cls, { href: '#check-' + u.id, style }, inside) : h('div.' + cls, { style, title: T.unitCheck.locked }, inside);
-  if (here) el.append(h('span.me-here', drop('proud', { size: 92 })));
+  const cls = 'stop.exam' + (got ? '.done' : '') + (here ? '.here' : '') + (open ? '' : '.shut');
+  const el = open ? h('a.' + cls, { href: '#check-' + u.id }, inside) : h('div.' + cls, { title: T.unitCheck.locked }, inside);
+  if (here) el.firstChild.append(h('span.me-here', drop('proud', { size: 78 })));
   return el;
 }
 
-function unit(u, i, now) {
-  const done = u.topics.filter(id => store.state.stickers[id]).length, badge = unitBadge(u.id), n = u.topics.length, rows = n + 1;
-  const points = Array.from({ length: rows }, (_, k) => [WIDE / 2 + BEND[k % 4] * SWING, k * ROW + 80]);
-  const d = points.map(([x, y], k) => k ? `C${points[k - 1][0]} ${y - ROW / 2} ${x} ${y - ROW / 2} ${x} ${y}` : `M${x} ${y}`).join(' ');
-  return h('section.unit.u' + i % 3, { id: 'unit-' + u.id }, h('div.in',
-    h('header', h('p.lead', T.road.unit(i + 1) + ', ' + u.grade), h('h2', u.mn), h('p.en', `(${u.en})`), h('p', T.road.done(done, n)), h('span.track', h('i' + (done === n ? '.full' : ''), { style: { width: done / n * 100 + '%' } })),
-      badge && h('div.prize', sticker(badge, has('unit:' + u.id, store.state.stickers)), h('span', has('unit:' + u.id, store.state.stickers) ? h('strong', badge.name) : T.road.prize))),
-    h('div.trail', { style: { height: rows * ROW + 'px' } }, svg(`<svg viewBox="0 0 ${WIDE} ${rows * ROW}" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#C5CFDB" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 20"/></svg>`, 'line'), u.topics.map((id, k) => stop(id, k, now)), checkStop(u, n, now))));
+// the topics of a unit in rows, left to right, then back: as many in a row as the screen allows
+function trail(u, now) {
+  const stops = [...u.topics.map(id => stop(id, now)), checkStop(u, now)], line = h('span.line'), el = h('div.trail', line, stops);
+  const lay = () => {
+    const w = el.clientWidth; if (!w) return;
+    const cols = w > 1000 ? 5 : w > 780 ? 4 : w > 560 ? 3 : 2, cell = w / cols, row = cols > 2 ? ROW : 214, tall = Math.ceil(stops.length / cols) * row + 14;
+    const at = stops.map((_, i) => { const r = Math.floor(i / cols), c = i % cols; return [((r % 2 ? cols - 1 - c : c) + 0.5) * cell, r * row + (c % 2 ? 22 : 0) + 80]; });
+    stops.forEach((s, i) => { s.style.left = at[i][0] - 105 + 'px'; s.style.top = at[i][1] - 80 + 'px'; });
+    const d = at.map(([x, y], i) => { if (!i) return `M${x} ${y}`; const [a, b] = at[i - 1]; return Math.abs(x - a) < 1 ? `L${x} ${y}` : `C${(a + x) / 2} ${b} ${(a + x) / 2} ${y} ${x} ${y}`; }).join(' ');
+    el.style.height = tall + 'px';
+    line.replaceChildren(svg(`<svg width="${w}" height="${tall}" viewBox="0 0 ${w} ${tall}" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#C5CFDB" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 20"/></svg>`));
+  };
+  new ResizeObserver(() => requestAnimationFrame(lay)).observe(el);
+  return el;
+}
+
+// one unit: a row that opens on a click. The topics are drawn when it opens for the first time
+function unit(u, i, now, open) {
+  const finished = store.state.stickers, done = u.topics.filter(id => finished[id]).length, n = u.topics.length, badge = unitBadge(u.id), got = has('unit:' + u.id, finished), body = h('div.unit-body', { id: 'body-' + u.id });
+  const head = h('button.unit-head', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'body-' + u.id, onclick: () => open(el, true) },
+    sticker(badge, got), h('span.words', h('span.lead', T.road.unit(i + 1) + ', ' + u.grade), h('strong', u.mn), h('span.en', `(${u.en})`)),
+    h('span.how', h('span', got ? T.road.won(badge.name) : T.road.done(done, n)), h('span.track', h('i' + (done === n ? '.full' : ''), { style: { width: done / n * 100 + '%' } }))),
+    svg('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9 L12 16 L19 9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'arrow'));
+  const el = h('section.unit.u' + i % 3, { id: 'unit-' + u.id }, head, body);
+  el.set = on => {
+    if (on && !body.firstChild) body.append(h('div.fold', h('p.rule', T.road.prize), trail(u, now)));
+    el.classList.toggle('open', on); head.setAttribute('aria-expanded', String(on)); body.inert = !on;
+  };
+  el.set(false);
+  return el;
 }
 
 export function render({ route }) {
   const units = unitsOf(route), wait = pending(store.state.stickers), now = resume(readyIn(route), store.state), ids = units.flatMap(u => u.topics), done = ids.filter(id => store.state.stickers[id]).length;
   if (wait?.subject === route) { now.check = wait.id; now.topic = null; now.started = true; now.href = '#check-' + wait.id; }
-  const name = wait && now.check ? [h('span', wait.mn), h('strong', T.unitCheck.title)] : [h('span', T.road.now), h('strong', TOPICS[now.topic].mn)];
-  const page = h('div.road', h('header.road-top', h('div.in', h('div', h('h1', T.subject[route]), h('p', T.road.count(units.length, ids.length) + '. ' + T.road.done(done, ids.length))),
-    h('nav', units.map((u, i) => h('button.jump', { type: 'button', onclick: () => document.getElementById('unit-' + u.id).scrollIntoView({ behavior: 'smooth' }) }, `${i + 1}. ${u.mn}`))))), units.map((u, i) => unit(u, i, now)),
+  const name = now.check ? [h('span', wait.mn), h('strong', T.unitCheck.title)] : [h('span', T.road.now), h('strong', TOPICS[now.topic].mn)];
+  // one unit is open at a time, so the page stays short
+  const open = (el, byHand) => { const on = !el.classList.contains('open'); rows.forEach(r => r.set(r === el && on)); if (byHand) play(on ? 'open' : 'close'); if (byHand && on) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 330); };
+  const rows = units.map((u, i) => unit(u, i, now, open)), mine = rows[units.findIndex(u => u.id === now.check || u.topics.includes(now.topic))];
+  open(mine);
+  const page = h('div.road', h('header.road-top', h('h1', T.subject[route]), h('p', T.road.count(units.length, ids.length) + '. ' + T.road.done(done, ids.length))), h('div.units', { 'data-own': true }, rows),
     h('div.go-bar', h('div', name), link(now.started ? T.home.go : T.home.start, now.href)));
-  if (now.started) setTimeout(() => page.querySelector('.here')?.scrollIntoView({ block: 'center' }), 60);     // open at the student's place
+  if (mine !== rows[0]) setTimeout(() => mine.scrollIntoView({ block: 'start' }), 60);     // open at the student's place
   return page;
 }

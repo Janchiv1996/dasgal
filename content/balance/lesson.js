@@ -2,6 +2,7 @@ export default [
   { type: 'predict', ask: 'H₂ + O₂ → H₂O. Хоёр талын O атом тэнцүү юу?', hint: 'Улаан: зүүн тал. Хөх: баруун тал.',
     options: [{ label: 'Тэнцүү', scene: { kind: 'balance', l: 2, r: 2 } }, { label: 'Тэнцүү биш', scene: { kind: 'balance', l: 2, r: 1 } }], right: 1,
     ok: 'Зүүн талд 2 O, баруун талд 1 O атом.', no: 'O₂-д 2 атом, H₂O-д 1 атом байна.' },
+  { type: 'clip', clip: 'water', ask: 'Урвалын үед атомууд яах вэ?', ok: 'Атом алга болохгүй, шинээр үүсэхгүй. Тиймээс тэнцүүлнэ.' },
   { type: 'explore', ask: 'N₂ + ?H₂ → ?NH₃. H атомыг тэнцүүл.', start: { a: 1, b: 2 },
     sliders: [{ key: 'a', mn: 'H₂-ын коэффициент', en: 'coefficient of H₂', min: 1, max: 5, step: 1 }, { key: 'b', mn: 'NH₃-ын коэффициент', en: 'coefficient of NH₃', min: 1, max: 4, step: 1 }],
     scene: x => ({ kind: 'balance', l: x.a * 2, r: x.b * 3 }), readout: x => `H: [r:${x.a} · 2 = ${x.a * 2}],  [b:${x.b} · 3 = ${x.b * 3}]`, unit: 'N: зүүн 2, баруун талынх NH₃-ын коэффициенттэй тэнцүү',

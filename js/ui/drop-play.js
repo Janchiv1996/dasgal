@@ -2,7 +2,7 @@
 // a click makes it laugh, many quick clicks make it dizzy, then it splashes and comes together again.
 import { h } from '../core/h.js';
 
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { calm } from '../core/prefs.js';
 const move = (el, frames, ms) => !calm() && el.querySelector('.svg')?.animate(frames, { duration: ms, easing: 'ease-out' });
 const CLICKS = ['laugh', 'cheer', 'wow', 'proud'];       // one after another
 const DIZZY = 5, SPLASH = 8;                              // quick clicks in a row

@@ -25,20 +25,33 @@ def shot(p, name, full=True):
     if OUT: p.wait_for_timeout(500); p.screenshot(path=f'{OUT}/{name}.png', full_page=full)
 def fits(p, where):
     w = p.evaluate('[document.documentElement.scrollWidth, innerWidth]'); check(w[0] <= w[1], f'{where}: page is wider than the screen {w}')
-    small = p.evaluate('''[...document.querySelectorAll('main button, main a, nav a')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.height < 40 || r.width < 40); }).map(e => e.textContent.trim().slice(0, 20))''')
+    small = p.evaluate('''[...document.querySelectorAll('main button, main a, nav a')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.height < 40 || r.width < (e.closest('.film-bar') ? 24 : 40)); }).map(e => e.textContent.trim().slice(0, 20))''')
     check(not small, f'{where}: too small to tap: {small}')
     cut = p.evaluate('''[...document.querySelectorAll('main *')].filter(e => e.children.length === 0 && e.textContent.trim() && !e.closest('svg, pre, .track') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline').map(e => e.textContent.trim().slice(0, 30))''')
     check(not cut, f'{where}: text does not fit: {cut}')
-    raw = p.evaluate(r'''document.querySelector('main').innerText.match(/_\(|\)_|\*\*|\[[rb]:|undefined|NaN(?!O)|\{[^{}]*\|/)?.[0]'''); check(not raw, f'{where}: markup or broken text on the page: {raw}')
+    raw = p.evaluate(r'''document.querySelector('main').innerText.match(/_\(|\)_|\*\*|\[[rb]:|undefined|NaN(?![O₃])|\{[^{}]*\|/)?.[0]'''); check(not raw, f'{where}: markup or broken text on the page: {raw}')
 
 def answer(p, right, mistake=None):       # the page never says which is right, so ask the app's own code
-    i = p.evaluate('''async ([right, mistake]) => { const code = document.querySelector('.foot code').textContent.split('-');
+    i, text = p.evaluate('''async ([right, mistake]) => { const code = document.querySelector('.foot code').textContent.split('-');
       const { build } = await import('/js/brain/problem.js'), { loadTopic } = await import('/content/topics.js');
-      return build(await loadTopic(code[0]), code[1], +code[2]).options.findIndex(o => o.right === right && (!mistake || o.mistake === mistake)); }''', [right, mistake])
-    p.locator('.choice').nth(i).click(); p.locator('.ask > .btn').click(); p.wait_for_selector('.result')
+      const q = build(await loadTopic(code[0]), code[1], +code[2]), i = q.options.findIndex(o => o.right === right && (!mistake || o.mistake === mistake)); return [i, q.entry && q.options[i].text]; }''', [right, mistake])
+    check(p.locator('.check.off').count() == 1, 'the button is ready before there is an answer')
+    if text: write(p, text)
+    else: p.locator('.choice').nth(i).click()
+    check(p.locator('.check.off').count() == 0, f'the button does not wake up: {text}'); p.locator('.check').click(); p.wait_for_selector('.dock.up'); check(p.locator('.dock.' + ('ok' if right else 'no')).count() == 1, f'{p.url}: {text} is judged wrongly')
+
+def write(p, text):           # types an answer the way a student does
+    boxes = p.locator('.typed .num')
+    if ', ' in text:
+        for k, t in enumerate(text.split(', ')): boxes.nth(k).fill(t)
+        return
+    m = re.match(r'([+−-]?)([\d.]+)(?: · 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+))?', text.replace('\u00a0', ' '))
+    if m[1] in ('−', '-'): p.locator('.typed .sign').click()
+    boxes.nth(0).fill(m[2].replace('.', ','))
+    if m[3]: boxes.nth(1).fill(m[3].translate(str.maketrans('⁻⁰¹²³⁴⁵⁶⁷⁸⁹', '-0123456789')))
 
 def lesson(p, name, tag):    # plays the whole lesson with the answers from content/<name>/lesson.js
-    way = p.evaluate("""async name => (await import(`/content/${name}/lesson.js`)).default.map(s => {
+    way = p.evaluate("""async name => (await (await import('/content/topics.js')).loadTopic(name)).lesson.map(s => {
       if (s.type !== 'explore') return { type: s.type, right: s.right };
       const found = {}, walk = (x, k) => { const d = s.sliders[k]; if (!d) { if (s.hit(x)) found[s.same(x)] ??= s.sliders.map(d => x[d.key]); return; }
         for (let i = 0; d.min + i * d.step <= d.max + 1e-9; i++) walk({ ...x, [d.key]: +(d.min + i * d.step).toFixed(6) }, k + 1); };
@@ -53,12 +66,13 @@ def lesson(p, name, tag):    # plays the whole lesson with the answers from cont
         elif s['type'] == 'explore':
             for v in s['hits']:
                 for i, x in enumerate(v): p.locator('.slider input').nth(i).evaluate('(e, v) => { e.value = v; e.dispatchEvent(new Event("input")); e.dispatchEvent(new Event("change")); }', x)
+        elif s['type'] == 'clip': check(p.locator('.watch .words').inner_text() != '', where + ': no captions')
         elif s['type'] == 'link': p.locator('.choice').nth(s['right']).click()
         else:
             for i in range(4):
                 if p.locator('.say.ok').count(): break
                 p.locator('.choice').nth(i).click()
-        check(p.locator('.say.ok').count() == 1, where + ': right answer not accepted'); fits(p, where + ' answered'); shot(p, f'{tag}-{name}-{n}' + ('b' if n == 1 else ''))
+        check(s['type'] == 'clip' or p.locator('.say.ok').count() == 1, where + ': right answer not accepted'); fits(p, where + ' answered'); shot(p, f'{tag}-{name}-{n}' + ('b' if n == 1 else ''))
         p.locator('.say .btn').click(); p.wait_for_timeout(120)
     p.wait_for_selector('.practice'); check(p.url.endswith('#practice-' + name), f'{name}: lesson does not end in practice')
 
@@ -66,7 +80,7 @@ def topics(p): return ONLY if ONLY is not None else p.evaluate("import('/content
 def kinds(p):                # one right and one wrong answer for every kind of problem
     open_(p, 'login')
     for t in topics(p):
-        for k in p.evaluate("async t => Object.keys((await import(`/content/${t}/problems.js`)).default)", t):
+        for k in p.evaluate("async t => Object.keys((await (await import('/content/topics.js')).loadTopic(t)).problems)", t):
             open_(p, f'practice-{t}-{k}-11'); fits(p, f'{t}-{k}'); answer(p, False); fits(p, f'{t}-{k} wrong')
             open_(p, f'practice-{t}-{k}-12'); answer(p, True)
             if p.locator('.party').count(): p.locator('.party .btn').click()
@@ -79,19 +93,19 @@ with sync_playwright() as pw:
         open_(p, 'home'); check(p.locator('.home > *').count() == 7, tag + ': a home section is missing'); check(p.locator('.subject').count() == 2, tag + ': subject cards')
         for t in topics(p): lesson(p, t, tag)
         open_(p, 'practice-conc'); fits(p, tag + ' practice'); shot(p, tag + '-practice')
-        p.locator('.ask > .btn').click(); check(p.locator('.hint').inner_text() != '', 'no hint when nothing is chosen')
-        answer(p, False); check(p.locator('.result.no .drop.m-sad').count() == 1, 'no sad drop after a wrong answer'); fits(p, tag + ' wrong'); shot(p, tag + '-wrong')
-        p.locator('.why .btn').click(); answer(p, True); fits(p, tag + ' right'); shot(p, tag + '-right')
+        p.locator('.check').click(); check(p.locator('.dock p').inner_text() != '', 'no hint when nothing is chosen')
+        answer(p, False); check(p.locator('.dock.no .drop.m-sad').count() == 1, 'no sad drop after a wrong answer'); fits(p, tag + ' wrong'); shot(p, tag + '-wrong')
+        p.locator('.dock .btn:not(.second)').click(); answer(p, True); fits(p, tag + ' right'); shot(p, tag + '-right')
         open_(p, 'fix-conc-cm3'); fits(p, tag + ' fix'); answer(p, False, 'cm3'); shot(p, tag + '-clip')
         open_(p, 'mistakes'); check(p.locator('.mistake').count() > 0, 'a wrong answer is not in the notebook'); fits(p, tag + ' notebook'); shot(p, tag + '-mistakes'); open_(p, 'fix-conc-cm3'); answer(p, True)
-        for _ in range(2): p.locator('.why .btn').click(); answer(p, True)
+        for _ in range(2): p.locator('.dock .btn:not(.second)').click(); answer(p, True)
         p.wait_for_selector('dialog.party'); shot(p, tag + '-fixed', False); p.locator('.party .btn').click(); p.wait_for_selector('.list'); check(p.url.endswith('#mistakes'), 'a cleared mistake does not lead back')
         open_(p, 'practice-conc')
         for _ in range(20):
             answer(p, True); p.wait_for_timeout(60)
             if p.locator('.party .element').count(): break
             if p.locator('.party').count(): p.locator('.party .btn').click()
-            p.locator('.why .btn').click()
+            p.locator('.dock .btn:not(.second)').click()
         check(p.locator('.party .element').count() == 1, 'no element for a finished topic'); fits(p, tag + ' party'); shot(p, tag + '-party', False)
         p.locator('.party .btn').click(); open_(p, 'stickers'); check(p.locator('.element.got').count() == 1, 'element is not in the album'); shot(p, tag + '-stickers')
         open_(p, 'home'); fits(p, tag + ' home'); shot(p, tag + '-home')
@@ -110,7 +124,7 @@ with sync_playwright() as pw:
             for i in range(10):
                 answer(p, i < good); fits(p, tag + ' unit check')
                 if i == 1: shot(p, tag + '-check')
-                p.locator('.why .btn').click()
+                p.locator('.dock .btn:not(.second)').click()
             if good > 7: p.wait_for_selector('dialog.party'); check(p.locator('.party .sticker').count() == 1, 'no scientist after the unit check'); shot(p, tag + '-unit', False); p.locator('.party .btn').click()
             check(p.locator('.end' + ('.ok' if good > 7 else '.no')).count() == 1, f'{good} right answers: wrong result of the unit check'); fits(p, tag + ' unit check end'); shot(p, f'{tag}-check-{good}')
         open_(p, 'stickers'); check(p.locator('.slot.got').count() >= 1, 'the scientist is not in the album'); open_(p, 'bio'); fits(p, tag + ' bio'); shot(p, tag + '-bio-done')
@@ -128,6 +142,15 @@ with sync_playwright() as pw:
     for _ in range(8): p.mouse.down(); p.mouse.up(); p.wait_for_timeout(40)
     p.wait_for_timeout(350); check(p.locator('.bit').count() > 5, 'the drop does not splash'); p.screenshot(path=f'{OUT}/drop-splash.png') if OUT else None
     p.wait_for_timeout(1500); check(p.locator('.bit').count() == 0 and d.locator('.body').count() == 1, 'the drop does not come back')
+
+    # the film plays by itself after a wrong answer, stops when a clip starts, and ends with the right answer
+    p = new(b, 1280, 800); open_(p, 'practice-reacting-mass-5'); answer(p, False, 'nomass'); p.wait_for_timeout(500); check(p.locator('.film.playing').count() == 1, 'the film does not start by itself'); check(p.locator('.node.flag').count() == 1, 'the film does not mark where the student stopped')
+    p.locator('.film-main').click(); check(p.locator('.film.playing').count() == 0, 'the film cannot be paused'); p.locator('.film-bar button').last.click(); p.wait_for_timeout(1500); check('144 г' in p.locator('.film-words').inner_text(), 'the film does not end with the right answer')
+    open_(p, 'clips'); play = p.locator('.clip .film-button'); run = "[...document.querySelectorAll('video')].map(v => !v.paused)"
+    play.nth(0).click(); p.wait_for_timeout(300); play.nth(1).click(); p.wait_for_timeout(300); check(p.evaluate(run)[:2] == [False, True], f'two clips play at once: {p.evaluate(run)}')
+    open_(p, 'practice-moles-longatoms-3'); p.locator('.dock .second').click(); check(p.locator('.hints li').count() == 1, 'no hint in a long problem')
+    p.locator('.gear').click(); p.locator('.toggle').nth(3).click(); p.locator('.settings .close').click(); check(not p.locator('.name .en').is_visible(), 'English words cannot be switched off'); open_(p, 'home'); check(p.evaluate("document.documentElement.classList.contains('no-en')"), 'settings are forgotten')
+    open_(p, 'practice-atom-neutrons-7'); p.keyboard.press('2'); check(p.locator('.choice.on').count() == 1, 'keys 1-4 do not choose'); p.keyboard.press('Enter'); check(p.locator('.dock.up').count() == 1, 'Enter does not check'); p.keyboard.press('Enter'); p.wait_for_timeout(200); check(p.locator('.dock.up').count() == 0, 'Enter does not go on')
 
     # one broken file: only its part fails, and the report names the file
     crash = lambda r: r.fulfill(content_type='text/javascript', body="export const x = 1;\nexport default () => nothingHere.x;\nexport const render = () => nothingHere.x;")

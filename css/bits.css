@@ -2,7 +2,8 @@
 .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .choices.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.choice { min-height: 68px; padding: 10px 14px; border: 3px solid var(--line); border-radius: 20px; background: var(--white); box-shadow: 0 5px 0 var(--line); font-weight: 700; font-size: 20px; }
+.choice { min-height: 68px; padding: 10px 14px; border: 3px solid var(--line); border-radius: 20px; background: var(--white); box-shadow: 0 5px 0 var(--line); font-weight: 700; font-size: 20px; transition: transform .1s ease-out, box-shadow .1s ease-out, border-color .15s; }
+.choice:active:enabled { transform: translateY(5px); box-shadow: 0 0 0 var(--line); }
 .choice:hover:enabled:not(.ok, .no) { border-color: var(--blue); }
 .choice:disabled { cursor: default; color: var(--grey); }
 .choice.on { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 5px 0 var(--blue); }
@@ -23,9 +24,11 @@
 .track > i { display: block; height: 100%; border-radius: 9px; background: var(--blue); transition: width .5s; }
 .track > i.full { background: var(--green); }
 .row { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
-.clip { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: var(--blue-soft); }
+.clip { width: 100%; border-radius: 24px; overflow: hidden; background: var(--blue-soft); } .film-button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; }
 .clip video { display: block; width: 100%; object-fit: cover; }
 .play { position: absolute; right: 14px; top: 14px; width: 54px; } .clip.on .play { display: none; }
+.clip .time { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgb(255 255 255 / .6); } .clip .time i { display: block; height: 100%; width: 0; background: var(--blue); }
+.clip .words { min-height: 4.4em; padding: 12px 20px; display: grid; align-content: center; background: var(--white); border: 3px solid var(--line); border-top: 0; border-radius: 0 0 24px 24px; font-weight: 700; text-align: center; text-wrap: balance; } .clip .words > * { display: contents; }
 .scene > svg { max-height: 300px; margin: auto; }
 .sticker img { display: block; width: 100%; height: auto; }
 .sticker.locked img { filter: brightness(0) opacity(.16); }

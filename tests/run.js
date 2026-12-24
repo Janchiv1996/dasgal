@@ -13,7 +13,7 @@ const walk = dir => readdirSync(join(root, dir), { withFileTypes: true }).flatMa
 const { checkContent } = await use('js/brain/check.js');
 bad.push(...await checkContent(400));
 const { CLIPS } = await use('content/clips.js'), { STICKERS } = await use('content/stickers.js');
-for (const c of Object.values(CLIPS)) for (const x of ['mp4', 'jpg']) if (!existsSync(join(root, `assets/clips/${c.file}.${x}`))) bad.push(`assets/clips/${c.file}.${x} is missing`);
+for (const [id, c] of Object.entries(CLIPS)) if (!c.soon) for (const x of ['mp4', 'jpg']) if (!existsSync(join(root, `assets/clips/${c.file || id}.${x}`))) bad.push(`assets/clips/${c.file || id}.${x} is missing`);
 for (const s of Object.values(STICKERS)) if (!existsSync(join(root, `assets/stickers/${s.who}.webp`))) bad.push(`assets/stickers/${s.who}.webp is missing`);
 
 /* ---- 2. structure: this is what keeps every fix small ---- */
@@ -64,10 +64,25 @@ const B = await use('js/brain/badges.js'), { checkPlan } = await use('js/brain/u
 const matter = Object.fromEntries(UNITS[0].topics.map(t => [t, 1])), rest = { ...matter, [UNITS[0].topics[0]]: 0 };
 same([B.unitOpen('matter', matter), B.unitOpen('matter', rest), B.has('unit:matter', matter), B.pending(matter).id, B.pending({ ...matter, 'unit:matter': 1 })], [true, false, false, 'matter', undefined], 'badges.js: the scientist comes after the check');
 same(B.won('unit:matter', { ...matter, 'unit:matter': 1 }).map(x => x.who).length, 1, 'badges.js: one scientist for the unit');
+
 for (const u of UNITS) { const plan = checkPlan(await Promise.all(u.topics.map(loadTopic))); same([plan.length, new Set(plan.map(x => x.topic.id)).size], [10, Math.min(10, u.topics.length)], `unitcheck.js: ${u.id} asks every topic`); }
 const both = merge(r.state, play(P.empty(), [{ topic: 'moles' }], T0 + 5).state);
 same([both.topics.conc.done, both.topics.moles.tries, merge(null, null).topics], [true, 1, {}], 'merge.js: two devices');
 same(merge(r.state, r.state), r.state, 'merge.js: same thing twice');
+
+/* ---- 4b. typed answers ---- */
+const { judge, numberOf } = await use('js/brain/judge.js'), { build } = await use('js/brain/problem.js');
+let typedKinds = 0;
+for (const u of UNITS) for (const id of u.topics) { const t = await loadTopic(id).catch(() => null); if (t) for (const kind of Object.keys(t.problems)) for (const seed of [1, 2, 3, 5, 6, 7]) {
+  const p = build(t, kind, seed); if (!p.entry) continue; typedKinds++;
+  for (const o of p.options) {          // writing any of the four answers must give exactly that answer
+    const j = judge(p, p.entry.type === 'list' ? o.text.split(', ').map(Number) : { value: numberOf(o.text).value, text: '' });
+    if (j.right !== o.right || j.mistake !== o.mistake) bad.push(`judge.js: ${p.code}: writing ${o.text} gives ${j.right ? 'right' : j.mistake}`);
+  }
+} }
+same(typedKinds > 250, true, 'problem.js: enough typed problems');
+const back = { unit: 'г', options: [{ text: '5.867', right: true, mistake: null }, { text: '17.6', right: false, mistake: 'massratio' }] }, says = (v, text) => { const j = judge(back, { value: v, text }); return j.right || j.mistake || j.note; };
+same([says(5.87, '5.87'), says(5.9, '5.9'), says(5.8, '5.8'), says(6, '6'), says(17.6, '17.6'), says(58.67, '58.67'), says(-5.867, '-5.867'), says(3, '3')], [true, true, true, 'round', 'massratio', 'ten', 'sign', 'far'], 'judge.js: rounding and other slips');
 
 /* ---- 5. the report names the right files ---- */
 const L = await use('js/core/log.js');

@@ -3,6 +3,7 @@ import { h } from '../core/h.js';
 import { button, sticker, element } from './bits.js';
 import { drop } from './drop.js';
 import { elementOf, won, pending } from '../brain/badges.js';
+import { play } from './sound.js';
 import { store } from '../data/store.js';
 import { T } from '../../content/text.js';
 
@@ -23,6 +24,6 @@ export function party(news, topic) {
       button(T.party.go, () => box.close()));
     box.addEventListener('close', () => { box.remove(); end(); });
     document.body.append(box);
-    box.showModal();
+    box.showModal(); play(big ? 'win' : 'right');
   });
 }

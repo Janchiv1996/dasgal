@@ -11,5 +11,5 @@ export default function predict(step, api) {
     api.done();
   }
   api.say('idle', step.hint);
-  return h('div.pair', cards);
+  return h('div.pair', { 'data-own': true }, cards);
 }

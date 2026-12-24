@@ -10,6 +10,7 @@ import { store, record, passUnit } from '../data/store.js';
 import { unitOpen, unitBadge } from '../brain/badges.js';
 import { question } from '../ui/question.js';
 import { button, link, closeX, sticker } from '../ui/bits.js';
+import { gear } from '../ui/settings.js';
 import { party } from '../ui/party.js';
 import { drop } from '../ui/drop.js';
 import { T } from '../../content/text.js';
@@ -23,7 +24,7 @@ export async function render({ args: [id], go, redraw }) {
 
   function top(list) {
     return h('header.top', closeX(), h('div.name', h('strong', T.unitCheck.title), ' ', h('span.en', `(unit check)`), h('small', unit.mn)),
-      h('div.marks', { role: 'img', 'aria-label': T.unitCheck.score(list.filter(m => m.right).length, CHECK.problems) }, Array.from({ length: CHECK.problems }, (_, i) => h('i' + (list[i] ? (list[i].right ? '.ok' : '.no') : i === list.length ? '.now' : '')))));
+      h('div.marks', { role: 'img', 'aria-label': T.unitCheck.score(list.filter(m => m.right).length, CHECK.problems) }, Array.from({ length: CHECK.problems }, (_, i) => h('i' + (list[i] ? (list[i].right ? '.ok' : '.no') : i === list.length ? '.now' : '')))), gear());
   }
   function next() {
     if (marks.length === plan.length) return end();

@@ -6,7 +6,8 @@ import { store } from '../data/store.js';
 import { openMistakes } from '../brain/progress.js';
 import { drop } from '../ui/drop.js';
 import { scene } from '../ui/scenes.js';
-import { clip, link } from '../ui/bits.js';
+import { link } from '../ui/bits.js';
+import { clip } from '../ui/clip.js';
 import { T } from '../../content/text.js';
 
 const EXAMPLE = ['conc', 'cm3'];

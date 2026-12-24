@@ -7,7 +7,7 @@ import { ELEMENTS } from '../../content/elements.js';
 import { plain } from '../core/rich.js';
 import { build } from './problem.js';
 
-const STEP_TYPES = ['predict', 'explore', 'link', 'solve'];
+const STEP_TYPES = ['clip', 'predict', 'explore', 'link', 'solve'];
 
 export async function checkContent(seeds = 300) {
   const bad = [];
@@ -46,7 +46,7 @@ function checkProblems(topic, seeds, bad) {
       else if (number && p.options.some(o => !(recipe.signed ? /^−?[\d.]+(\s·\s10[⁻⁰-⁹¹²³]+)?$/ : /^[\d.]+(\s·\s10[⁻⁰-⁹¹²³]+)?$/).test(o.text) || (!recipe.zero && /^−?0(\.0+)?$/.test(o.text)))) say('an answer is not a good number: ' + p.options.map(o => o.text));
       else if (!number && p.options.some(o => !o.text.trim() || o.text.length > 60)) say('an answer is empty or over 60 letters');
       else if (number && !all.includes(p.answer + ' ' + p.unit)) say(`the solution does not end in ${p.answer} ${p.unit}`);
-      else if (/undefined|NaN(?!O)|\{|\}|\*\*/.test(plain(p.ask) + all)) say('broken text: ' + plain(p.ask));
+      else if (/undefined|NaN(?![O₃])|\{|\}|\*\*/.test(plain(p.ask) + all)) say('broken text: ' + plain(p.ask));
       else stop = false;
       if (stop) break;
     }
@@ -58,6 +58,7 @@ function checkLesson(topic, bad) {
   topic.lesson.forEach((s, i) => {
     const say = t => bad.push(`content/${topic.id}/lesson.js step ${i + 1}: ${t}`);
     if (!STEP_TYPES.includes(s.type)) return say(`unknown type "${s.type}"`);
+    if (s.type === 'clip') { if (!CLIPS[s.clip]?.say) say(`clip "${s.clip}" is not in content/clips.js or has no captions`); if (!s.ask || !s.ok) say('needs ask and ok'); return; }
     if (s.type === 'solve') { if (!topic.problems[s.kind]) say(`no problem "${s.kind}"`); return; }
     if (!s.ask || !s.ok) say('needs ask and ok');
     if (s.options && !s.options[s.right]) say('right points to no option');

@@ -1,5 +1,5 @@
 // Every number and switch that can be tuned. Change behaviour here first, before touching code.
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 
 // Server for accounts. null = progress stays on this device. See server/README.md
 // The student database (Supabase project shine-mongol-dasgal). This key is public by design; never put a secret key here.
@@ -8,15 +8,16 @@ export const SERVER = /claude/.test(globalThis.location?.hostname) ? null : { ur
 
 export const SCORE = {
   done: 80,                 // a topic counts as finished here
-  gain: [7, 6, 5],          // points for a right answer on level 1, 2, 3
+  gain: [7, 6, 5, 6],       // points for a right answer on level 1, 2, 3, 4. Level 4: long problems from content/hard/
   loss: 3,                  // points for a wrong answer, the same at every score
-  levelFrom: [0, 35, 65],   // score at which level 1, 2, 3 problems start
+  levelFrom: [0, 25, 45, 62],   // score at which level 1, 2, 3, 4 problems start
   reopenAt: 60,             // score after a finished topic is forgotten
 };
 
+export const TYPED = { typed: 3, of: 4 };                // of every 4 problems with a number, 3 are typed and 1 has choices
 export const REVIEW = { days: [7, 21], problems: 3 };   // when a finished topic comes back
 export const MISTAKE = { clearAfter: 3 };               // right answers in a row that remove a mistake
 export const WEEK = { days: 5 };                        // practice days that fill the week tracker
 
 // the check at the end of a unit: how many problems, how many right for the scientist
-export const CHECK = { problems: 10, pass: 8 };
+export const CHECK = { problems: 10, pass: 8, long: 3 };      // long: how many of them may be level 4

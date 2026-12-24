@@ -1,5 +1,6 @@
 // The menu: on top on a computer, bottom bar on a phone (css/menu.css). A new item = one line in ITEMS.
 import { h, svg } from '../core/h.js';
+import { gear } from './settings.js';
 import { store } from '../data/store.js';
 import { openMistakes, dueTopics } from '../brain/progress.js';
 import { T } from '../../content/text.js';
@@ -20,4 +21,4 @@ export const menu = active => h('header.menu', h('div.in', logo(),
     const n = it.count?.() || 0;
     return h('a.item', { href: '#' + it.id, 'aria-current': it.id === active ? 'page' : null }, icon(it.d), h('span', T.menu[it.id]), n > 0 && h('b.count', n));
   })),
-  h('a.me', { href: '#login' }, store.user ? store.user.email : T.login.title)));
+  h('a.me', { href: '#login' }, store.user ? store.user.email : T.login.title), gear()));

@@ -2,6 +2,7 @@ export default [
   { type: 'predict', ask: 'Аль нь шингэний _(liquid)_ загвар вэ?', hint: 'Бөмбөлөг бүр нэг молекул.',
     options: [{ label: 'A', scene: { kind: 'particles', state: 'solid' } }, { label: 'B', scene: { kind: 'particles', state: 'liquid' } }], right: 1,
     ok: 'Ойрхон боловч эмх цэгцгүй. Байр сольдог тул урсана.', no: 'Энэ бол хатуу. Молекулууд эгнэж, байрандаа хэлбэлзэнэ.' },
+  { type: 'clip', clip: 'states', ask: 'Хатуу, шингэн, хийд молекулууд хэрхэн хөдлөх вэ?', ok: 'Молекулын хэмжээ хэвээр. Хоорондын зай, хөдөлгөөн л өөр.' },
   { type: 'explore', ask: 'Мөсийг халааж байна. Ус буцалж байгаа хэсгийг ол.', start: { x: 5 },
     sliders: [{ key: 'x', mn: 'Өгсөн дулаан', en: 'heat', min: 0, max: 100, step: 5 }], scene: x => ({ kind: 'heating', x: x.x }),
     readout: x => `**${x.x < 20 ? 'Мөс' : x.x <= 40 ? 'Мөс ба ус' : x.x < 65 ? 'Ус' : x.x <= 85 ? 'Ус ба уур' : 'Уур'}**`, unit: 'сав доторх бодис',

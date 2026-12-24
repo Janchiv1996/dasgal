@@ -24,4 +24,5 @@ export function rich(text) {
 }
 
 // the same text with the markup removed, for labels and tests
-export const plain = text => String(text).replace(PART, (_, b, e, a, c, _k, t) => b || (e && `(${e})`) || (a && `${a}/${c}`) || t);
+const strip = text => String(text).replace(PART, (_, b, e, a, c, _k, t) => b || (e && `(${e})`) || (a && `${a}/${c}`) || t);
+export const plain = text => strip(strip(text));       // twice: {[r:2]|100} holds one inside the other

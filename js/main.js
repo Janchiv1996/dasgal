@@ -3,6 +3,8 @@
 import { h } from './core/h.js';
 import { log, fail, at } from './core/log.js';
 import { open } from './data/store.js';
+import { applyPrefs } from './core/prefs.js';
+import { listen } from './ui/sound.js';
 import { menu } from './ui/menu.js';
 import { broken, askReport } from './ui/report.js';
 
@@ -34,5 +36,6 @@ addEventListener('error', e => fail(e.filename?.match(/js\/.*\.js/)?.[0] || 'js/
 addEventListener('unhandledrejection', e => fail('js/main.js', e.reason));
 addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.code === 'KeyE') { e.preventDefault(); askReport(); } });   // report from anywhere
 
+applyPrefs(); listen();
 try { await open(); } catch (e) { fail('js/data/store.js', e); }
 show();

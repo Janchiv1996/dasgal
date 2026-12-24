@@ -8,18 +8,19 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--white); color: var(--ink); font: 500 18px/1.5 Nunito, system-ui, sans-serif; }
-h1, h2, p, figure, ol { margin: 0; padding: 0; }
+h1, h2, h3, p, figure, ol { margin: 0; padding: 0; }
 h1 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.25; font-weight: 800; text-wrap: balance; }
 h2 { font-size: 24px; line-height: 1.3; font-weight: 800; text-wrap: balance; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 10px 28px; border: 0; border-radius: 18px;
-  background: var(--green); color: var(--green-ink); box-shadow: 0 5px 0 var(--green-edge); font-weight: 800; font-size: 19px; text-decoration: none; text-align: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 10px 30px; border: 0; border-radius: 27px;
+  background: var(--green); color: var(--green-ink); box-shadow: 0 5px 0 var(--green-edge); font-weight: 800; font-size: 19px; text-decoration: none; text-align: center; transition: transform .1s ease-out, box-shadow .1s ease-out, background-color .25s, color .25s; user-select: none; -webkit-tap-highlight-color: transparent; }
 .btn:hover { filter: brightness(1.05); }
-.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--green-edge); }
-.btn.second { background: var(--white); color: var(--blue-text); box-shadow: 0 5px 0 var(--line); border: 2px solid var(--line); }
+.btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--green-edge); }
+.btn.second { background: var(--white); color: var(--blue-text); box-shadow: 0 5px 0 var(--line); border: 2px solid var(--line); } .btn.second:active { box-shadow: 0 0 0 var(--line); }
+.btn.off { background: var(--track); color: #7A8699; box-shadow: none; transform: translateY(5px); }  /* waits for an answer */
 .plain, .quiet { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--blue-text); font-weight: 700; text-decoration: none; }
 .plain:hover, .quiet:hover { text-decoration: underline; }
 
@@ -37,4 +38,6 @@ main.page { width: min(1240px, 100% - clamp(32px, 7vw, 120px)); margin-inline: a
 @media (max-width: 760px) { body { font-size: 17px; } main.page { padding: 12px 0 110px; } }
 /* big monitors: everything larger, not only wider margins */
 @media (min-width: 1900px) { body { zoom: 1.35; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* set by js/core/prefs.js from the settings window */
+.calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
+.no-en .en { display: none; }
