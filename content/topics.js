@@ -1,5 +1,5 @@
 // Puts the two roadmaps together. The topics themselves are listed in content/road/chem.js and content/road/bio.js
-// A topic lives in content/<id>/ : problems.js, mistakes.js, lesson.js. Its long problems are in content/hard/
+// A topic lives in content/<id>/ : problems.js, mistakes.js, lesson.js, lecture.js. Its long problems are in content/hard/
 import chem from './road/chem.js';
 import bio from './road/bio.js';
 import { HARD } from './hard/index.js';
@@ -18,8 +18,8 @@ export async function loadTopic(id) {
   const info = TOPICS[id];
   if (!info?.ready) throw new Error(`topic "${id}" is not ready in content/road/`);
   if (!cache[id]) {
-    const [problems, mistakes, lesson] = await Promise.all([import(`./${id}/problems.js`), import(`./${id}/mistakes.js`), import(`./${id}/lesson.js`)]), long = (await HARD[id]?.())?.default[id];
-    cache[id] = { id, ...info, problems: { ...problems.default, ...long?.problems }, mistakes: { ...mistakes.default, ...long?.mistakes }, lesson: lesson.default.filter(s => s.type !== 'clip' || !CLIPS[s.clip]?.soon) };
+    const [problems, mistakes, lesson, lecture] = await Promise.all(['problems', 'mistakes', 'lesson', 'lecture'].map(f => import(`./${id}/${f}.js`))), long = (await HARD[id]?.())?.default[id];
+    cache[id] = { id, ...info, problems: { ...problems.default, ...long?.problems }, mistakes: { ...mistakes.default, ...long?.mistakes }, lecture: lecture.default.filter(p => !CLIPS[p.clip]?.soon), lesson: [{ type: 'lecture', ask: `**${info.mn}** _(${info.en})_`, ok: 'end' }, ...lesson.default] };
   }
   return cache[id];
 }

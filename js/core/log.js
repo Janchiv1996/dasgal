@@ -36,7 +36,7 @@ export function contentFiles(problem) {
 }
 
 export function report(note = '') {
-  const lines = ['DASGAL REPORT', 'version ' + VERSION + (SERVER ? ' online' : ' this device only')];
+  const lines = ['SCIENCEEXP REPORT', 'version ' + VERSION + (SERVER ? ' online' : ' this device only')];
   lines.push('screen ' + (now.screen || '?') + (now.problem ? '   problem #practice-' + now.problem : ''));
   if (note) lines.push('note ' + note);
   if (last) lines.push('error ' + last.message, 'open ' + last.files.join('  '));

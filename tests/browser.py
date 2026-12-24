@@ -57,6 +57,14 @@ def write(p, text):           # types an answer the way a student does
     boxes.nth(0).fill(m[2].replace('.', ','))
     if m[3]: boxes.nth(1).fill(m[3].translate(str.maketrans('⁻⁰¹²³⁴⁵⁶⁷⁸⁹', '-0123456789')))
 
+def lecture(p, where, name): # every page of the lecture with all its words, the film loads
+    pages = p.locator('.lecture .film-bar button')
+    for i in range(pages.count()):
+        pages.nth(i).click(); p.locator('.film-main').click(); p.evaluate("document.querySelectorAll('.lecture-words > *').forEach(x => x.classList.add('on'))"); p.wait_for_timeout(420)
+        fits(p, f'{where} page {i + 1}'); shot(p, f'{name}-lecture-{i + 1}', False)
+        if p.locator('.lecture video').count(): p.wait_for_function("(v => v.readyState > 1 || v.error)(document.querySelector('.lecture video'))", timeout=20000); check(p.evaluate("(v => !v.error && v.videoWidth > 0)(document.querySelector('.lecture video'))"), f'{where} page {i + 1}: the film does not open')
+    check(p.locator('.lecture').get_attribute('data-kind') == 'sum', where + ': no points at the end')
+
 def lesson(p, name, tag):    # plays the whole lesson with the answers from content/<name>/lesson.js
     way = p.evaluate("""async name => (await (await import('/content/topics.js')).loadTopic(name)).lesson.map(s => {
       if (s.type !== 'explore') return { type: s.type, right: s.right };
@@ -66,22 +74,22 @@ def lesson(p, name, tag):    # plays the whole lesson with the answers from cont
     open_(p, 'lesson-' + name)
     for n, s in enumerate(way, 1):
         where = f'{tag} lesson {name} {n}'; fits(p, where)
-        if n == 1: p.locator('.say .btn').click(); check(p.locator('.segments .on').count() == 0, where + ': step can be skipped')
+        if n == 2: p.locator('.say .btn').click(); check(p.locator('.segments .on').count() == 1, where + ': step can be skipped')
         if s['type'] == 'predict':
-            p.locator('.pick').nth(1 - s['right']).click(); check(p.locator('.say .drop.m-sad').count() == 1, where + ': the drop is not sad'); shot(p, f'{tag}-{name}-1')
+            p.locator('.pick').nth(1 - s['right']).click(); check(p.locator('.say .drop.m-sad').count() == 1, where + ': the drop is not sad'); shot(p, f'{tag}-{name}-2')
             p.locator('.pick').nth(s['right']).click()
         elif s['type'] == 'explore':
             for v in s['hits']:
                 for i, x in enumerate(v): p.locator('.slider input').nth(i).evaluate('(e, v) => { e.value = v; e.dispatchEvent(new Event("input")); e.dispatchEvent(new Event("change")); }', x)
         elif s['type'] == 'molecule':
             check(p.evaluate("[...document.querySelectorAll('.molecule canvas')].every(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(x => x))"), where + ': the molecule is not drawn'); p.locator('.choice').nth(s['right']).click()
-        elif s['type'] == 'clip': check(p.locator('.watch .words').inner_text() != '', where + ': no captions')
+        elif s['type'] == 'lecture': lecture(p, where, f'{tag}-{name}')
         elif s['type'] == 'link': p.locator('.choice').nth(s['right']).click()
         else:
             for i in range(4):
                 if p.locator('.say.ok').count(): break
                 p.locator('.choice').nth(i).click()
-        check(s['type'] == 'clip' or p.locator('.say.ok').count() == 1, where + ': right answer not accepted'); fits(p, where + ' answered'); shot(p, f'{tag}-{name}-{n}' + ('b' if n == 1 else ''))
+        check(s['type'] == 'lecture' or p.locator('.say.ok').count() == 1, where + ': right answer not accepted'); fits(p, where + ' answered'); shot(p, f'{tag}-{name}-{n}' + ('b' if n == 2 else ''))
         p.locator('.say .btn').click(); p.wait_for_timeout(120)
     p.wait_for_selector('.practice'); check(p.url.endswith('#practice-' + name), f'{name}: lesson does not end in practice')
 
@@ -119,7 +127,7 @@ with sync_playwright() as pw:
         p.locator('.party .btn').click(); open_(p, 'stickers'); check(p.locator('.element.got').count() == 1, 'element is not in the album'); shot(p, tag + '-stickers')
         open_(p, 'home'); fits(p, tag + ' home'); shot(p, tag + '-home')
         open_(p, 'chem'); check(p.locator('.stop.done').count() == 1, 'a finished topic is not marked on the road'); shot(p, tag + '-chem')
-        q = new(b, w, hgt); open_(q, 'lesson-moles'); q.locator('.pick').nth(0).click(); q.locator('.pick').nth(1).click(); q.locator('.say .btn').click(); q.wait_for_timeout(150)      # leave a lesson at step 2, come back from the home page
+        q = new(b, w, hgt); open_(q, 'lesson-moles'); q.locator('.say .btn').click(); q.locator('.pick').nth(0).click(); q.locator('.pick').nth(1).click(); q.locator('.say .btn').click(); q.wait_for_timeout(150)      # leave a lesson at step 3, come back from the home page
         open_(q, 'home'); check('lesson-moles' in q.locator('.hero .btn').first.get_attribute('href'), 'the home page does not lead back to the lesson'); q.locator('.hero .btn').first.click(); q.wait_for_selector('.segments'); q.wait_for_timeout(200); check(q.locator('.slider').count() > 0, 'the lesson does not open where it was left')
         open_(p, 'practice-conc-prepare-4821'); one = p.locator('.ask').inner_text(); open_(p, 'practice-conc-prepare-4821'); check(one == p.locator('.ask').inner_text(), 'the same code gives another problem')
         open_(p, 'login'); p.locator('.login .quiet').first.click(); p.wait_for_timeout(200); fits(p, tag + ' join'); p.locator('form .btn').click(); check(p.locator('.problem').inner_text() != '', 'empty form is accepted'); shot(p, tag + '-join')
@@ -152,6 +160,8 @@ with sync_playwright() as pw:
     p.wait_for_timeout(350); check(p.locator('.bit').count() > 5, 'the drop does not splash'); p.screenshot(path=f'{OUT}/drop-splash.png') if OUT else None
     p.wait_for_timeout(1500); check(p.locator('.bit').count() == 0 and d.locator('.body').count() == 1, 'the drop does not come back')
 
+    # the lecture goes on by itself, stops on a click, ends with a word from the drop
+    p = new(b, 1280, 800); open_(p, 'lesson-moles'); p.wait_for_selector('.lecture[data-kind=clip]', timeout=12000); p.wait_for_function("document.querySelectorAll('.lecture-words .on').length > 1", timeout=20000); p.locator('.film-main').click(); check(p.evaluate("document.querySelector('.lecture video').paused"), 'the lecture does not pause')
     # the film plays by itself after a wrong answer, stops when a clip starts, and ends with the right answer
     p = new(b, 1280, 800); open_(p, 'practice-reacting-mass-5'); answer(p, False, 'nomass'); p.wait_for_timeout(500); check(p.locator('.film.playing').count() == 1, 'the film does not start by itself'); check(p.locator('.node.flag').count() == 1, 'the film does not mark where the student stopped')
     p.locator('.film-main').click(); check(p.locator('.film.playing').count() == 0, 'the film cannot be paused'); p.locator('.film-bar button').last.click(); p.wait_for_timeout(1500); check('144 г' in p.locator('.film-words').inner_text(), 'the film does not end with the right answer')
@@ -174,7 +184,7 @@ with sync_playwright() as pw:
     p = new(b, 1280, 800); p.ok_to_fail = 1; p.route('**/js/screens/clips.js', crash)
     open_(p, 'clips'); check(p.locator('.broken').count() == 1, 'a broken file shows no message'); p.locator('.broken .btn').click(); text = p.locator('#report-text').input_value(); shot(p, 'pc-broken', False)
     check('open js/screens/clips.js:3' in text, 'the report does not name the broken file:\n' + text)
-    open_(p, 'lesson-conc'); check(p.locator('.pick').count() == 2, 'other screens fail too')
+    open_(p, 'lesson-conc'); check(p.locator('.lecture').count() == 1, 'other screens fail too')
     # storage blocked: still works
     p = new(b, 1280, 800); p.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } })"); open_(p, 'practice-conc'); answer(p, True)
 

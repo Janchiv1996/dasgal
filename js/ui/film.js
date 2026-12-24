@@ -18,7 +18,7 @@ const F = T.film, ICON = {
   play: '<path d="M8 5 L21 13 L8 21Z" fill="currentColor"/>', pause: '<path d="M7 5 H11 V21 H7Z M15 5 H19 V21 H15Z" fill="currentColor"/>',
   again: '<path d="M21 13 A8 8 0 1 1 18.500 7.200 M19 2.500 V8 H13.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
 };
-const icon = k => svg(`<svg viewBox="0 0 26 26" aria-hidden="true">${ICON[k]}</svg>`);
+export const icon = k => svg(`<svg viewBox="0 0 26 26" aria-hidden="true">${ICON[k]}</svg>`);
 const withUnit = (text, unit) => (unit && !text.endsWith(unit) ? `${text} ${unit}` : text);
 const NUM = /[−-]?\d+(?:\.\d+)?/g, numbers = t => (plain(t || '').replace(/[₀-₉⁰¹²³⁴-⁹⁺⁻]/g, '').match(NUM) || []).map(x => Number(x.replace('−', '-')));
 
@@ -39,7 +39,7 @@ export const resultOf = text => { const t = plain(text).split(/ [=≈] /); retur
 export function film(p, o, mistake) {
   const steps = p.steps, ends = steps.map(s => numbers(resultOf(s.text)).at(-1) ?? numbers(s.text).at(-1) ?? 0), right = o.right;
   let pics = null; try { pics = FILM[`${p.topic}/${p.kind}`]?.(numbers(p.ask + ' ' + (p.given || '')), p, ends) || null; } catch { pics = null; }      // a drawing that fails never stops the film
-  const idea = TOPIC_CLIP[p.topic], clipId = mistake?.clip || (!pics && idea && !CLIPS[idea].soon && idea), answer = withUnit(p.answer, p.unit), mine = withUnit(o.text, p.unit);
+  const idea = TOPIC_CLIP[p.topic] || (CLIPS[p.topic] && p.topic), clipId = mistake?.clip || (!pics && idea && !CLIPS[idea].soon && idea), answer = withUnit(p.answer, p.unit), mine = withUnit(o.text, p.unit);
 
   // the path at the bottom: one stop for every step, the drop walks along it
   const walker = drop(right ? 'happy' : 'sad', { size: 50 }), nodes = steps.map((s, i) => h('div.node', h('i', i + 1), h('span', s.mn), h('b', resultOf(s.text))));

@@ -14,10 +14,10 @@ import predict from '../steps/predict.js';
 import explore from '../steps/explore.js';
 import link from '../steps/link.js';
 import solve from '../steps/solve.js';
-import clip from '../steps/clip.js';
+import lecture from '../steps/lecture.js';
 import molecule from '../steps/molecule.js';
 
-const STEPS = { clip, molecule, predict, explore, link, solve };
+const STEPS = { lecture, molecule, predict, explore, link, solve };
 
 export async function render({ args: [id], go }) {
   const topic = await loadTopic(id), steps = topic.lesson, page = h('div.focus.lesson');
@@ -45,7 +45,7 @@ export async function render({ args: [id], go }) {
       at++; show(); scrollTo(0, 0);
     });
     next.classList.add('off'); bar.append(next);
-    const run = STEPS[step.type];
+    const run = STEPS[step.type]; page.dataset.step = step.type;
     if (!run) throw new Error(`no step type "${step.type}" in js/steps/ (content/${id}/lesson.js step ${at + 1})`);
     page.replaceChildren(
       h('header.top', closeX(), h('div.segments', steps.map((_, i) => h('i' + (i < at ? '.on' : i === at ? '.now' : '')))), h('b', `${at + 1} / ${steps.length}`), gear()),

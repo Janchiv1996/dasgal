@@ -1,4 +1,4 @@
-# Дасгал: map
+# ScienceEXP: map
 
 Site: https://janchiv1996.github.io/dasgal/   Code: https://github.com/Janchiv1996/dasgal (public)
 
@@ -6,7 +6,7 @@ Read this file first, then open only the file named below. No build step: the fi
 
 ## Fixing something
 
-1. Has a DASGAL REPORT? Its `open` line names the files. `#practice-<code>` opens the exact same problem.
+1. Has a SCIENCEEXP REPORT? Its `open` line names the files. `#practice-<code>` opens the exact same problem.
 2. No report? Find the symptom here.
 
 | What is wrong or wanted | Open |
@@ -16,6 +16,8 @@ Read this file first, then open only the file named below. No build step: the fi
 | Why an answer is wrong: text, English name, its clip | content/(topic)/mistakes.js |
 | A long problem (level 4, 3 to 6 steps, with hints) | content/hard/index.js says which file: content/hard/mole.js, content/hard/mole2.js, content/hard/react.js, content/hard/energy.js, content/hard/equil.js, content/hard/phys.js, content/hard/organic.js |
 | Lesson steps and texts of a topic | content/(topic)/lesson.js |
+| The lecture at the start of a lesson: its words, pictures, order of pages | content/(topic)/lecture.js |
+| The lecture player: speed, buttons, how long a sentence stays | js/ui/lecture.js, js/steps/lecture.js, looks: css/lecture.css |
 | Roadmap: units, topic order, grade, picture, home question, "coming soon" | content/road/chem.js, content/road/bio.js (joined in content/topics.js) |
 | Mistakes many topics share | content/common.js |
 | Which element a finished topic lights up | content/elements.js |
@@ -23,6 +25,8 @@ Read this file first, then open only the file named below. No build step: the fi
 | Molar masses, formulas used in problems | content/substances.js |
 | Written questions with fixed answers (biology) | the topic's problems.js; how they become problems: content/concept.js |
 | Clip list | content/clips.js, files in assets/clips/ |
+| The words beside a clip | content/clips/ (nine, ten, eleven, twelve, bio) |
+| The logo, the browser tab picture, the phone icon, the name | tools/logo.py makes assets/logo/, the name: app in content/text.js, title in index.html |
 | Which scientist, sticker fact | content/stickers.js, pictures in assets/stickers/ |
 | Points, pass mark 80, review days, 3 to clear a mistake, server address | js/core/config.js |
 | Score, review or mistake counted wrongly | js/brain/progress.js |
@@ -42,7 +46,8 @@ Read this file first, then open only the file named below. No build step: the fi
 | Answer buttons, solution list, dots | js/ui/bits.js, css/bits.css |
 | 3D molecules: turning, colours, size of atoms | js/ui/molecule.js, js/steps/molecule.js, looks: css/film.css |
 | 3D molecules: a new one, real shapes | tools/molecules.py makes content/molecules.js |
-| Clip player, its captions | js/ui/clip.js, words: content/clips.js, making new films: tools/clips.py |
+| Clip player on the clips page | js/ui/clip.js |
+| Making a new 3D clip | tools/clips.py (how to run), one function in tools/film/ (matter, mole, react, energy, solution, organic, life, first), its parts: tools/film/stage.py |
 | Two things play at once | js/ui/turn.js |
 | Typing a number: the box, plus and minus, powers | js/ui/type.js, css/film.css |
 | A typed answer judged wrongly, how much rounding is allowed | js/brain/judge.js |
@@ -55,7 +60,7 @@ Read this file first, then open only the file named below. No build step: the fi
 | Menu | js/ui/menu.js, css/menu.css |
 | Report window, broken screen message | js/ui/report.js, css/windows.css |
 | Lesson frame, message bar | js/screens/lesson.js, css/lesson.css |
-| One kind of lesson step | js/steps/clip.js, js/steps/predict.js, js/steps/explore.js, js/steps/link.js, js/steps/solve.js |
+| One kind of lesson step | js/steps/predict.js, js/steps/explore.js, js/steps/link.js, js/steps/solve.js |
 | Home page: order of the sections | js/screens/home.js, looks: css/home.css (one block per section) |
 | Home: first section with the big drop and water | js/home/hero.js |
 | Home: class goal, week, review cards | js/home/status.js |
@@ -96,7 +101,7 @@ Two ways: `git push`, or on github.com upload one `update.zip` with only the cha
 
 ## Adding
 
-- Topic: a line in content/road/chem.js (or bio.js), a folder content/(id)/ with problems.js, mistakes.js, lesson.js. Short ways to write problems: content/concept.js.
+- Topic: a line in content/road/chem.js (or bio.js), a folder content/(id)/ with problems.js, mistakes.js, lesson.js, lecture.js, a clip with the topic's name. Short ways to write problems: content/concept.js.
 - Unit: a block in content/road/, a scientist in content/stickers.js.
 - Lesson drawing: one function in js/ui/scenes.js. Step type: one file in js/steps/, add it in js/screens/lesson.js and js/brain/check.js.
 - Drop feeling: one line in js/ui/drop.js. Screen: one file in js/screens/, one line in js/main.js.

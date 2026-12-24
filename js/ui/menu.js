@@ -14,7 +14,7 @@ const ITEMS = [
   { id: 'mistakes', d: 'M6 3 H20 A2 2 0 0 1 22 5 V25 H8 A2 2 0 0 1 6 23 Z M11 10 L17 16 M17 10 L11 16', count: () => openMistakes(store.state).length },
   { id: 'stickers', d: 'M14 3 L17 10.500 L25 11 L19 16.200 L21 24 L14 19.700 L7 24 L9 16.200 L3 11 L11 10.500 Z' },
 ];
-const logo = () => h('a.logo', { href: '#home' }, svg('<svg viewBox="0 0 38 30" aria-hidden="true"><circle cx="10" cy="19" r="9" fill="#1E7BFF"/><circle cx="28" cy="20" r="9" fill="#2ED158"/><circle cx="19" cy="8" r="7" fill="#FF2D3F"/></svg>'), T.app);
+const logo = () => h('a.logo', { href: '#home' }, h('img', { src: 'assets/logo/logo.svg', alt: T.app }));      // made by tools/logo.py
 
 export const menu = active => h('header.menu', h('div.in', logo(),
   h('nav.items', { 'aria-label': T.app }, ITEMS.map(it => {

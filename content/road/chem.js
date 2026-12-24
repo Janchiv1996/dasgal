@@ -1,6 +1,6 @@
 // The chemistry roadmap, from grade 9 to university entrance: units in order, topics in order.
 // art: a drawing from js/ui/scenes.js   question: the headline on the home page   soon: true = shown, not open yet
-// A new topic: a line here, a folder content/<id>/ with problems.js, mistakes.js, lesson.js, then node tests/run.js
+// A new topic: a line here, a folder content/<id>/ with problems.js, mistakes.js, lesson.js, lecture.js, then node tests/run.js
 export default [
   { id: 'matter', mn: 'Бодис ба атом', en: 'matter and atoms', grade: '9-р анги', topics: {
     states: { mn: 'Бодисын төлөв', en: 'states of matter', art: { kind: 'particles', state: 'liquid' }, question: 'Мөс хайлахад молекулууд нь яах вэ?' },

@@ -8,7 +8,7 @@ import { ELEMENTS } from '../../content/elements.js';
 import { plain } from '../core/rich.js';
 import { build } from './problem.js';
 
-const STEP_TYPES = ['clip', 'molecule', 'predict', 'explore', 'link', 'solve'];
+const STEP_TYPES = ['lecture', 'molecule', 'predict', 'explore', 'link', 'solve'];
 
 export async function checkContent(seeds = 300) {
   const bad = [];
@@ -59,7 +59,7 @@ function checkLesson(topic, bad) {
   topic.lesson.forEach((s, i) => {
     const say = t => bad.push(`content/${topic.id}/lesson.js step ${i + 1}: ${t}`);
     if (!STEP_TYPES.includes(s.type)) return say(`unknown type "${s.type}"`);
-    if (s.type === 'clip') { if (!CLIPS[s.clip]?.say) say(`clip "${s.clip}" is not in content/clips.js or has no captions`); if (!s.ask || !s.ok) say('needs ask and ok'); return; }
+    if (s.type === 'lecture') return checkLecture(topic, bad);
     if (s.type === 'solve') { if (!topic.problems[s.kind]) say(`no problem "${s.kind}"`); return; }
     if (!s.ask || !s.ok) say('needs ask and ok');
     if (s.type === 'molecule' && (!s.no || !s.mol?.every(m => MOLECULES[m]))) say('needs no, and mol with names from content/molecules.js');
@@ -70,5 +70,20 @@ function checkLesson(topic, bad) {
       if (found.size < s.need) say(`only ${found.size} of ${s.need} answers can be reached`);
       if (s.hit(s.start)) say('the start position is already an answer');
     }
+  });
+}
+
+// the lecture: 4 to 6 pages, one film, short sentences, three points at the end
+function checkLecture(topic, bad) {
+  const L = topic.lecture, say = (i, t) => bad.push(`content/${topic.id}/lecture.js page ${i + 1}: ${t}`);
+  if (L.length < 3 || L.length > 6) say(L.length - 1, `the lecture has ${L.length} pages, wanted 3 to 6`);
+  if (L.at(-1)?.sum?.length !== 3) say(L.length - 1, 'the last page needs sum with three points');
+  L.forEach((p, i) => {
+    const text = [p.big, ...(p.say || p.sum || CLIPS[p.clip]?.say?.map(x => x[1]) || [])].filter(Boolean).map(plain);
+    if (p.clip && !(CLIPS[p.clip]?.say && CLIPS[p.clip].long)) say(i, `clip "${p.clip}" is not in content/clips/ or has no words or no length`);
+    if (!p.clip && !p.sum && (!p.mn || !p.en || !p.say)) say(i, 'needs mn, en and say');
+    if (p.to && !p.show) say(i, 'to needs show');
+    for (const t of text) { if (t.length > 150) say(i, `a sentence is too long (${t.length}): ${t}`); if (/undefined|NaN(?![O₃])|\{|\}|\*\*/.test(t)) say(i, 'broken text: ' + t); }
+    if (text.length > 5) say(i, 'too many sentences on one page');
   });
 }
