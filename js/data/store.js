@@ -3,7 +3,7 @@
 import * as local from './local.js';
 import * as net from './online.js';
 import { merge } from '../brain/merge.js';
-import { empty, answer, lessonDone, mark } from '../brain/progress.js';
+import { empty, answer, lessonDone, mark, unitPassed } from '../brain/progress.js';
 import { log, fail } from '../core/log.js';
 
 export const store = { state: empty(), user: null, goal: null, sending: false };
@@ -44,6 +44,8 @@ export function record(a, now = Date.now()) {
   }
   return done.news;
 }
+// the check of a unit is passed: gives back the news to celebrate
+export function passUnit(id) { const first = !store.state.stickers['unit:' + id]; store.state = unitPassed(store.state, id, Date.now()); save(); log('unit passed', id); if (store.user) later(); return first ? ['unit'] : []; }
 export function finishLesson(topic) { store.state = lessonDone(store.state, topic, Date.now()); save(); if (store.user) later(); }
 
 // remembers the lesson step or practice the student is in, for "continue"

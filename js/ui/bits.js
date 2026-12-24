@@ -7,7 +7,7 @@ import { T } from '../../content/text.js';
 export const button = (text, onclick, kind = '') => h('button.btn' + (kind && '.' + kind), { type: 'button', onclick }, text);
 export const link = (text, href, kind = 'btn') => h('a.' + kind, { href }, text);
 
-// a row of answers. pick(index) is called on a click; show(index, 'ok' | 'no' | 'on') colours one
+// a row of answers (texts or rich pieces). pick(index) is called on a click; show(index, 'ok' | 'no' | 'on') colours one
 export function choices(texts, pick, columns = '') {
   const items = texts.map((t, i) => h('button.choice', { type: 'button', 'aria-pressed': 'false', onclick: () => pick(i) }, t));
   const el = h('div.choices' + (columns && '.' + columns), items);

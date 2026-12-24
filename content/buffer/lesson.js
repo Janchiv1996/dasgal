@@ -1,0 +1,9 @@
+export default [
+  { type: 'predict', ask: 'Ус, буфер хоёрт ижил хэмжээний хүчил дусаав. Алиных нь pH огцом өөрчлөгдөх вэ?', hint: 'Ус: pH 7. Буфер: pH 7.', options: [{ label: 'Ус', scene: { kind: 'scale', ph: 3 } }, { label: 'Буфер', scene: { kind: 'scale', ph: 6.9 } }], right: 0, ok: 'Усанд H⁺-ыг барих суурь байхгүй.', no: 'Буферийн суурь хэсэг H⁺-ыг барина. pH бараг хэвээр.' },
+  { type: 'explore', ask: 'Сул хүчлийн титрлэлтийн муруйд pH = pKa цэгийг ол.', start: { v: 2 }, sliders: [{ key: 'v', mn: 'NaOH, см³', en: 'volume of base', min: 0, max: 50, step: 1 }], scene: x => ({ kind: 'plot', id: 'titration', x: x.v / 50 }),
+    readout: x => `[A⁻] : [HA] = **${x.v < 25 ? `${x.v} : ${25 - x.v}` : 'хүчил дууссан'}**`, unit: 'эквивалент цэг 25 см³', hit: x => x.v === 12 || x.v === 13, same: () => 1, need: 1, tell: x => (x.v < 12 ? 'Хүчил илүү их байна.' : x.v < 25 ? 'Суурь илүү их байна.' : 'Эквивалент цэгээс хэтэрсэн.'), ok: 'Эзлэхүүний хагаст [HA] = [A⁻]. Энэ орчимд муруй налуу бага: буферийн муж.' },
+  { type: 'link', ask: 'Ацетатын буферт бага зэрэг HCl нэмэв. pH хэрхэн өөрчлөгдөх вэ?', before: { kind: 'cups', list: [[60, '#FF8A94', 'HA'], [60, '#74BFFF', 'A⁻']] }, after: { kind: 'cups', list: [[66, '#FF8A94', 'HA'], [54, '#74BFFF', 'A⁻']] },
+    chain: [{ mn: 'Нэмсэн H⁺', en: 'added acid', before: '0', after: '0.01', note: 'моль', hot: true }, { mn: 'A⁻', en: 'base part', before: '0.10', after: '0.09', note: 'H⁺ барьсан', hot: true }, { mn: 'HA', en: 'acid part', before: '0.10', after: '0.11', note: 'ихэссэн', hot: true }, { mn: 'pKa', en: 'pKa', before: '4.74', after: '4.74', note: 'хэвээр' }],
+    options: ['Бараг өөрчлөгдөхгүй', '2 нэгж буурна', '7 болно'], right: 0, ok: 'pH = 4.74 + lg (0.09 : 0.11) = 4.65.', no: 'Харьцаа 1-ээс 0.82 болсон. pH ердөө 0.09-өөр буурна.' },
+  { type: 'solve', kind: 'value', seed: 1003 },
+];

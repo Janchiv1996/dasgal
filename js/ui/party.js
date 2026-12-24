@@ -2,7 +2,7 @@
 import { h } from '../core/h.js';
 import { button, sticker, element } from './bits.js';
 import { drop } from './drop.js';
-import { elementOf, won } from '../brain/badges.js';
+import { elementOf, won, pending } from '../brain/badges.js';
 import { store } from '../data/store.js';
 import { T } from '../../content/text.js';
 
@@ -12,14 +12,14 @@ const confetti = () => h('div.confetti', { 'aria-hidden': 'true' }, Array.from({
 
 // news comes from brain/progress.js. Gives back a promise that ends when the student presses the button.
 export function party(news, topic) {
-  const has = n => news.includes(n), fixed = news.some(n => n.startsWith('fixed:')), big = has('done') || has('sticker');
-  const title = big ? T.party.done : has('remembered') ? T.party.remembered : has('reopened') ? T.party.reopened : fixed ? T.party.fixed : null;
+  const has = n => news.includes(n), fixed = news.some(n => n.startsWith('fixed:')), unit = has('unit'), big = has('done') || has('sticker') || unit;
+  const title = unit ? T.party.unit : big ? T.party.done : has('remembered') ? T.party.remembered : has('reopened') ? T.party.reopened : fixed ? T.party.fixed : null;
   if (!title) return Promise.resolve();
-  const e = has('sticker') && elementOf(topic), people = has('sticker') ? won(topic, store.state.stickers) : [];
+  const e = has('sticker') && elementOf(topic), people = has('sticker') || unit ? won(topic, store.state.stickers) : [], check = has('sticker') && pending(store.state.stickers), opened = check && check.topics.includes(topic);
   return new Promise(end => {
     const box = h('dialog.party', big && confetti(), people.map(s => sticker(s, true)),
       h('div.row', drop(has('reopened') ? 'think' : big ? 'proud' : 'cheer', { size: people.length ? 84 : 120 }), e && element(e, true)),
-      h('h2', title), people.map(s => [h('p', h('strong', T.party.sticker(s.name))), h('p', s.fact)]), e && !people.length && h('p', T.party.element(e[0])),
+      h('h2', title), people.map(s => [h('p', h('strong', T.party.sticker(s.name))), h('p', s.fact)]), e && !people.length && h('p', T.party.element(e[0])), opened && h('p', h('strong', T.party.check(check.mn))),
       button(T.party.go, () => box.close()));
     box.addEventListener('close', () => { box.remove(); end(); });
     document.body.append(box);

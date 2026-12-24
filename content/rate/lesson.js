@@ -1,0 +1,9 @@
+export default [
+  { type: 'predict', ask: 'Ижил масстай CaCO₃-ийн аль нь хүчилтэй хурдан урвалд орох вэ?', hint: 'Мөргөлдөлт гадаргууд явагдана.', options: [{ label: 'Том хэсэг', scene: { kind: 'tube', color: '#E8F3FF', metal: '#fff' } }, { label: 'Нунтаг', scene: { kind: 'tube', color: '#E8F3FF', solid: '#fff', gas: true } }], right: 1, ok: 'Нунтагт гадаргуугийн талбай их, мөргөлдөлт олон.', no: 'Том хэсгийн дотор талын жижиг хэсэгт хүчил хүрэхгүй.' },
+  { type: 'explore', ask: 'Урвалын хурд бараг 0 болох хугацааг ол.', start: { t: 5 }, sliders: [{ key: 't', mn: 'Хугацаа, с', en: 'time', min: 0, max: 100, step: 5 }], scene: x => ({ kind: 'plot', id: 'rate', x: x.t / 100 }),
+    readout: x => `V = ${Math.round(46 * (1 - Math.exp(-x.t / 25)) * 10) / 10} см³,  хурд **${(1.84 * Math.exp(-x.t / 25)).toFixed(2)} см³/с**`, unit: 'налуу = хурд', hit: x => x.t >= 90, same: () => 1, need: 1, tell: x => (x.t < 30 ? 'Муруй эгц, хурд их.' : 'Муруй налсаар байна.'), ok: 'Урвалж дуусахад муруй хэвтээ болно.' },
+  { type: 'link', ask: 'Катализатор нэмэв. Урвалын ∆H хэрхэн өөрчлөгдөх вэ?', before: { kind: 'profile', a: 60, b: 25, top: 95 }, after: { kind: 'profile', a: 60, b: 25, top: 95, cat: 74 },
+    chain: [{ mn: 'Идэвхжлийн энерги', en: 'activation energy', before: 'их', after: 'бага', note: 'буурсан', hot: true }, { mn: 'Ашигтай мөргөлдөлт', en: 'useful collisions', before: 'цөөн', after: 'олон', note: 'ихэссэн', hot: true }, { mn: 'Хурд', en: 'rate', before: 'удаан', after: 'хурдан', note: 'ихэссэн', hot: true }, { mn: 'Эхлэл, төгсгөл', en: 'start and end', before: 'ижил', after: 'ижил', note: 'хэвээр' }],
+    options: ['Өөрчлөгдөхгүй', 'Буурна', 'Ихэснэ'], right: 0, ok: 'Урвалж, бүтээгдэхүүний энерги хэвээр. Зөвхөн даваа намссан.', no: 'Урвалж, бүтээгдэхүүний түвшин хэвээр тул ∆H хэвээр.' },
+  { type: 'solve', kind: 'average', seed: 1003 },
+];

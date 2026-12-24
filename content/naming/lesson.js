@@ -1,0 +1,9 @@
+const R = ['', 'метан', 'этан', 'пропан', 'бутан', 'пентан', 'гексан'];
+export default [
+  { type: 'predict', ask: 'CH₃–CH₂–CH₂–OH. –OH бүлгийн байрлал хэд вэ?', hint: 'Бүлэгт ойр талаас дугаарлана.', options: [{ label: '1', scene: { kind: 'chain', parts: ['CH₃', 'CH₂', 'CH₂', 'OH'], hot: [2, 3] } }, { label: '3', scene: { kind: 'chain', parts: ['CH₃', 'CH₂', 'CH₂', 'OH'], hot: [0] } }], right: 0, ok: 'Пропан-1-ол.', no: 'Зүүн талаас дугаарлавал 3 гарна. Хамгийн бага дугаарыг сонгоно.' },
+  { type: 'explore', ask: 'Бутаныг _(butane)_ угсар.', start: { n: 1 }, sliders: [{ key: 'n', mn: 'C атомын тоо', en: 'carbon atoms', min: 1, max: 6, step: 1 }], scene: x => ({ kind: 'chain', parts: x.n === 1 ? ['CH₄'] : ['CH₃', ...Array(x.n - 2).fill('CH₂'), 'CH₃'] }), readout: x => `**${R[x.n]}**: C ${x.n}, H ${2 * x.n + 2}`, unit: 'алкан _(alkane)_', hit: x => x.n === 4, same: () => 1, need: 1, tell: x => (x.n < 4 ? 'Гинж богино.' : 'Гинж урт.'), ok: 'C₄H₁₀. Гишүүн бүр өмнөхөөсөө CH₂-оор ялгаатай: гомолог эгнээ.' },
+  { type: 'link', ask: 'CH₃CH₂CH₂CH₃-ийн нэг H-г Cl-ээр сольж, 2-р C дээр тавив. Нэр нь юу болох вэ?', before: { kind: 'chain', parts: ['CH₃', 'CH₂', 'CH₂', 'CH₃'] }, after: { kind: 'chain', parts: ['CH₃', 'CH', 'CH₂', 'CH₃'], up: { 1: 'Cl' }, hot: ['up1'] },
+    chain: [{ mn: 'Гол гинж', en: 'main chain', before: '4 C', after: '4 C', note: 'хэвээр' }, { mn: 'Орлогч', en: 'substituent', before: '', after: 'хлор', note: 'нэмэгдсэн', hot: true }, { mn: 'Байрлал', en: 'position', before: '', after: '2', note: 'ойр талаас', hot: true }, { mn: 'Томьёо', en: 'formula', before: 'C₄H₁₀', after: 'C₄H₉Cl', note: '', hot: true }],
+    options: ['3-хлорбутан', 'Хлорпропан', '2-хлорбутан'], right: 2, ok: 'Байрлал, орлогч, гол гинж.', no: 'Ойр талаас дугаарлана: 2. Гол гинж 4 C: бутан.' },
+  { type: 'solve', kind: 'branched', seed: 1003 },
+];

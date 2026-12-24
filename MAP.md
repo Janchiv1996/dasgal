@@ -48,6 +48,8 @@ Read this file first, then open only the file named below. No build step: the fi
 | Home: class goal, week, review cards | js/home/status.js |
 | Home: chemistry and biology cards | js/home/subjects.js |
 | Roadmap pages | js/screens/road.js, css/road.css |
+| The question, answers, solution, "why wrong" | js/ui/question.js |
+| Unit check: which problems, screen, how many right | js/brain/unitcheck.js, js/screens/check.js, CHECK in js/core/config.js |
 | The periodic table of the album | js/ui/table.js, css/lists.css |
 | "Continue" goes to the wrong place | resume() in js/brain/progress.js |
 | Home: experiment of the day | js/home/today.js |

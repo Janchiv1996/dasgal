@@ -1,0 +1,9 @@
+export default [
+  { type: 'predict', ask: 'Хоолны давсыг спиртэн дэнгийн дөлд хийв. Дөл ямар өнгөтэй болох вэ?', hint: 'Давсны металл: Na.', options: [{ label: 'Хөх ягаан', scene: { kind: 'flame', color: '#A58BFF' } }, { label: 'Шар', scene: { kind: 'flame', color: '#FFC21A' } }], right: 1, ok: 'Na⁺ шар өнгө өгнө. Энергийн түвшин хооронд шилжсэн электрон гэрэл цацруулна.', no: 'Хөх ягаан бол K⁺. Na⁺ шар өнгө өгнө.' },
+  { type: 'explore', ask: 'Fe³⁺ агуулсан уусмалыг ол. NaOH дусаасан байна.', start: { k: 1 }, sliders: [{ key: 'k', mn: 'Хуруу шил', en: 'test tube', min: 1, max: 4, step: 1 }], scene: x => ({ kind: 'tube', color: '#F1F6FC', solid: ['', '#8CCBFF', '#7FB38A', '#A8512B', '#fff'][x.k] }),
+    readout: x => `${x.k}-р хуруу шил: **${['', 'цайвар хөх', 'ногоон', 'улаан бор', 'цагаан'][x.k]}** тунадас`, unit: 'гидроксид _(hydroxide)_', hit: x => x.k === 3, same: () => 1, need: 1, tell: x => ['', 'Энэ бол Cu(OH)₂.', 'Энэ бол Fe(OH)₂.', '', 'Энэ бол Mg(OH)₂.'][x.k], ok: 'Fe³⁺ + 3OH⁻ → Fe(OH)₃. Зэвний өнгө.' },
+  { type: 'link', ask: 'Fe(OH)₂ ногоон тунадасыг агаарт үлдээв. Яагаад өнгө нь өөрчлөгдөх вэ?', before: { kind: 'tube', color: '#F1F6FC', solid: '#7FB38A' }, after: { kind: 'tube', color: '#F1F6FC', solid: '#A8512B' },
+    chain: [{ mn: 'Агаар', en: 'air', before: 'O₂', after: 'O₂', note: 'хэвээр' }, { mn: 'Төмрийн ион', en: 'iron ion', before: 'Fe²⁺', after: 'Fe³⁺', note: 'электрон алдсан', hot: true }, { mn: 'Тунадас', en: 'precipitate', before: 'Fe(OH)₂', after: 'Fe(OH)₃', note: 'шинэ бодис', hot: true }, { mn: 'Өнгө', en: 'color', before: 'ногоон', after: 'улаан бор', note: '', hot: true }],
+    options: ['Уусаж байна', 'Хатаж байна', 'Исэлдэж байна'], right: 2, ok: 'Агаарын O₂ Fe²⁺-ыг Fe³⁺ болтол исэлдүүлнэ.', no: 'Fe²⁺ электрон алдаж Fe³⁺ болсон. Энэ бол исэлдэх.' },
+  { type: 'solve', kind: 'unknown', seed: 1003 },
+];

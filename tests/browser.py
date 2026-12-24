@@ -29,7 +29,7 @@ def fits(p, where):
     check(not small, f'{where}: too small to tap: {small}')
     cut = p.evaluate('''[...document.querySelectorAll('main *')].filter(e => e.children.length === 0 && e.textContent.trim() && !e.closest('svg, pre, .track') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline').map(e => e.textContent.trim().slice(0, 30))''')
     check(not cut, f'{where}: text does not fit: {cut}')
-    raw = p.evaluate(r'''document.querySelector('main').innerText.match(/_\(|\)_|\*\*|\[[rb]:|undefined|NaN/)?.[0]'''); check(not raw, f'{where}: markup or broken text on the page: {raw}')
+    raw = p.evaluate(r'''document.querySelector('main').innerText.match(/_\(|\)_|\*\*|\[[rb]:|undefined|NaN(?!O)|\{[^{}]*\|/)?.[0]'''); check(not raw, f'{where}: markup or broken text on the page: {raw}')
 
 def answer(p, right, mistake=None):       # the page never says which is right, so ask the app's own code
     i = p.evaluate('''async ([right, mistake]) => { const code = document.querySelector('.foot code').textContent.split('-');
@@ -96,11 +96,24 @@ with sync_playwright() as pw:
         p.locator('.party .btn').click(); open_(p, 'stickers'); check(p.locator('.element.got').count() == 1, 'element is not in the album'); shot(p, tag + '-stickers')
         open_(p, 'home'); fits(p, tag + ' home'); shot(p, tag + '-home')
         open_(p, 'chem'); check(p.locator('.stop.done').count() == 1, 'a finished topic is not marked on the road'); shot(p, tag + '-chem')
-        open_(p, 'lesson-moles'); p.locator('.pick').nth(0).click(); p.locator('.pick').nth(1).click(); p.locator('.say .btn').click(); p.wait_for_timeout(150)      # leave a lesson at step 2, come back from the home page
-        open_(p, 'home'); check('lesson-moles' in p.locator('.hero .btn').first.get_attribute('href'), 'the home page does not lead back to the lesson'); p.locator('.hero .btn').first.click(); p.wait_for_selector('.segments'); p.wait_for_timeout(200); check(p.locator('.slider').count() > 0, 'the lesson does not open where it was left')
+        q = new(b, w, hgt); open_(q, 'lesson-moles'); q.locator('.pick').nth(0).click(); q.locator('.pick').nth(1).click(); q.locator('.say .btn').click(); q.wait_for_timeout(150)      # leave a lesson at step 2, come back from the home page
+        open_(q, 'home'); check('lesson-moles' in q.locator('.hero .btn').first.get_attribute('href'), 'the home page does not lead back to the lesson'); q.locator('.hero .btn').first.click(); q.wait_for_selector('.segments'); q.wait_for_timeout(200); check(q.locator('.slider').count() > 0, 'the lesson does not open where it was left')
         open_(p, 'practice-conc-prepare-4821'); one = p.locator('.ask').inner_text(); open_(p, 'practice-conc-prepare-4821'); check(one == p.locator('.ask').inner_text(), 'the same code gives another problem')
         open_(p, 'login'); p.locator('.login .quiet').first.click(); p.wait_for_timeout(200); fits(p, tag + ' join'); p.locator('form .btn').click(); check(p.locator('.problem').inner_text() != '', 'empty form is accepted'); shot(p, tag + '-join')
 
+    # the unit check: closed until the topics are finished, eight right of ten gives the scientist
+    for tag, w, hgt in (('pc', 1280, 800), ('phone', 390, 844)):
+        p = new(b, w, hgt); open_(p, 'check-organs'); check(p.locator('.empty').count() == 1 and p.locator('.choice').count() == 0, 'the unit check is open too early')
+        p.evaluate("""async () => { const { empty } = await import('/js/brain/progress.js'), { UNITS } = await import('/content/topics.js'), s = empty(); for (const t of UNITS.find(u => u.id === 'organs').topics) s.stickers[t] = 1; localStorage.setItem('dasgal:guest', JSON.stringify(s)); }""")
+        for good in (7, 9):
+            open_(p, 'check-organs')
+            for i in range(10):
+                answer(p, i < good); fits(p, tag + ' unit check')
+                if i == 1: shot(p, tag + '-check')
+                p.locator('.why .btn').click()
+            if good > 7: p.wait_for_selector('dialog.party'); check(p.locator('.party .sticker').count() == 1, 'no scientist after the unit check'); shot(p, tag + '-unit', False); p.locator('.party .btn').click()
+            check(p.locator('.end' + ('.ok' if good > 7 else '.no')).count() == 1, f'{good} right answers: wrong result of the unit check'); fits(p, tag + ' unit check end'); shot(p, f'{tag}-check-{good}')
+        open_(p, 'stickers'); check(p.locator('.slot.got').count() >= 1, 'the scientist is not in the album'); open_(p, 'bio'); fits(p, tag + ' bio'); shot(p, tag + '-bio-done')
     p = new(b, 390, 844); kinds(p)
     # the drop: eyes follow the pointer, it speaks when clicked, splashes after many quick clicks
     p = new(b, 1280, 800); open_(p, 'home'); d = p.locator('.hero .drop'); r = d.bounding_box()

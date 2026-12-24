@@ -1,0 +1,8 @@
+export default [
+  { type: 'predict', ask: 'Метан агаар дутуу зууханд шатав. Дөл ямар байх вэ?', hint: 'Улайссан тортог гэрэлтдэг.', options: [{ label: 'Цэнхэр', scene: { kind: 'flame', color: '#1E7BFF' } }, { label: 'Шар', scene: { kind: 'flame', color: '#FFC21A' } }], right: 1, ok: 'Дутуу шаталт: тортог, CO үүснэ. Аюултай.', no: 'Цэнхэр дөл бүрэн шаталтыг заана. Агаар дутуу бол шар.' },
+  { type: 'explore', ask: '1 моль C₃H₈ бүрэн шатах O₂-ыг ол.', start: { o: 2 }, sliders: [{ key: 'o', mn: 'O₂, моль', en: 'oxygen', min: 1, max: 8, step: 1 }], scene: x => ({ kind: 'balance', l: x.o * 2, r: 10 }), readout: x => `O атом: [r:${x.o} · 2 = ${x.o * 2}],  [b:3 · 2 + 4 = 10]`, unit: 'C₃H₈ + ?O₂ → 3CO₂ + 4H₂O', hit: x => x.o === 5, same: () => 1, need: 1, tell: x => (x.o < 5 ? 'Дутуу: CO, тортог үүснэ.' : 'O₂ илүүдэнэ.'), ok: 'C₃H₈ + 5O₂ → 3CO₂ + 4H₂O' },
+  { type: 'link', ask: 'Метаны гинж C₁-ээс C₈ хүртэл уртсав. Ердийн нөхцөлд төлөв нь хэрхэн өөрчлөгдөх вэ?', before: { kind: 'chain', parts: ['CH₄'] }, after: { kind: 'chain', parts: ['CH₃', '(CH₂)₆', 'CH₃'] },
+    chain: [{ mn: 'C атом', en: 'carbon atoms', before: '1', after: '8', note: 'ихэссэн', hot: true }, { mn: 'Дисперсийн хүч', en: 'dispersion', before: 'сул', after: 'хүчтэй', note: 'ихэссэн', hot: true }, { mn: 'Холбоо', en: 'bonds', before: 'дан', after: 'дан', note: 'хэвээр' }, { mn: 'Буцлах цэг', en: 'boiling point', before: '−162 °C', after: '126 °C', note: 'ихэссэн', hot: true }],
+    options: ['Хий хэвээр', 'Хийнээс шингэн болно', 'Хатуу болно'], right: 1, ok: 'C₁–C₄ хий, C₅-аас шингэн: бензин.', no: 'Буцлах цэг 126 °C болсон тул тасалгаанд шингэн.' },
+  { type: 'solve', kind: 'cracking', seed: 1003 },
+];

@@ -10,7 +10,7 @@ import { broken, askReport } from './ui/report.js';
 const ROUTES = {
   home: { file: 'home', menu: 'home' }, chem: { file: 'road', menu: 'chem' }, bio: { file: 'road', menu: 'bio' }, review: { file: 'review', menu: 'review' }, mistakes: { file: 'mistakes', menu: 'mistakes' },
   clips: { file: 'clips', menu: 'clips' }, stickers: { file: 'stickers', menu: 'stickers' }, login: { file: 'login', menu: 'login' }, debug: { file: 'debug', menu: '' },
-  lesson: { file: 'lesson' }, practice: { file: 'practice' }, fix: { file: 'practice' },
+  lesson: { file: 'lesson' }, practice: { file: 'practice' }, fix: { file: 'practice' }, check: { file: 'check' },
 };
 
 const root = document.getElementById('app');

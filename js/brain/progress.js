@@ -2,7 +2,7 @@
 import { SCORE, REVIEW, MISTAKE, WEEK } from '../core/config.js';
 
 const DAY = 86400000;
-export const empty = () => ({ v: 1, topics: {}, mistakes: {}, lessons: {}, stickers: {}, days: {}, place: null, at: 0 });   // stickers: topics finished at least once
+export const empty = () => ({ v: 1, topics: {}, mistakes: {}, lessons: {}, stickers: {}, days: {}, place: null, at: 0 });   // stickers: topics finished at least once, and 'unit:<id>' for passed unit checks
 export const topicOf = (state, id) => state.topics[id] || { score: 0, tries: 0, right: 0, done: false, step: 0, due: 0, at: 0 };
 export const dayKey = ms => { const d = new Date(ms); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
 
@@ -47,6 +47,7 @@ export function answer(state, a) {
   return { state: s, news };
 }
 
+export const unitPassed = (state, unit, at) => ({ ...state, stickers: { ...state.stickers, ['unit:' + unit]: state.stickers['unit:' + unit] || at }, at });
 export const lessonDone = (state, topic, at) => ({ ...state, lessons: { ...state.lessons, [topic]: at }, at });
 // where the student is now: lesson step (0, 1, 2...) or null for practice
 export const mark = (state, topic, step, at) => ({ ...state, place: { topic, step, at }, at });

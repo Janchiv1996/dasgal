@@ -43,10 +43,10 @@ function checkProblems(topic, seeds, bad) {
       let stop = true;
       if (ids.some(m => !recipe.mistakes.includes(m))) say(`a wrong answer (${ids}) is not in its mistakes list`);
       else if (p.options.length !== 4) say(`has ${p.options.length} answers, wanted 4`);
-      else if (number && p.options.some(o => !(recipe.signed ? /^−?[\d.]+(·10[⁻⁰-⁹¹²³]+)?$/ : /^[\d.]+(·10[⁻⁰-⁹¹²³]+)?$/).test(o.text) || /^−?0(\.0+)?$/.test(o.text))) say('an answer is not a good number: ' + p.options.map(o => o.text));
+      else if (number && p.options.some(o => !(recipe.signed ? /^−?[\d.]+(\s·\s10[⁻⁰-⁹¹²³]+)?$/ : /^[\d.]+(\s·\s10[⁻⁰-⁹¹²³]+)?$/).test(o.text) || (!recipe.zero && /^−?0(\.0+)?$/.test(o.text)))) say('an answer is not a good number: ' + p.options.map(o => o.text));
       else if (!number && p.options.some(o => !o.text.trim() || o.text.length > 60)) say('an answer is empty or over 60 letters');
       else if (number && !all.includes(p.answer + ' ' + p.unit)) say(`the solution does not end in ${p.answer} ${p.unit}`);
-      else if (/undefined|NaN|\{|\}|\*\*/.test(plain(p.ask) + all)) say('broken text: ' + plain(p.ask));
+      else if (/undefined|NaN(?!O)|\{|\}|\*\*/.test(plain(p.ask) + all)) say('broken text: ' + plain(p.ask));
       else stop = false;
       if (stop) break;
     }

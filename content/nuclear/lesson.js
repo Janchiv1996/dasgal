@@ -1,0 +1,8 @@
+export default [
+  { type: 'predict', ask: '64 цөм байв. Хоёр хагас задралын _(half-life)_ дараа хэд үлдэх вэ?', hint: 'Улаан: задраагүй цөм.', options: [{ label: '0', scene: { kind: 'decay', left: 0 } }, { label: '16', scene: { kind: 'decay', left: 16 } }], right: 1, ok: '64 → 32 → 16', no: 'Хоёр дахь хагас задралд үлдсэн 32-ын тал нь л задарна.' },
+  { type: 'explore', ask: 'Мамонтын ясны C-14 амьд биеийнхийн {1|8} болжээ. Насыг ол.', start: { n: 0 }, sliders: [{ key: 'n', mn: 'Хагас задралын тоо', en: 'half-lives', min: 0, max: 6, step: 1 }], scene: x => ({ kind: 'decay', left: 64 / 2 ** x.n }), readout: x => `[r:${64 / 2 ** x.n}] / 64,  нас **${(5730 * x.n).toLocaleString('en-US').replace(',', ' ')} жил**`, unit: 'C-14: 5730 жил', hit: x => x.n === 3, same: () => 1, need: 1, tell: x => (x.n < 3 ? 'C-14 их үлдсэн, залуу байна.' : 'C-14 хэт бага үлдсэн.'), ok: '3 · 5730 = 17 190 жил.' },
+  { type: 'link', ask: 'C-14 β⁻-задралд оров. Ямар элемент үүсэх вэ?', before: { kind: 'nucleus', p: 6, n: 8 }, after: { kind: 'nucleus', p: 7, n: 7 },
+    chain: [{ mn: 'Нейтрон', en: 'neutrons', before: '8', after: '7', note: '1-ээр бага', hot: true }, { mn: 'Протон', en: 'protons', before: '6', after: '7', note: '1-ээр их', hot: true }, { mn: 'Массын тоо', en: 'mass number', before: '14', after: '14', note: 'хэвээр' }, { mn: 'Гарсан', en: 'emitted', before: '', after: 'e⁻', note: 'β цацраг', hot: true }],
+    options: ['Бор', 'Нүүрстөрөгч хэвээр', 'Азот'], right: 2, ok: 'Протон 7: N-14.', no: 'Элементийг протоны тоо тодорхойлно. 7 протон бол азот.' },
+  { type: 'solve', kind: 'left', seed: 1003 },
+];

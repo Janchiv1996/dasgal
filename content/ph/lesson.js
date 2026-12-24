@@ -1,0 +1,8 @@
+export default [
+  { type: 'predict', ask: 'pH 2 уусмалыг 10 дахин шингэлэв. Аль нь зөв вэ?', hint: 'pH логарифм шатлалтай.', options: [{ label: 'pH 3', scene: { kind: 'scale', ph: 3 } }, { label: 'pH 12', scene: { kind: 'scale', ph: 12 } }], right: 0, ok: '[H⁺] 0.01-ээс 0.001 болсон. pH 1-ээр ихэснэ.', no: 'Ус нэмээд хүчил шүлт болохгүй. [H⁺] 10 дахин багасахад pH 1-ээр ихэснэ.' },
+  { type: 'explore', ask: '[H⁺] = 0.0001 моль/дм³ болох pH-ийг ол.', start: { p: 1 }, sliders: [{ key: 'p', mn: 'pH', en: 'pH', min: 1, max: 13, step: 1 }], scene: x => ({ kind: 'scale', ph: x.p }), readout: x => `[H⁺] = **10${String(-x.p).replace(/[-\d]/g, c => (c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]))} моль/дм³**`, unit: 'pH нэгж бүр 10 дахин', hit: x => x.p === 4, same: () => 1, need: 1, tell: x => (x.p < 4 ? '[H⁺] хэт их.' : '[H⁺] хэт бага.'), ok: '0.0001 = 10⁻⁴, pH = 4' },
+  { type: 'link', ask: 'NaOH-ийн концентрацыг 10 дахин ихэсгэв. pH хэрхэн өөрчлөгдөх вэ?', before: { kind: 'scale', ph: 11 }, after: { kind: 'scale', ph: 12 },
+    chain: [{ mn: '[OH⁻]', en: 'hydroxide', before: '10⁻³', after: '10⁻²', note: '10 дахин их', hot: true }, { mn: 'pOH', en: 'pOH', before: '3', after: '2', note: '1-ээр бага', hot: true }, { mn: 'Kw', en: 'water constant', before: '10⁻¹⁴', after: '10⁻¹⁴', note: 'хэвээр' }, { mn: '[H⁺]', en: 'hydrogen ion', before: '10⁻¹¹', after: '10⁻¹²', note: '10 дахин бага', hot: true }],
+    options: ['10-аар ихэснэ', '1-ээр буурна', '1-ээр ихэснэ'], right: 2, ok: 'pH = 14 − pOH: 11-ээс 12.', no: 'pOH 1-ээр буурах тул pH 1-ээр ихэснэ.' },
+  { type: 'solve', kind: 'base', seed: 1003 },
+];

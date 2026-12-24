@@ -4,6 +4,7 @@ import { TOPICS, UNITS, readyIn } from '../../content/topics.js';
 import { SCORE } from '../core/config.js';
 import { store } from '../data/store.js';
 import { resume, topicOf } from '../brain/progress.js';
+import { pending } from '../brain/badges.js';
 import { drop } from '../ui/drop.js';
 import { scene } from '../ui/scenes.js';
 import { link } from '../ui/bits.js';
@@ -14,11 +15,11 @@ const COLORS = ['#FF2D3F', '#2ED158', '#fff'];
 
 export default function hero() {
   const s = store.state, r = resume(readyIn(TOPICS[s.place?.topic]?.subject || 'chem'), s), t = TOPICS[r.topic], score = topicOf(s, r.topic).score;
-  const unit = UNITS.find(u => u.id === t.unit);
+  const unit = UNITS.find(u => u.id === t.unit), wait = pending(s.stickers);
   return h('section.hero', h('div.in',
     h('div.words', h('p.lead', r.started ? T.home.left : T.home.lead), h('h1', r.started ? t.mn : t.question), h('p.topic', r.started ? h('span.en', `(${t.en})`) : [h('strong', t.mn), ' ', h('span.en', `(${t.en})`)]),
       r.started && h('div.where', h('span', r.seen ? T.home.scoreOf(score, SCORE.done) : T.home.stepOf((r.step || 0) + 1)), h('span.track', h('i', { style: { width: (r.seen ? score / SCORE.done * 100 : (r.step || 0) * 25) + '%' } }))),
-      h('div.row', link(r.started ? T.home.go : T.home.start, r.href, 'btn.big'), link(T.road.see(unit.mn), '#' + t.subject, 'plain'))),
+      h('div.row', link(r.started ? T.home.go : T.home.start, r.href, 'btn.big'), wait ? link(`${T.unitCheck.title}: ${wait.mn}`, '#check-' + wait.id, 'plain') : link(T.road.see(unit.mn), '#' + t.subject, 'plain'))),
     h('div.art', drop(r.started ? 'happy' : 'curious', { size: 250, talk: T.drop }), scene(t.art))),
     h('div.sea', { 'aria-hidden': 'true' }, wave('back', '#8CC1FF'), Array.from({ length: 14 }, (_, i) =>
       h('i', { style: { left: (i * 23 + 4) % 97 + '%', bottom: 8 + (i * 17) % 34 + 'px', '--d': (i * 0.7) % 5 + 's', '--s': 12 + (i * 5) % 16 + 'px', background: COLORS[i % 3] } })), wave('front', '#1E7BFF')));

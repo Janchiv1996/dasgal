@@ -1,0 +1,9 @@
+export default [
+  { type: 'predict', ask: 'Бөөрөнхий бөмбөлгийг хүйтэнд гаргав. Эзлэхүүн нь яах вэ?', hint: 'Гаднах даралт хэвээр.', options: [{ label: 'Багасна', scene: { kind: 'piston', v: 40, n: 12 } }, { label: 'Ихэснэ', scene: { kind: 'piston', v: 90, n: 12, hot: 1 } }], right: 0, ok: 'Молекулууд удааширч, хананд сул мөргөнө. Эзлэхүүн багасна.', no: 'Эзлэхүүн халаахад ихэсдэг. Хүйтэнд молекулууд удааширна.' },
+  { type: 'explore', ask: '300 K-д 3.0 дм³ хий. Эзлэхүүнийг 4.0 дм³ болгох температурыг ол.', start: { t: 300 }, sliders: [{ key: 't', mn: 'Температур T, K', en: 'temperature', min: 200, max: 500, step: 25 }], scene: x => ({ kind: 'piston', v: x.t / 5.2, n: 12, hot: Math.max(0, (x.t - 250) / 250) }),
+    readout: x => `V = 3.0 · {[r:${x.t}]|300} = **${(x.t / 100).toFixed(2)} дм³**`, unit: 'даралт тогтмол', hit: x => x.t === 400, same: () => 1, need: 1, tell: x => (x.t < 400 ? 'Эзлэхүүн 4.0 дм³-ээс бага.' : 'Эзлэхүүн 4.0 дм³-ээс их.'), ok: '{V₁|T₁} = {V₂|T₂}. 127 °C.' },
+  { type: 'link', ask: 'Хийн эзлэхүүнийг 2 дахин багасгав, температур тогтмол. Даралт хэрхэн өөрчлөгдөх вэ?', before: { kind: 'piston', v: 80, n: 12 }, after: { kind: 'piston', v: 40, n: 12 },
+    chain: [{ mn: 'Эзлэхүүн', en: 'volume', before: '4 дм³', after: '2 дм³', note: '2 дахин бага', hot: true }, { mn: 'Молекул', en: 'molecules', before: '12', after: '12', note: 'хэвээр' }, { mn: 'Мөргөлт', en: 'hits on the wall', before: 'цөөн', after: 'олон', note: '2 дахин олон', hot: true }, { mn: 'pV', en: 'product', before: '400', after: '400', note: 'хэвээр' }],
+    options: ['2 дахин буурна', '2 дахин ихэснэ', 'Өөрчлөгдөхгүй'], right: 1, ok: 'pV = nRT. n, T тогтмол бол p, V урвуу хамааралтай.', no: 'pV тогтмол. V 2 дахин бага бол p 2 дахин их.' },
+  { type: 'solve', kind: 'ideal', seed: 1003 },
+];

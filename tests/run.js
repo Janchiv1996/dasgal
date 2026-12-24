@@ -39,6 +39,9 @@ for (const f of files) if (!map.includes(f) && !/^content\/[a-z]+\//.test(f)) ba
 for (const [f, text] of Object.entries(all)) if (f.startsWith('content/'))
   for (const m of text.matchAll(/[А-Яа-яӨөҮүЁё]*(?:аарай|ээрэй|оорой|өөрэй|на уу|нэ үү|но уу|нө үү)(?![а-яөүё])/g)) bad.push(`${f}: polite form "${m[0]}"`);
 
+// the style of one page must not reach other pages
+for (const m of (await import('node:fs')).readFileSync(new URL('../css/road.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const one of m[1].split(',')) if (!/^\.(road|go-bar)/.test(one.trim())) bad.push(`css/road.css: "${one.trim()}" must start with .road`);
+
 /* ---- 4. score, reviews, mistakes ---- */
 const P = await use('js/brain/progress.js'), { merge } = await use('js/brain/merge.js'), { SCORE, MISTAKE } = await use('js/core/config.js');
 const DAY = 86400000, T0 = new Date(2026, 11, 21, 12).getTime();
@@ -57,6 +60,11 @@ const at2 = P.mark(P.empty(), 'conc', 2, 5), go = P.resume(['moles', 'conc', 'yi
 same([go.topic, go.step, go.href], ['conc', 2, '#lesson-conc'], 'progress.js: continue in the middle of a lesson');
 same(P.resume(['moles', 'conc', 'yield'], P.mark(r.state, 'conc', null, T0)).topic, 'yield', 'progress.js: after a finished topic comes the next one');
 same(merge(at2, P.empty()).place, at2.place, 'merge.js: the place is kept');
+const B = await use('js/brain/badges.js'), { checkPlan } = await use('js/brain/unitcheck.js'), { UNITS, loadTopic } = await use('content/topics.js');
+const matter = Object.fromEntries(UNITS[0].topics.map(t => [t, 1])), rest = { ...matter, [UNITS[0].topics[0]]: 0 };
+same([B.unitOpen('matter', matter), B.unitOpen('matter', rest), B.has('unit:matter', matter), B.pending(matter).id, B.pending({ ...matter, 'unit:matter': 1 })], [true, false, false, 'matter', undefined], 'badges.js: the scientist comes after the check');
+same(B.won('unit:matter', { ...matter, 'unit:matter': 1 }).map(x => x.who).length, 1, 'badges.js: one scientist for the unit');
+for (const u of UNITS) { const plan = checkPlan(await Promise.all(u.topics.map(loadTopic))); same([plan.length, new Set(plan.map(x => x.topic.id)).size], [10, Math.min(10, u.topics.length)], `unitcheck.js: ${u.id} asks every topic`); }
 const both = merge(r.state, play(P.empty(), [{ topic: 'moles' }], T0 + 5).state);
 same([both.topics.conc.done, both.topics.moles.tries, merge(null, null).topics], [true, 1, {}], 'merge.js: two devices');
 same(merge(r.state, r.state), r.state, 'merge.js: same thing twice');

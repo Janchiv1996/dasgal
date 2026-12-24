@@ -4,10 +4,14 @@ import { h } from './h.js';
 
 const PART = /\*\*(.+?)\*\*|_\((.+?)\)_|\{([^|{}]+)\|([^|{}]+)\}|\[([rb]):(.+?)\]/g;
 
+// "75 %" and "моль/дм³" stay on one line
+const whole = t => t.replace(/(\d) (?=%)/g, '$1\u00a0').replace(/([а-яө])\/(?=[а-я(])/g, '$1\u2060/\u2060');
+
 export function rich(text) {
+  text = whole(String(text));
   const out = [];
   let last = 0;
-  for (const m of String(text).matchAll(PART)) {
+  for (const m of text.matchAll(PART)) {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1]) out.push(h('strong', rich(m[1])));
     else if (m[2]) out.push(h('span.en', '(' + m[2] + ')'));

@@ -1,5 +1,5 @@
 // Every number and switch that can be tuned. Change behaviour here first, before touching code.
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 
 // Server for accounts. null = progress stays on this device. See server/README.md
 // The student database (Supabase project shine-mongol-dasgal). This key is public by design; never put a secret key here.
@@ -17,3 +17,6 @@ export const SCORE = {
 export const REVIEW = { days: [7, 21], problems: 3 };   // when a finished topic comes back
 export const MISTAKE = { clearAfter: 3 };               // right answers in a row that remove a mistake
 export const WEEK = { days: 5 };                        // practice days that fill the week tracker
+
+// the check at the end of a unit: how many problems, how many right for the scientist
+export const CHECK = { problems: 10, pass: 8 };
