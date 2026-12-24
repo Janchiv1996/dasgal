@@ -1,0 +1,65 @@
+// node tests/run.js      (no installs needed, a few seconds)
+// Prints only what is wrong, with the file to open. Browser test: tests/browser.py
+import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
+import { join, dirname, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..'), bad = [];
+const use = f => import(join(root, f));
+const same = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`); };
+const walk = dir => readdirSync(join(root, dir), { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+
+/* ---- 1. content ---- */
+const { checkContent } = await use('js/brain/check.js');
+bad.push(...await checkContent(400));
+const { CLIPS } = await use('content/clips.js'), { STICKERS } = await use('content/stickers.js');
+for (const c of Object.values(CLIPS)) for (const x of ['mp4', 'jpg']) if (!existsSync(join(root, `assets/clips/${c.file}.${x}`))) bad.push(`assets/clips/${c.file}.${x} is missing`);
+for (const s of Object.values(STICKERS)) if (!existsSync(join(root, `assets/stickers/${s.who}.webp`))) bad.push(`assets/stickers/${s.who}.webp is missing`);
+
+/* ---- 2. structure: this is what keeps every fix small ---- */
+const files = [...walk('js'), ...walk('content'), ...walk('css')], all = Object.fromEntries(files.map(f => [f, readFileSync(join(root, f), 'utf8')]));
+const MAY = {                       // which folders a folder may use
+  'js/core': ['js/core'], 'js/brain': ['js/core', 'js/brain', 'content'], 'js/data': ['js/core', 'js/brain', 'js/data'],
+  'js/home': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/steps', 'content'], 'js/ui': ['js/core', 'js/brain', 'js/data', 'js/ui', 'content'], 'js/steps': ['js/core', 'js/brain', 'js/ui', 'content'],
+  'js/screens': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/steps', 'js/home', 'content'], content: ['content', 'js/core/num.js'],
+};
+for (const [f, text] of Object.entries(all)) {
+  if (statSync(join(root, f)).size > 9000) bad.push(`${f} is over 9 KB: split it`);
+  const own = Object.keys(MAY).find(d => f.startsWith(d + '/'));
+  for (const m of text.matchAll(/(?:from|import\()\s*'(\.[^']+)'/g)) {
+    const to = normalize(join(dirname(f), m[1]));
+    if (!all[to]) bad.push(`${f} opens ${to}, which does not exist`);
+    if (own && !MAY[own].some(d => to.startsWith(d))) bad.push(`${f} must not use ${to}`);
+  }
+}
+const map = readFileSync(join(root, 'MAP.md'), 'utf8');
+for (const f of files) if (!map.includes(f) && !/^content\/[a-z]+\//.test(f)) bad.push(`MAP.md does not mention ${f}`);
+
+/* ---- 3. Mongolian wording rules: no polite command forms, no quoted chemistry minus as a dash ---- */
+for (const [f, text] of Object.entries(all)) if (f.startsWith('content/'))
+  for (const m of text.matchAll(/[А-Яа-яӨөҮүЁё]*(?:аарай|ээрэй|оорой|өөрэй|на уу|нэ үү|но уу|нө үү)(?![а-яөүё])/g)) bad.push(`${f}: polite form "${m[0]}"`);
+
+/* ---- 4. score, reviews, mistakes ---- */
+const P = await use('js/brain/progress.js'), { merge } = await use('js/brain/merge.js'), { SCORE, MISTAKE } = await use('js/core/config.js');
+const DAY = 86400000, T0 = new Date(2026, 11, 21, 12).getTime();
+const play = (state, list, at = T0) => { let news = []; for (const a of list) { const r = P.answer(state, { topic: 'conc', level: 2, right: true, canShow: ['cm3'], at, ...a }); state = r.state; news.push(...r.news); } return { state, news }; };
+const many = (n, a = {}) => Array(n).fill(a);
+let r = play(P.empty(), many(Math.ceil(SCORE.done / SCORE.gain[1])));
+same(r.news, ['done', 'sticker'], 'progress.js: finishing a topic');
+same(P.dueTopics(r.state, T0 + 6 * DAY), [], 'progress.js: not due after 6 days'); same(P.dueTopics(r.state, T0 + 8 * DAY), ['conc'], 'progress.js: due after 8 days');
+let later = play(r.state, many(3), T0 + 8 * DAY); same(later.news, ['remembered'], 'progress.js: review passed');
+same(P.dueTopics(later.state, T0 + 20 * DAY), [], 'progress.js: second review waits 21 days');
+later = play(r.state, many(3, { right: false, mistake: 'cm3' }), T0 + 8 * DAY); same([later.news, later.state.topics.conc.done], [['reopened'], false], 'progress.js: review failed');
+let m = play(P.empty(), [{ right: false, mistake: 'cm3' }]); same([m.state.topics.conc.score, P.openMistakes(m.state).length], [0, 1], 'progress.js: a wrong answer');
+m = play(m.state, many(MISTAKE.clearAfter)); same([m.news, P.openMistakes(m.state).length], [['fixed:cm3'], 0], 'progress.js: mistake cleared');
+same(P.week(m.state, T0).days, 1, 'progress.js: week'); same(P.nextTopic(['moles', 'conc'], m.state), 'conc', 'progress.js: next topic');
+const both = merge(r.state, play(P.empty(), [{ topic: 'moles' }], T0 + 5).state);
+same([both.topics.conc.done, both.topics.moles.tries, merge(null, null).topics], [true, 1, {}], 'merge.js: two devices');
+same(merge(r.state, r.state), r.state, 'merge.js: same thing twice');
+
+/* ---- 5. the report names the right files ---- */
+const L = await use('js/core/log.js');
+same(L.filesFrom('Error\n at x (https://a.b/js/ui/ring.js:12:3)\n at y (https://a.b/js/screens/home.js:9:1)', 'js/main.js'), ['js/ui/ring.js:12', 'js/screens/home.js:9'], 'log.js: files from an error');
+
+console.log(bad.length ? bad.join('\n') + `\n\n${bad.length} problem(s)` : `all fine (${files.length} files)`);
+process.exit(bad.length ? 1 : 0);

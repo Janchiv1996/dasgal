@@ -1,0 +1,20 @@
+/* Mistakes notebook, clips, sticker album, empty review, login, debug */
+.list { display: grid; gap: 26px; } .list .head { display: flex; align-items: center; gap: 20px; }
+.mistakes { display: grid; gap: 18px; }
+.mistake { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 26px; align-items: center; padding: 22px; border: 3px solid var(--track); border-radius: 28px; }
+.mistake.wide { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+.mistake .words { gap: 6px; } .mistake .sub { color: var(--grey); }
+.clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; } .clips figcaption { margin-top: 10px; }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 18px; }
+.slot { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 18px; border-radius: 26px; border: 3px dashed var(--line); text-align: center; line-height: 1.35; } .slot span { color: var(--grey); font-size: 16px; }
+.slot.got { border: 3px solid var(--blue); background: var(--blue-soft); } .slot.got span { color: var(--soft-ink); } .slot .sticker { width: 130px; }
+.empty { display: grid; justify-items: center; gap: 16px; padding: 12vh 0; text-align: center; }
+.login { display: grid; justify-items: center; gap: 18px; width: 100%; max-width: 440px; margin: 0 auto; text-align: center; }
+.login form { display: grid; gap: 14px; width: 100%; text-align: left; } .login label { display: grid; gap: 4px; font-weight: 700; }
+.login input { width: 100%; min-height: 54px; padding: 0 16px; border: 3px solid var(--line); border-radius: 16px; background: var(--white); font-weight: 500; }
+.login .row { justify-content: center; } .login .note { padding: 12px 18px; border-radius: 16px; background: var(--blue-soft); } .problem { color: var(--red-text); font-weight: 700; } .problem:empty { display: none; } .busy { opacity: .5; pointer-events: none; }
+.debug .btn { justify-self: start; } .debug pre { overflow: auto; max-height: 320px; padding: 14px; border-radius: 14px; background: #F3F6FA; font: 14px/1.5 ui-monospace, monospace; } .mood { text-align: center; padding: 10px; }
+@media (max-width: 760px) {
+  .mistake, .mistake.wide { grid-template-columns: 1fr; } .mistake .scene { width: 130px; } .mistake .btn { width: 100%; }
+  .album { grid-template-columns: 1fr 1fr; gap: 12px; } .slot { padding: 12px 8px; }
+}

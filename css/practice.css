@@ -1,0 +1,23 @@
+/* Practice, js/screens/practice.js */
+.practice { display: grid; gap: 26px; }
+.practice .top { flex-wrap: wrap; }
+.name { flex: 1; min-width: 200px; line-height: 1.35; } .name small { display: flex; gap: 10px; align-items: center; margin-top: 4px; font-size: 16px; color: var(--grey); }
+.meter { display: flex; align-items: center; gap: 16px; flex: 1.3; min-width: 240px; }
+.meter { position: relative; } .meter .track { flex: 1; overflow: visible; margin-bottom: 20px; margin-top: 4px; } .meter .track i { min-width: 0; }
+.meter em { position: absolute; top: -4px; height: 26px; border-left: 3px solid var(--green-edge); font-style: normal; font-size: 14px; font-weight: 700; color: var(--grey); line-height: 1; padding-top: 28px; text-indent: -9px; }
+.score { display: grid; justify-items: end; line-height: 1.1; min-width: 46px; } .score b { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.score small { min-height: 1.1em; font-weight: 800; color: var(--green-edge); } .score .minus { color: var(--red-text); }
+.ask { display: grid; gap: 22px; justify-items: start; } .ask h1 { font-size: clamp(23px, 2.8vw, 31px); max-width: 880px; } .ask .choices { width: 100%; }
+.hint { min-height: 1.5em; color: var(--red-text); font-weight: 700; } .hint:empty { display: none; }
+.result { padding: clamp(18px, 2.6vw, 30px); border-radius: 30px; display: grid; gap: 20px; animation: rise .35s ease-out; }
+.result.ok { background: var(--green-soft); } .result.no { background: var(--red-soft); }
+@keyframes rise { from { transform: translateY(18px); opacity: 0; } }
+.result .head { display: flex; align-items: center; gap: 18px; } .result .head p { margin-top: 4px; }
+.result .body { display: grid; gap: 26px; align-items: start; } .result .body:has(> .clip) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.why { display: grid; gap: 22px; padding: 22px; border-radius: 22px; background: var(--white); }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--grey); font-size: 15px; } .foot .quiet { font-size: 16px; padding: 0; } .foot code { font: 500 14px/1.4 ui-monospace, monospace; }
+@media (max-width: 760px) {
+  .practice { gap: 20px; } .ask { gap: 16px; } .ask .btn, .why .btn { width: 100%; }
+  .meter { flex-basis: 100%; }
+  .result .body:has(> .clip) { grid-template-columns: 1fr; } .why { padding: 16px; }
+}

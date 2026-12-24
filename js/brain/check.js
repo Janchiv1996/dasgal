@@ -1,0 +1,68 @@
+// Checks every topic: problems, mistakes, lessons, clips. Runs in tests/run.js and on the #debug page.
+// Gives back a list of plain sentences, each naming the file to open.
+import { TOPICS, UNITS, loadTopic } from '../../content/topics.js';
+import { CLIPS } from '../../content/clips.js';
+import { STICKERS } from '../../content/stickers.js';
+import { plain } from '../core/rich.js';
+import { build } from './problem.js';
+
+const STEP_TYPES = ['predict', 'explore', 'link', 'solve'];
+
+export async function checkContent(seeds = 300) {
+  const bad = [];
+  for (const u of UNITS) for (const id of u.topics) if (!TOPICS[id]) bad.push(`content/topics.js: unit "${u.mn}" lists unknown topic "${id}"`);
+  for (const [id, info] of Object.entries(TOPICS)) {
+    if (!/^[a-z]+$/.test(id)) bad.push(`content/topics.js: topic id "${id}" must be small letters only`);
+    if (!info.ready) continue;
+    let topic; try { topic = await loadTopic(id); } catch (e) { bad.push(`content/${id}/: does not load: ${e.message}`); continue; }
+    if (!STICKERS[id]) bad.push(`content/stickers.js: no sticker for "${id}"`);
+    checkProblems(topic, seeds, bad); checkLesson(topic, bad);
+    for (const [m, info2] of Object.entries(topic.mistakes)) {
+      const where = `content/${id}/mistakes.js "${m}"`;
+      if (!/^[a-z0-9]+$/.test(m)) bad.push(`${where}: id must be small letters and digits`);
+      if (!info2.name || !info2.en || !info2.why) bad.push(`${where}: needs name, en and why`);
+      if (info2.clip && !CLIPS[info2.clip]) bad.push(`${where}: clip "${info2.clip}" is not in content/clips.js`);
+      if (!Object.values(topic.problems).some(p => p.mistakes.includes(m))) bad.push(`${where}: no problem can show it`);
+    }
+  }
+  return bad;
+}
+
+function checkProblems(topic, seeds, bad) {
+  for (const [kind, recipe] of Object.entries(topic.problems)) {
+    const where = `content/${topic.id}/problems.js "${kind}"`;
+    for (const m of recipe.mistakes) if (!topic.mistakes[m]) bad.push(`${where}: mistake "${m}" is not in mistakes.js`);
+    const seen = new Set();
+    for (let seed = 1; seed <= seeds; seed++) {
+      let p; try { p = build(topic, kind, seed); } catch (e) { bad.push(`${where} seed ${seed}: ${e.message}`); break; }
+      const say = t => bad.push(`${where} seed ${seed}: ${t}`), all = plain(p.steps.map(s => s.text).join(' '));
+      const ids = p.options.filter(o => !o.right).map(o => o.mistake), number = p.unit !== ''; ids.forEach(m => seen.add(m));
+      let stop = true;
+      if (ids.some(m => !recipe.mistakes.includes(m))) say(`a wrong answer (${ids}) is not in its mistakes list`);
+      else if (p.options.length !== 4) say(`has ${p.options.length} answers, wanted 4`);
+      else if (number && p.options.some(o => !(recipe.signed ? /^−?[\d.]+$/ : /^[\d.]+$/).test(o.text) || +o.text === 0)) say('an answer is not a good number: ' + p.options.map(o => o.text));
+      else if (!number && p.options.some(o => !o.text.trim() || o.text.length > 60)) say('an answer is empty or over 60 letters');
+      else if (number && !all.includes(p.answer + ' ' + p.unit)) say(`the solution does not end in ${p.answer} ${p.unit}`);
+      else if (/undefined|NaN|\{|\}|\*\*/.test(plain(p.ask) + all)) say('broken text: ' + plain(p.ask));
+      else stop = false;
+      if (stop) break;
+    }
+    for (const m of recipe.mistakes) if (!seen.has(m)) bad.push(`${where}: mistake "${m}" never appears as an answer`);
+  }
+}
+
+function checkLesson(topic, bad) {
+  topic.lesson.forEach((s, i) => {
+    const say = t => bad.push(`content/${topic.id}/lesson.js step ${i + 1}: ${t}`);
+    if (!STEP_TYPES.includes(s.type)) return say(`unknown type "${s.type}"`);
+    if (s.type === 'solve') { if (!topic.problems[s.kind]) say(`no problem "${s.kind}"`); return; }
+    if (!s.ask || !s.ok) say('needs ask and ok');
+    if (s.options && !s.options[s.right]) say('right points to no option');
+    if (s.type === 'explore') {      // can the goal be reached at all?
+      const found = new Set(), walk = (x, k) => { const d = s.sliders[k]; if (!d) { if (s.hit(x)) found.add(s.same(x)); return; } for (let v = d.min; v <= d.max; v += d.step) walk({ ...x, [d.key]: v }, k + 1); };
+      walk({}, 0);
+      if (found.size < s.need) say(`only ${found.size} of ${s.need} answers can be reached`);
+      if (s.hit(s.start)) say('the start position is already an answer');
+    }
+  });
+}

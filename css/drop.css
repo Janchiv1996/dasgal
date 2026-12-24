@@ -1,0 +1,32 @@
+/* How the water drop moves in each mood. Faces are in js/ui/drop.js, hover and clicks in js/ui/drop-play.js */
+.drop { position: relative; display: block; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; flex: none; width: var(--size); height: calc(var(--size) * .97); }
+.drop svg { overflow: visible; transform: rotate(var(--lean, 0deg)); transform-origin: 50% 95%; transition: transform .25s ease-out; }
+.drop .look { transform: translate(var(--lx, 0), var(--ly, 0)); transition: transform .12s ease-out; }
+.bit { position: absolute; left: 45%; top: 50%; border-radius: 50%; background: var(--blue); }
+.bubble { position: absolute; z-index: 4; left: 50%; bottom: calc(100% + 14px); width: max-content; max-width: 250px; transform: translateX(-50%); padding: 11px 16px; border-radius: 18px; background: var(--ink); color: var(--white); font-size: 17px; font-weight: 700; line-height: 1.35; text-align: center; animation: bubble .25s ease-out; }
+.bubble::after { content: ''; position: absolute; left: calc(50% - 9px); top: 100%; border: 9px solid transparent; border-top-color: var(--ink); }
+.m-laugh .body { animation: laugh .22s ease-in-out infinite; }
+.m-dizzy .body { animation: tilt .7s ease-in-out infinite; } .m-dizzy .eyes, .m-laugh .eyes { animation: none; }
+.spin { animation: spin .8s linear infinite; } .stars { animation: spin 1.4s linear infinite; transform-origin: 50px 12px; }
+@keyframes bubble { from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(.9); } }
+@keyframes laugh { 50% { transform: translateY(-3px) rotate(2deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.drop .body { transform-origin: 50px 110px; animation: breathe 3.4s ease-in-out infinite; }
+.drop .eyes { animation: blink 4.6s infinite; transform-origin: 50px 62px; }
+.m-curious .body { animation: tilt 2.8s ease-in-out infinite; }
+.m-think .body { animation: tilt 4s ease-in-out infinite reverse; }
+.m-sad .body { animation: droop .5s ease-out forwards; }
+.m-sad .tear { animation: tear 1.5s ease-in infinite; }
+.m-cheer .body, .m-proud .body { animation: jump .62s ease-out 3; }
+.m-cheer .eyes, .m-proud .eyes, .m-sleepy .eyes { animation: none; }
+.m-wow .body { animation: jump .5s ease-out 1; }
+.sparks { animation: sparks .62s ease-out 3; }
+.zzz { animation: zzz 2.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.03, .97); } }
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+@keyframes tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+@keyframes droop { to { transform: scale(1.06, .92); } }
+@keyframes tear { 0% { transform: translateY(-3px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(20px); opacity: 0; } }
+@keyframes jump { 0%, 100% { transform: none; } 20% { transform: scale(1.1, .88); } 55% { transform: translateY(-15px) scale(.95, 1.06); } }
+@keyframes sparks { 50% { opacity: .2; } }
+@keyframes zzz { 0% { transform: translateY(6px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translate(6px, -10px); opacity: 0; } }

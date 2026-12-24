@@ -1,0 +1,159 @@
+# python3 tests/browser.py [picture folder]
+# Opens every screen on a computer and a phone size, plays a lesson and practice, breaks one file on purpose.
+import http.server, json, os, sys, threading, functools
+from playwright.sync_api import sync_playwright
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+OUT = sys.argv[1] if len(sys.argv) > 1 else None
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+Quiet.extensions_map = {**Quiet.extensions_map, '.js': 'text/javascript'}
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=ROOT))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f'http://127.0.0.1:{srv.server_port}/index.html'
+bad = []
+def check(ok, what):
+    if not ok: bad.append(what)
+
+def new(b, w, hgt, **k):
+    c = b.new_context(viewport={'width': w, 'height': hgt}, has_touch=w < 700, **k); p = c.new_page(); p.set_default_timeout(6000)
+    p.on('console', lambda m: bad.append(f'{p.url}: {m.text}') if m.type == 'error' and not getattr(p, 'ok_to_fail', 0) and 'fonts.g' not in m.location.get('url', '') else None)
+    p.on('pageerror', lambda e: bad.append(f'{p.url}: {e}')); return p
+def open_(p, hash_, wait='main > *'):
+    p.goto('about:blank'); p.goto(URL + '#' + hash_); p.wait_for_selector(wait); p.wait_for_timeout(250)
+def shot(p, name, full=True):
+    if OUT: p.wait_for_timeout(500); p.screenshot(path=f'{OUT}/{name}.png', full_page=full)
+def fits(p, where):
+    w = p.evaluate('[document.documentElement.scrollWidth, innerWidth]'); check(w[0] <= w[1], f'{where}: page is wider than the screen {w}')
+    small = p.evaluate('''[...document.querySelectorAll('main button, main a, nav a')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.height < 40 || r.width < 40); }).map(e => e.textContent.trim().slice(0, 20))''')
+    check(not small, f'{where}: too small to tap: {small}')
+    cut = p.evaluate('''[...document.querySelectorAll('main *')].filter(e => e.children.length === 0 && e.textContent.trim() && !e.closest('svg, pre, .track') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline').map(e => e.textContent.trim().slice(0, 30))''')
+    check(not cut, f'{where}: text does not fit: {cut}')
+    raw = p.evaluate(r'''document.querySelector('main').innerText.match(/_\(|\)_|\*\*|\[[rb]:|undefined|NaN/)?.[0]'''); check(not raw, f'{where}: markup or broken text on the page: {raw}')
+
+def answer(p, right, mistake=None):       # the page never says which is right, so ask the app's own code
+    i = p.evaluate('''async ([right, mistake]) => { const code = document.querySelector('.foot code').textContent.split('-');
+      const { build } = await import('/js/brain/problem.js'), { loadTopic } = await import('/content/topics.js');
+      return build(await loadTopic(code[0]), code[1], +code[2]).options.findIndex(o => o.right === right && (!mistake || o.mistake === mistake)); }''', [right, mistake])
+    p.locator('.choice').nth(i).click(); p.locator('.ask > .btn').click(); p.wait_for_selector('.result')
+
+def lesson(p, name, tag):    # plays the whole lesson with the answers from content/<name>/lesson.js
+    way = p.evaluate("""async name => (await import(`/content/${name}/lesson.js`)).default.map(s => {
+      if (s.type !== 'explore') return { type: s.type, right: s.right };
+      const found = {}, walk = (x, k) => { const d = s.sliders[k]; if (!d) { if (s.hit(x)) found[s.same(x)] ??= s.sliders.map(d => x[d.key]); return; }
+        for (let i = 0; d.min + i * d.step <= d.max + 1e-9; i++) walk({ ...x, [d.key]: +(d.min + i * d.step).toFixed(6) }, k + 1); };
+      walk({}, 0); return { type: s.type, hits: Object.values(found).slice(0, s.need) }; })""", name)
+    open_(p, 'lesson-' + name)
+    for n, s in enumerate(way, 1):
+        where = f'{tag} lesson {name} {n}'; fits(p, where)
+        if n == 1: p.locator('.say .btn').click(); check(p.locator('.segments .on').count() == 0, where + ': step can be skipped')
+        if s['type'] == 'predict':
+            p.locator('.pick').nth(1 - s['right']).click(); check(p.locator('.say .drop.m-sad').count() == 1, where + ': the drop is not sad'); shot(p, f'{tag}-{name}-1')
+            p.locator('.pick').nth(s['right']).click()
+        elif s['type'] == 'explore':
+            for v in s['hits']:
+                for i, x in enumerate(v): p.locator('.slider input').nth(i).evaluate('(e, v) => { e.value = v; e.dispatchEvent(new Event("input")); e.dispatchEvent(new Event("change")); }', x)
+        elif s['type'] == 'link': p.locator('.choice').nth(s['right']).click()
+        else:
+            for i in range(4):
+                if p.locator('.say.ok').count(): break
+                p.locator('.choice').nth(i).click()
+        check(p.locator('.say.ok').count() == 1, where + ': right answer not accepted'); fits(p, where + ' answered'); shot(p, f'{tag}-{name}-{n}' + ('b' if n == 1 else ''))
+        p.locator('.say .btn').click(); p.wait_for_timeout(120)
+    p.wait_for_selector('.practice'); check(p.url.endswith('#practice-' + name), f'{name}: lesson does not end in practice')
+
+TOPICS = 'moles empirical conc limiting enzyme osmosis respiration nephron'.split()
+def kinds(p):                # one right and one wrong answer for every kind of problem
+    open_(p, 'login')
+    for t in TOPICS:
+        for k in p.evaluate("async t => Object.keys((await import(`/content/${t}/problems.js`)).default)", t):
+            open_(p, f'practice-{t}-{k}-11'); fits(p, f'{t}-{k}'); answer(p, False); fits(p, f'{t}-{k} wrong')
+            open_(p, f'practice-{t}-{k}-12'); answer(p, True)
+            if p.locator('.party').count(): p.locator('.party .btn').click()
+
+with sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path='/usr/bin/google-chrome')
+    for tag, w, hgt in (('pc', 1280, 800), ('phone', 390, 844)):
+        p = new(b, w, hgt)
+        for s in 'home review mistakes clips stickers login debug'.split(): open_(p, s); fits(p, f'{tag} {s}'); shot(p, f'{tag}-{s}-new')
+        open_(p, 'home'); check(p.locator('.home > *').count() == 8, tag + ': a home section is missing'); check(p.locator('a.tile').count() == 8, tag + ': tiles')
+        for t in TOPICS: lesson(p, t, tag)
+        open_(p, 'practice-conc'); fits(p, tag + ' practice'); shot(p, tag + '-practice')
+        p.locator('.ask > .btn').click(); check(p.locator('.hint').inner_text() != '', 'no hint when nothing is chosen')
+        answer(p, False); check(p.locator('.result.no .drop.m-sad').count() == 1, 'no sad drop after a wrong answer'); fits(p, tag + ' wrong'); shot(p, tag + '-wrong')
+        p.locator('.why .btn').click(); answer(p, True); fits(p, tag + ' right'); shot(p, tag + '-right')
+        open_(p, 'fix-conc-cm3'); fits(p, tag + ' fix'); answer(p, False, 'cm3'); shot(p, tag + '-clip')
+        open_(p, 'mistakes'); check(p.locator('.mistake').count() > 0, 'a wrong answer is not in the notebook'); fits(p, tag + ' notebook'); shot(p, tag + '-mistakes'); open_(p, 'fix-conc-cm3'); answer(p, True)
+        for _ in range(2): p.locator('.why .btn').click(); answer(p, True)
+        p.wait_for_selector('dialog.party'); shot(p, tag + '-fixed', False); p.locator('.party .btn').click(); p.wait_for_selector('.list'); check(p.url.endswith('#mistakes'), 'a cleared mistake does not lead back')
+        open_(p, 'practice-conc')
+        for _ in range(20):
+            answer(p, True); p.wait_for_timeout(60)
+            if p.locator('.party .sticker').count(): break
+            if p.locator('.party').count(): p.locator('.party .btn').click()
+            p.locator('.why .btn').click()
+        check(p.locator('.party .sticker').count() == 1, 'no sticker for a finished topic'); fits(p, tag + ' party'); shot(p, tag + '-party', False)
+        p.locator('.party .btn').click(); open_(p, 'stickers'); check(p.locator('.slot.got').count() == 1, 'sticker is not in the album'); shot(p, tag + '-stickers')
+        open_(p, 'home'); fits(p, tag + ' home'); shot(p, tag + '-home')
+        open_(p, 'practice-conc-prepare-4821'); one = p.locator('.ask').inner_text(); open_(p, 'practice-conc-prepare-4821'); check(one == p.locator('.ask').inner_text(), 'the same code gives another problem')
+        open_(p, 'login'); p.locator('.login .quiet').first.click(); p.wait_for_timeout(200); fits(p, tag + ' join'); p.locator('form .btn').click(); check(p.locator('.problem').inner_text() != '', 'empty form is accepted'); shot(p, tag + '-join')
+
+    p = new(b, 390, 844); kinds(p)
+    # the drop: eyes follow the pointer, it speaks when clicked, splashes after many quick clicks
+    p = new(b, 1280, 800); open_(p, 'home'); d = p.locator('.hero .drop'); r = d.bounding_box()
+    p.mouse.move(r['x'] - 300, r['y'] + 60); p.wait_for_timeout(200); left = d.evaluate("e => e.style.getPropertyValue('--lx')")
+    p.mouse.move(r['x'] + r['width'] + 150, r['y'] + 60); p.wait_for_timeout(200); right = d.evaluate("e => e.style.getPropertyValue('--lx')")
+    check(float(left[:-2]) < -4 and float(right[:-2]) > 4, f'the eyes of the drop do not follow the pointer: {left} {right}')
+    p.mouse.move(r['x'] + r['width'] * .6, r['y'] + r['height'] * .6); p.wait_for_timeout(300); check(d.get_attribute('data-face') == 'happy', 'the drop does not notice the pointer')
+    p.mouse.down(); p.mouse.up(); p.wait_for_timeout(250); check(p.locator('.hero .bubble').count() == 1 and d.get_attribute('data-face') == 'laugh', 'the drop does not answer a click'); shot(p, 'drop-click', False)
+    for _ in range(5): p.mouse.down(); p.mouse.up(); p.wait_for_timeout(60)
+    check(d.get_attribute('data-face') == 'dizzy', 'the drop does not get dizzy'); shot(p, 'drop-dizzy', False)
+    p.wait_for_timeout(900)
+    for _ in range(8): p.mouse.down(); p.mouse.up(); p.wait_for_timeout(40)
+    p.wait_for_timeout(350); check(p.locator('.bit').count() > 5, 'the drop does not splash'); p.screenshot(path=f'{OUT}/drop-splash.png') if OUT else None
+    p.wait_for_timeout(1500); check(p.locator('.bit').count() == 0 and d.locator('.body').count() == 1, 'the drop does not come back')
+
+    # one broken file: only its part fails, and the report names the file
+    crash = lambda r: r.fulfill(content_type='text/javascript', body="export const x = 1;\nexport default () => nothingHere.x;\nexport const render = () => nothingHere.x;")
+    p = new(b, 1280, 800); p.ok_to_fail = 1; p.route('**/js/home/why.js', crash)
+    open_(p, 'home'); check(p.locator('.home > *').count() == 7, 'a broken section takes others with it'); p.locator('.bottom .quiet').click(); text = p.locator('#report-text').input_value()
+    check('open js/home/why.js:2' in text, 'the report does not name the broken section:\n' + text)
+    p = new(b, 1280, 800); p.ok_to_fail = 1; p.route('**/js/screens/clips.js', crash)
+    open_(p, 'clips'); check(p.locator('.broken').count() == 1, 'a broken file shows no message'); p.locator('.broken .btn').click(); text = p.locator('#report-text').input_value(); shot(p, 'pc-broken', False)
+    check('open js/screens/clips.js:3' in text, 'the report does not name the broken file:\n' + text)
+    open_(p, 'lesson-conc'); check(p.locator('.pick').count() == 2, 'other screens fail too')
+    # storage blocked: still works
+    p = new(b, 1280, 800); p.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } })"); open_(p, 'practice-conc'); answer(p, True)
+
+    # accounts, with a pretend server: join with the class code, progress goes up, another device gets it back
+    db = {'state': None, 'answers': [], 'down': False}
+    def server(r):
+        u, m = r.request.url, r.request.method; body = json.loads(r.request.post_data or 'null')
+        send = lambda x, s=200: r.fulfill(status=s, content_type='application/json', body=json.dumps(x), headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
+        if m == 'OPTIONS': return send({})
+        if db['down']: return r.abort()
+        if 'dasgal-account' in u: return send({'ok': True}) if body['code'] == 'AAA2222' else send({'error': 'code'}, 403)
+        if '/token' in u: return send({'error': 'x'}, 400) if body.get('password') == 'wrong-one' else send({'access_token': 't', 'refresh_token': 'r', 'expires_in': 3600, 'user': {'id': 'u1', 'email': 'a@x.mn'}})
+        if 'dg_progress' in u and m == 'GET': return send([{'state': db['state']}] if db['state'] else [])
+        if 'dg_progress' in u: db['state'] = body['state']; return send(None, 201)
+        if 'dg_answers' in u: db['answers'] += body; return send(None, 201)
+        send({'class': '10-1', 'goal': 500, 'solved': 41})
+    def online():
+        p = new(b, 390, 844); p.ok_to_fail = 1; p.route('https://pretend.server/**', server)
+        cfg = open(ROOT + '/js/core/config.js').read().replace('SERVER = null', "SERVER = { url: 'https://pretend.server', key: 'k' }")
+        p.route('**/js/core/config.js', lambda r: r.fulfill(content_type='text/javascript', body=cfg)); return p
+    def sign(p, **v):
+        for k, x in v.items(): p.fill('#login-' + k, x)
+        p.locator('form .btn').click()
+    p = online(); open_(p, 'practice-conc'); answer(p, True); check(db['state'] is None, 'a guest is sent to the server')
+    open_(p, 'login'); p.locator('.login .quiet').first.click()
+    sign(p, name='Анар', email='a@x.mn', password='12345678', code='NOPE'); p.wait_for_function("document.querySelector('.problem').textContent"); check('Код' in p.locator('.problem').inner_text(), 'wrong class code: no message')
+    sign(p, code='AAA2222'); p.wait_for_url('**#home'); p.wait_for_timeout(500)
+    check((db['state'] or {}).get('topics', {}).get('conc', {}).get('tries') == 1, 'guest work is not kept in the new account')
+    check('41' in p.locator('.goal').inner_text(), 'the class goal is not from the server')
+    db['down'] = True; open_(p, 'practice-conc'); answer(p, True); p.wait_for_timeout(1900); check(p.locator('.broken').count() == 0 and not db['answers'], 'no internet breaks practice')
+    db['down'] = False; open_(p, 'home'); p.wait_for_timeout(600); check(len(db['answers']) == 1 and db['state']['topics']['conc']['tries'] == 2, 'work done without internet is lost')
+    q = online(); open_(q, 'login'); sign(q, email='a@x.mn', password='wrong-one'); q.wait_for_function("document.querySelector('.problem').textContent"); sign(q, password='12345678'); q.wait_for_url('**#home'); q.wait_for_timeout(500)
+    check(q.evaluate("import('/js/data/store.js').then(m => m.store.state.topics.conc.tries)") == 2, 'another device does not get the progress'); shot(q, 'phone-account')
+    open_(q, 'login'); q.locator('.login .btn').click(); q.wait_for_url('**#home'); check(q.evaluate("import('/js/data/store.js').then(m => Object.keys(m.store.state.topics).length)") == 0, 'progress stays on the screen after signing out')
+    b.close()
+print('\n'.join(dict.fromkeys(bad)) or 'all fine'); sys.exit(bool(bad))

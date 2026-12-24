@@ -1,0 +1,75 @@
+# Дасгал: map
+
+Read this file first, then open only the file named below. No build step: the files are the app.
+
+## Fixing something
+
+1. Has a DASGAL REPORT? Its `open` line names the files. `#practice-<code>` opens the exact same problem.
+2. No report? Find the symptom here.
+
+| What is wrong or wanted | Open |
+|---|---|
+| A word in a menu, button, message | content/text.js |
+| A problem: numbers, answer, solution steps | content/(topic)/problems.js |
+| Why an answer is wrong: text, English name, its clip | content/(topic)/mistakes.js |
+| Lesson steps and texts of a topic | content/(topic)/lesson.js |
+| Topic list, order, "coming soon", home question | content/topics.js |
+| Molar masses, formulas used in problems | content/substances.js |
+| Written questions with fixed answers (biology) | the topic's problems.js; how they become problems: content/concept.js |
+| Clip list | content/clips.js, files in assets/clips/ |
+| Which scientist, sticker fact | content/stickers.js, pictures in assets/stickers/ |
+| Points, pass mark 80, review days, 3 to clear a mistake, server address | js/core/config.js |
+| Score, review or mistake counted wrongly | js/brain/progress.js |
+| Which problem comes next, answers mixed up | js/brain/problem.js |
+| Progress differs between two devices | js/brain/merge.js |
+| Content checker | js/brain/check.js |
+| The drop: faces | js/ui/drop.js |
+| The drop: movement | css/drop.css |
+| The drop: hover, clicks, splash | js/ui/drop-play.js |
+| What the drop says | content/text.js (drop) |
+| Chemistry drawings: beaker, molecules, atoms, mix, sets | js/ui/scenes.js |
+| Biology drawings: enzyme, cells, kidney filter, nephron | js/ui/scenes-bio.js |
+| Answer buttons, solution list, clip player, dots | js/ui/bits.js, css/bits.css |
+| Celebration, confetti | js/ui/party.js, css/windows.css |
+| Menu | js/ui/menu.js, css/menu.css |
+| Report window, broken screen message | js/ui/report.js, css/windows.css |
+| Lesson frame, message bar | js/screens/lesson.js, css/lesson.css |
+| One kind of lesson step | js/steps/predict.js, js/steps/explore.js, js/steps/link.js, js/steps/solve.js |
+| Home page: order of the sections | js/screens/home.js, looks: css/home.css (one block per section) |
+| Home: first section with the big drop and water | js/home/hero.js |
+| Home: class goal, week, review cards | js/home/status.js |
+| Home: topic tiles | js/home/topics.js, picture and question: content/topics.js |
+| Home: experiment of the day | js/home/today.js |
+| Home: red "why wrong" section | js/home/why.js |
+| Home: stickers row, footer | js/home/album.js, js/home/footer.js |
+| Practice page | js/screens/practice.js, css/practice.css |
+| Review page | js/screens/review.js |
+| Mistakes, clips, stickers pages | js/screens/mistakes.js, js/screens/clips.js, js/screens/stickers.js, css/lists.css |
+| Sign in page | js/screens/login.js, css/lists.css |
+| Colours, letters, main button, page width | css/base.css |
+| Progress not saved, not sent | js/data/store.js, then js/data/local.js |
+| Accounts, server errors | js/data/online.js, then server/account.ts |
+| Database tables, who may see what, class goal count, reset codes | server/schema.sql, how to switch on: server/README.md |
+| Fractions, bold, red and blue words in texts | js/core/rich.js |
+| Random numbers, number format | js/core/num.js |
+| Error log and the report text | js/core/log.js |
+| Element builder | js/core/h.js |
+| Debug page | js/screens/debug.js |
+| A page address, wrong screen opens | js/main.js |
+
+## After a change
+
+`node tests/run.js` prints only what is wrong and the file. `python3 tests/browser.py` opens every screen on a computer and phone size. `python3 tests/server.py` tries the database rules.
+The page `#debug` runs the content check, shows progress, last events and all drop faces. Ctrl+Shift+E opens the report anywhere.
+Raise VERSION in js/core/config.js.
+
+## Adding
+
+- Topic: copy content/moles/ to content/(id)/, fill four files, set `ready: true` and `load` in content/topics.js, add a scientist in content/stickers.js.
+- Lesson drawing: one function in js/ui/scenes.js. Step type: one file in js/steps/, add it in js/screens/lesson.js and js/brain/check.js.
+- Drop feeling: one line in js/ui/drop.js. Screen: one file in js/screens/, one line in js/main.js.
+
+## Rules the test enforces
+
+Content knows nothing about pages. brain/ has no page code. Only js/data/online.js talks to the server. Screens never use other screens. No file over 9 KB. Every file is in this map.
+Mongolian first, English in _( )_. No polite command forms.
