@@ -44,12 +44,9 @@ def look(at, d, az=-90, el=14):
 def light(loc, e, size):
     l = bpy.data.lights.new('a', 'AREA'); l.energy = e; l.size = size; o = bpy.data.objects.new('a', l); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = (-Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
 light((-18, -10, 20), 4300, 12); light((16, -20, 8), 2600, 10); light((4, 22, 10), 2600, 10)
-w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nd, lk = w.node_tree.nodes, w.node_tree.links
-bg, tc, sp, ra, lp, mr = nd['Background'], nd.new('ShaderNodeTexCoord'), nd.new('ShaderNodeSeparateXYZ'), nd.new('ShaderNodeValToRGB'), nd.new('ShaderNodeLightPath'), nd.new('ShaderNodeMapRange')
-ra.color_ramp.elements[0].color = lin('BFE6FF'); ra.color_ramp.elements[1].color = lin('F4FBFF'); mr.inputs['To Min'].default_value = .5
-lk.new(tc.outputs['Window'], sp.inputs[0]); lk.new(sp.outputs[1], ra.inputs[0]); lk.new(ra.outputs[0], bg.inputs[0]); lk.new(lp.outputs['Is Camera Ray'], mr.inputs['Value']); lk.new(mr.outputs[0], bg.inputs[1])
+w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = lin('DDF1FF'); bg.inputs[1].default_value = .5; w.cycles.sampling_method = 'NONE'      # soft light from everywhere; the sky itself is put in by tools/clips.py, that is much faster
 e, c = sc.render, sc.cycles; e.engine = 'CYCLES'; c.samples = 4; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_quality = 'FAST'; c.denoising_prefilter = 'NONE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
-c.max_bounces = 2; c.transparent_max_bounces = 6; c.device = 'CPU'; e.use_persistent_data = True; e.resolution_x, e.resolution_y = W, H; sc.view_settings.view_transform = 'Standard'; e.image_settings.file_format = 'PNG'; e.image_settings.compression = 15
+c.max_bounces = 2; c.transparent_max_bounces = 6; c.device = 'CPU'; e.use_persistent_data = True; e.resolution_x, e.resolution_y = W, H; sc.view_settings.view_transform = 'Standard'; e.image_settings.file_format = 'PNG'; e.film_transparent = True; e.image_settings.color_mode = 'RGBA'; c.use_light_tree = False; e.image_settings.compression = 15
 e.threads_mode = 'FIXED'; e.threads = 1      # two films at a time, one core each, is the fastest
 rnd = random.Random(4)
 

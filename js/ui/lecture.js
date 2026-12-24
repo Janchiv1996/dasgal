@@ -4,7 +4,7 @@
 //   show, to: drawings from js/ui/scenes.js, the first one glides into the second
 import { h, svg, add } from '../core/h.js';
 import { rich as markup, plain } from '../core/rich.js';
-import { calm, prefs } from '../core/prefs.js';
+import { calm } from '../core/prefs.js';
 import { CLIPS } from '../../content/clips.js';
 import { scene, tween } from './scenes.js';
 import { drop } from './drop.js';
