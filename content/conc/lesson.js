@@ -15,8 +15,8 @@ export default [
     ask: '0.20 моль/дм³ концентрацтай уусмалыг хоёр өөр аргаар гарга.',
     start: { n: 20, v: 50 },
     sliders: [
-      { key: 'n', mn: 'Бодисын тоо хэмжээ, n', en: 'amount of substance', min: 5, max: 30, step: 5 },
-      { key: 'v', mn: 'Эзлэхүүн, V', en: 'volume', min: 25, max: 100, step: 25 },
+      { key: 'n', mn: 'Бодисын тоо хэмжээ n, моль', en: 'amount of substance', min: 5, max: 30, step: 5, show: v => (v / 100).toFixed(2) },
+      { key: 'v', mn: 'Эзлэхүүн V, дм³', en: 'volume', min: 25, max: 100, step: 25, show: v => (v / 100).toFixed(2) },
     ],
     scene: x => ({ kind: 'beaker', n: x.n, v: x.v }),
     readout: x => `c = {[r:${(x.n / 100).toFixed(2)}]|[b:${(x.v / 100).toFixed(2)}]} = **${(x.n / x.v).toFixed(2)}**`,

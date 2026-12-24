@@ -66,6 +66,7 @@ Read this file first, then open only the file named below. No build step: the fi
 | Menu | js/ui/menu.js, css/menu.css |
 | Report window, broken screen message | js/ui/report.js, css/windows.css |
 | Lesson frame, row of steps, back button, message bar | js/screens/lesson.js, css/lesson.css |
+| Sliders: number line, value, plus and minus, common scale | js/ui/slider.js, css/slider.css. Words in place of numbers: `names`, other units: `show` in the topic's lesson.js |
 | One kind of lesson step | js/steps/predict.js, js/steps/explore.js, js/steps/link.js, js/steps/solve.js |
 | Home page: order of the sections | js/screens/home.js, looks: css/home.css (one block per section) |
 | Home: first section with the big drop and water | js/home/hero.js |

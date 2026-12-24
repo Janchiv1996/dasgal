@@ -1,0 +1,17 @@
+/* Sliders with a number line (js/ui/slider.js). All tracks are equally long */
+.slider { display: grid; gap: 8px; }
+.slider-top { display: flex; justify-content: space-between; align-items: end; gap: 14px; font-weight: 700; line-height: 1.3; }
+.slider .value { flex: none; min-width: 58px; padding: 3px 12px; border-radius: 14px; background: var(--tone-soft); color: var(--tone-text); font-size: 25px; font-weight: 800; line-height: 1.35; text-align: center; font-variant-numeric: tabular-nums; }
+.slider-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 10px; align-items: start; }
+.nudge-by { width: 44px; height: 44px; padding: 0; border: 2px solid var(--line); border-radius: 14px; background: var(--white); box-shadow: 0 4px 0 var(--line); color: var(--tone-text); font-size: 26px; font-weight: 800; line-height: 1; transition: transform .1s ease-out, box-shadow .1s ease-out; } .nudge-by:hover:enabled { border-color: var(--tone); } .nudge-by:active:enabled { transform: translateY(4px); box-shadow: 0 0 0 var(--line); } .nudge-by:disabled { color: #A5B0C0; cursor: default; }
+.rail { position: relative; height: 70px; }
+.rail .dots { position: absolute; inset: 0 0 auto; height: 44px; } .rail .dots::before { content: ''; position: absolute; left: 12px; right: 12px; top: 15px; height: 14px; border-radius: 7px; background: var(--track); }
+.dots i { position: absolute; top: 15px; width: 4px; height: 14px; margin-left: -2px; background: var(--white); } .dots i.out { background: #F7F9FC; }
+.slider input { appearance: none; position: absolute; top: 0; height: 44px; margin: 0; background: linear-gradient(var(--tone), var(--tone)) left center / var(--full) 14px no-repeat; border-radius: 8px; cursor: pointer; }
+.slider input::-webkit-slider-thumb { appearance: none; width: 38px; height: 38px; border-radius: 50%; border: 5px solid var(--white); background: var(--tone); box-shadow: 0 0 0 2px var(--tone-edge); } .slider input::-moz-range-thumb { box-sizing: border-box; width: 38px; height: 38px; border-radius: 50%; border: 5px solid var(--white); background: var(--tone); box-shadow: 0 0 0 2px var(--tone-edge); }
+.numbers { position: absolute; inset: 46px 0 auto; height: 24px; font-size: 16px; font-weight: 700; line-height: 24px; color: var(--soft-ink); font-variant-numeric: tabular-nums; }
+.numbers span { position: absolute; transform: translateX(-50%); white-space: nowrap; } .numbers .on { color: var(--tone-text); font-weight: 800; } .numbers .out { color: #A5B0C0; font-weight: 500; }
+/* words: the first one starts at the edge, the last one ends at it */
+.named .numbers span:first-child { transform: translateX(-19px); } .named .numbers span:last-child { transform: translateX(calc(-100% + 19px)); }
+.s0 { --tone: var(--red); --tone-edge: var(--red-edge); --tone-text: var(--red-text); --tone-soft: var(--red-soft); } .s1 { --tone: var(--blue); --tone-edge: var(--blue-text); --tone-text: var(--blue-text); --tone-soft: var(--blue-soft); } .s2 { --tone: var(--green); --tone-edge: var(--green-edge); --tone-text: #0E6E29; --tone-soft: var(--green-soft); }
+@media (max-width: 760px) { .explore .picture { padding: 8px; } .explore .picture svg { max-height: 132px; } .explore { gap: 12px; } .controls { gap: 12px; } .readout { font-size: 21px; line-height: 1.35; } .readout small { font-size: 15px; } .slider-row { gap: 6px; } .slider .value { font-size: 22px; } .numbers { font-size: 15px; } .named .numbers { font-size: 14px; } }

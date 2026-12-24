@@ -1,7 +1,7 @@
 /* Lesson frame (js/screens/lesson.js) and the steps in js/steps/ */
 .lesson { display: grid; gap: 24px; }
 .top { display: flex; align-items: center; gap: 18px; min-height: 52px; }
-.close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -10px; color: var(--grey); } .close .svg { width: 22px; }
+.close { display: grid; place-items: center; flex: none; width: 60px; height: 60px; margin-left: -14px; border-radius: 20px; color: var(--soft-ink); transition: background-color .15s; } .close:hover { background: #F0F3F8; color: var(--ink); } .close .svg { width: 32px; }
 .segments { display: flex; flex: 1; gap: 8px; } .segments button { flex: 1; min-width: 0; min-height: 52px; display: grid; align-content: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--grey); font-size: 15px; font-weight: 700; line-height: 1.2; text-align: center; }
 .segments i { display: block; height: 16px; border-radius: 8px; background: var(--track); transition: transform .15s; } .segments button:enabled:hover i { transform: scaleY(1.35); } .segments button:enabled:hover span { color: var(--blue-text); } .segments button:disabled { cursor: default; color: #7A8699; } .segments .here { color: var(--ink); }
 .to-lecture { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 48px; padding: 6px 18px 6px 12px; border: 2px solid var(--line); border-radius: 24px; background: var(--white); color: var(--blue-text); font-weight: 800; box-shadow: 0 4px 0 var(--line); transition: transform .1s ease-out, box-shadow .1s ease-out; } .to-lecture:hover { border-color: var(--blue); } .to-lecture:active { transform: translateY(4px); box-shadow: 0 0 0 var(--line); } .to-lecture .svg { width: 24px; }
@@ -26,14 +26,8 @@
 
 .explore { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; align-items: center; }
 .picture { padding: 18px; border-radius: 28px; background: var(--blue-soft); }
-.controls { display: grid; gap: 24px; }
+.controls { display: grid; gap: 16px; }
 .readout { font-size: 28px; font-variant-numeric: tabular-nums; } .readout strong { font-weight: 800; } .readout small { font-size: 17px; color: var(--grey); }
-.slider { display: grid; gap: 6px; font-weight: 700; }
-.slider input { appearance: none; width: 100%; height: 44px; margin: 0; background: linear-gradient(var(--track), var(--track)) center / 100% 14px no-repeat; border-radius: 8px; cursor: pointer; }
-.slider input::-webkit-slider-thumb { appearance: none; width: 36px; height: 36px; border-radius: 50%; border: 4px solid var(--white); background: var(--red); box-shadow: 0 0 0 2px var(--red-edge); }
-.slider input::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; border: 4px solid var(--white); background: var(--red); box-shadow: 0 0 0 2px var(--red-edge); }
-.slider + .slider input::-webkit-slider-thumb { background: var(--blue); box-shadow: 0 0 0 2px var(--blue-text); }
-.slider + .slider input::-moz-range-thumb { background: var(--blue); box-shadow: 0 0 0 2px var(--blue-text); }
 
 .link, .solve { display: grid; gap: 22px; }
 .stage { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 26px; align-items: center; }
@@ -46,7 +40,7 @@
   .lesson { gap: 18px; } .lesson .top, .practice .top { gap: 10px 12px; }
   .lesson .top { flex-wrap: wrap; justify-content: flex-end; } .lesson .top .close { margin-right: auto; } .segments { flex-basis: 100%; order: 3; gap: 5px; } .segments button { min-height: 44px; align-content: start; padding-top: 6px; } .segments span { display: none; } .segments .here { flex: 2.6; } .segments .here span { display: block; }
   .to-lecture { min-height: 44px; padding: 4px 13px 4px 8px; font-size: 16px; }
-  .dock .btn { padding-inline: 12px; font-size: 17px; }
+  .dock .btn { padding-inline: 12px; font-size: 17px; min-height: 50px; } .lesson .dock { gap: 8px 12px; min-height: 0; padding: 10px 12px 14px; } .lesson .dock .drop { --size: 46px !important; } .lesson .dock p { line-height: 1.35; }
   .say { flex-wrap: wrap; gap: 10px 14px; padding: 12px 14px; } .say .btn { width: 100%; } .dock { bottom: 6px; } .dock-buttons { width: 100%; } .dock-buttons .btn { flex: 1; width: auto; padding-inline: 14px; }
   .pair { gap: 12px; } .pick { padding: 12px; } .pick svg { max-height: 190px; }
   .explore { grid-template-columns: 1fr; gap: 18px; } .picture { padding: 12px; } .picture svg { max-height: 190px; } .controls { gap: 14px; } .readout { font-size: 24px; }
