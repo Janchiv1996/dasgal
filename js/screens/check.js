@@ -43,7 +43,7 @@ export async function render({ args: [id], go, redraw }) {
       const row = marks.slice(-STUCK.giveUp), on = () => { next(); scrollTo(0, 0); dash([page.querySelector('.ask, .result')]); };
       const out = row.length === STUCK.giveUp && row.every(m => !m.right) && marks.length < plan.length && button(T.giveUp.button, () => giveUp([[T.giveUp.lecture, () => lectureWindow(topic)], [T.giveUp.stay, on], [T.giveUp.home, () => go('home')]], T.giveUp.check), 'second');
       return [out, button(marks.length < plan.length ? T.nextProblem : T.unitCheck.result, on)];
-    }));
+    }, marks.length < plan.length - 1 && button(T.skip, () => { plan.push(plan.splice(marks.length, 1)[0]); next(); scrollTo(0, 0); dash([page.querySelector('.ask')]); }, 'second.skip', 'tap')));      // skipped: it comes again at the end
   }
   function end() {
     const n = marks.filter(m => m.right).length, ok = n >= CHECK.pass, weak = [...new Set(marks.filter(m => !m.right).map(m => m.topic))];

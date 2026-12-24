@@ -59,7 +59,7 @@ Read this file first, then open only the file named below. No build step: the fi
 | Which sound is played when, how loud, the set for everyone (BEST) | content/sounds.js, files in assets/sounds/ (tools/sounds.py). Listen and compare: `#sounds` (js/screens/sounds.js) |
 | How sounds are played, vibration | js/ui/sound.js |
 | The drop that flies across between pages and problems, its tricks, speed | js/ui/whoosh.js, css/whoosh.css |
-| "Why", "skip", "give up" buttons | js/ui/question.js (why), js/screens/practice.js (skip, give up), js/screens/lesson.js (in a lesson), after how many mistakes: STUCK in js/core/config.js |
+| "Why", "skip", "give up" buttons | js/ui/question.js (why), js/screens/practice.js (skip, give up), js/screens/lesson.js (in a lesson), js/screens/check.js (in a unit check). Skip is always there; "give up" after STUCK mistakes in a row, js/core/config.js |
 | The "give up" window with the crying drop | js/ui/giveup.js, css/windows.css, the drop's face: cry in js/ui/drop.js |
 | The lecture in a window, the lecture button | js/ui/lecture-window.js, css/windows.css, button: css/lesson.css |
 | Settings window | js/ui/settings.js, saved by js/core/prefs.js |
@@ -85,6 +85,8 @@ Read this file first, then open only the file named below. No build step: the fi
 | Review page | js/screens/review.js |
 | Mistakes, clips, stickers pages | js/screens/mistakes.js, js/screens/clips.js, js/screens/stickers.js, css/lists.css |
 | Sign in page | js/screens/login.js, css/lists.css |
+| What is open without signing in | GUEST in js/core/config.js (pages, topics; all: true opens everything), the rule: js/brain/gate.js, the sign-in page in place of a closed page: js/main.js, padlocks: js/ui/locked.js |
+| Home: the blue band that invites a visitor to sign in | js/home/join.js, css/home.css |
 | Colours, letters, main button, page width | css/base.css |
 | Progress not saved, not sent | js/data/store.js, then js/data/local.js |
 | Teacher page: frame, class and tab buttons, the teacher code form | js/screens/teacher.js, looks: css/teacher.css, words: content/text-teacher.js |

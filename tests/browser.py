@@ -15,9 +15,11 @@ bad = []
 def check(ok, what):
     if not ok: bad.append(what)
 
+CONFIG = open(ROOT + '/js/core/config.js', encoding='utf8').read(); check('GUEST = { all: false' in CONFIG, 'config.js: the site is open without signing in')
 def new(b, w, hgt, **k):
     c = b.new_context(viewport={'width': w, 'height': hgt}, has_touch=w < 700, **k); p = c.new_page(); p.set_default_timeout(6000)
     p.on('console', lambda m: bad.append(f'{p.url}: {m.text}') if m.type == 'error' and not getattr(p, 'ok_to_fail', 0) and 'fonts.g' not in m.location.get('url', '') else None)
+    p.route('**/js/core/config.js', lambda r: r.fulfill(content_type='text/javascript', body=CONFIG.replace('all: false', 'all: true')))      # these tests run without an account, so everything is opened. The gate has its own test below
     p.on('pageerror', lambda e: bad.append(f'{p.url}: {e}')); return p
 def open_(p, hash_, wait='main > *'):
     p.goto('about:blank'); p.goto(URL + '#' + hash_); p.wait_for_selector(wait); p.wait_for_timeout(250)
@@ -89,8 +91,8 @@ def lesson(p, name, tag):    # plays the whole lesson with the answers from cont
             for i in range(4):
                 if p.locator('.say.ok').count(): break
                 p.locator('.choice').nth(i).click()
-        check(s['type'] == 'lecture' or p.locator('.say.ok').count() == 1, where + ': right answer not accepted'); fits(p, where + ' answered'); shot(p, f'{tag}-{name}-{n}' + ('b' if n == 2 else ''))
-        p.locator('.say .btn:not(.second)').click(); p.wait_for_timeout(120)
+        check(s['type'] == 'lecture' or p.locator('.say.ok').count() == 1, where + ': right answer not accepted'); check(p.locator('.say .skip').count() == (s['type'] == 'lecture'), where + ': the skip button'); fits(p, where + ' answered'); shot(p, f'{tag}-{name}-{n}' + ('b' if n == 2 else ''))
+        p.locator('.say .skip' if s['type'] == 'lecture' else '.say .btn:not(.second)').click(); p.wait_for_timeout(120)
     p.wait_for_selector('.practice'); check(p.url.endswith('#practice-' + name), f'{name}: lesson does not end in practice')
 
 def topics(p): return ONLY if ONLY is not None else p.evaluate("import('/content/topics.js').then(m => m.readyIn('chem').concat(m.readyIn('bio')).map(t => t.id || t))")
@@ -127,10 +129,10 @@ with sync_playwright() as pw:
         p.locator('.party .btn').last.click(); open_(p, 'stickers'); check(p.locator('.element.got').count() == 1, 'element is not in the album'); shot(p, tag + '-stickers')
         open_(p, 'home'); fits(p, tag + ' home'); shot(p, tag + '-home')
         open_(p, 'chem'); check(p.locator('.stop.done').count() == 1, 'a finished topic is not marked on the road'); shot(p, tag + '-chem')
-        q = new(b, w, hgt); open_(q, 'lesson-moles'); q.locator('.say .btn').click(); q.locator('.pick').nth(0).click(); q.locator('.pick').nth(1).click(); q.locator('.say .btn:not(.second)').click(); q.wait_for_timeout(150)      # leave a lesson at step 3, come back from the home page
+        q = new(b, w, hgt); open_(q, 'lesson-moles'); q.locator('.say .skip').click(); q.locator('.pick').nth(0).click(); q.locator('.pick').nth(1).click(); q.locator('.say .btn:not(.second)').click(); q.wait_for_timeout(150)      # leave a lesson at step 3, come back from the home page
         open_(q, 'home'); check('lesson-moles' in q.locator('.hero .btn').first.get_attribute('href'), 'the home page does not lead back to the lesson'); q.locator('.hero .btn').first.click(); q.wait_for_selector('.segments'); q.wait_for_timeout(200); check(q.locator('.slider').count() > 0, 'the lesson does not open where it was left')
         open_(p, 'practice-conc-prepare-4821'); one = p.locator('.ask').inner_text(); open_(p, 'practice-conc-prepare-4821'); check(one == p.locator('.ask').inner_text(), 'the same code gives another problem')
-        open_(p, 'login'); p.locator('.login .quiet').first.click(); p.wait_for_timeout(200); fits(p, tag + ' join'); p.locator('form .btn').click(); p.wait_for_timeout(300); check(p.locator('.problem').inner_text() != '', 'empty form is accepted'); shot(p, tag + '-join')
+        open_(p, 'login'); p.locator('.login .row .btn').click(); p.wait_for_timeout(200); fits(p, tag + ' join'); p.locator('form .btn').click(); p.wait_for_timeout(300); check(p.locator('.problem').inner_text() != '', 'empty form is accepted'); shot(p, tag + '-join')
 
     # the unit check: closed until the topics are finished, eight right of ten gives the scientist
     for tag, w, hgt in (('pc', 1280, 800), ('phone', 390, 844)):
@@ -167,27 +169,25 @@ with sync_playwright() as pw:
     p.locator('.film-main').click(); check(p.locator('.film.playing').count() == 0, 'the film cannot be paused'); p.locator('.film-bar button').last.click(); p.wait_for_timeout(1500); check('144 г' in p.locator('.film-words').inner_text(), 'the film does not end with the right answer')
     open_(p, 'clips'); play = p.locator('.clip .film-button'); run = "[...document.querySelectorAll('video')].map(v => !v.paused)"
     play.nth(0).click(); p.wait_for_timeout(300); play.nth(1).click(); p.wait_for_timeout(300); check(p.evaluate(run)[:2] == [False, True], f'two clips play at once: {p.evaluate(run)}')
-    open_(p, 'practice-moles-longatoms-3'); p.locator('.dock .second').click(); check(p.locator('.hints li').count() == 1, 'no hint in a long problem')
+    open_(p, 'practice-moles-longatoms-3'); p.locator('.dock .second').first.click(); check(p.locator('.hints li').count() == 1, 'no hint in a long problem')
     p.locator('.gear').click(); p.locator('.toggle').nth(3).click(); p.locator('.settings .close').click(); check(not p.locator('.name .en').is_visible(), 'English words cannot be switched off'); open_(p, 'home'); check(p.evaluate("document.documentElement.classList.contains('no-en')"), 'settings are forgotten')
     open_(p, 'practice-atom-neutrons-7'); p.keyboard.press('2'); check(p.locator('.choice.on').count() == 1, 'keys 1-4 do not choose'); p.keyboard.press('Enter'); check(p.locator('.dock.up').count() == 1, 'Enter does not check'); p.keyboard.press('Enter'); p.wait_for_timeout(200); check(p.locator('.dock.up').count() == 0, 'Enter does not go on')
 
     # stuck: skip after two wrong answers of a kind, give up after three in a row, the lecture opens over the problem
     for tag, w, hgt in (('pc', 1280, 800), ('phone', 390, 844), ('big', 3413, 1694)):
-        p = new(b, w, hgt); open_(p, 'practice-conc-prepare-11'); names = lambda: p.locator('.dock .btn').all_inner_texts(); on = lambda: (p.locator('.dock .btn:not(.second)').click(), p.wait_for_timeout(750))
-        answer(p, False); check('Алгасах' not in names(), 'skip comes too early'); on(); check(p.locator('.foot code').inner_text().startswith('conc-prepare'), 'after a mistake comes another kind of problem')
-        answer(p, False); check('Алгасах' in names() and 'Бууж өгөх' not in names(), f'after two mistakes: {names()}'); on(); check('Алгасах' in names(), 'no skip before the answer'); fits(p, tag + ' skip'); answer(p, False); check('Бууж өгөх' in names(), f'after three mistakes: {names()}'); fits(p, tag + ' give up'); shot(p, tag + '-stuck')
-        p.get_by_text('Бууж өгөх').click(); check(p.locator('.give-up .drop.m-cry').count() == 1, 'the drop does not cry'); shot(p, tag + '-give-up', False); p.get_by_text('Лекц үзэх').click(); check(p.locator('.lecture-window .lecture.playing').count() == 1, 'giving up does not lead to the lecture')
+        p = new(b, w, hgt); open_(p, 'practice-conc-prepare-11'); check(p.locator('.dock .skip').count() == 1, 'no skip before the answer'); names = lambda: p.locator('.dock .btn').all_inner_texts(); on = lambda: (p.locator('.dock .btn:not(.second)').click(), p.wait_for_timeout(750))
+        answer(p, False); check('Алгасах' in names(), 'no skip after a mistake'); on(); check(p.locator('.foot code').inner_text().startswith('conc-prepare'), 'after a mistake comes another kind of problem')
+        answer(p, False); check('Алгасах' in names() and 'Бууж өгөх' not in names(), f'after two mistakes: {names()}'); on(); fits(p, tag + ' skip'); answer(p, False); check('Бууж өгөх' in names(), f'after three mistakes: {names()}'); fits(p, tag + ' give up'); shot(p, tag + '-stuck')
+        p.get_by_text('Бууж өгөх').click(); check(p.locator('.give-up .drop.m-cry').count() == 1, 'the drop does not cry'); shot(p, tag + '-give-up', False); p.get_by_text('Хичээл үзэх').click(); check(p.locator('.lecture-window .lecture.playing').count() == 1, 'giving up does not lead to the lecture')
         box = p.locator('.lecture-window').bounding_box(); check(box['x'] >= 0 and box['y'] >= 0 and box['x'] + box['width'] <= w and box['y'] + box['height'] <= hgt, f'{tag}: the lecture window does not fit the screen {box}'); shot(p, tag + '-lecture-window', False)
-        p.locator('.lecture-window .close').click(); p.wait_for_timeout(750); check(p.locator('.dock.idle').count() == 1 and names() == ['Шалгах'], f'after giving up: no easy problem {names()}')
-        for _ in range(2): answer(p, False); on()
+        p.locator('.lecture-window .close').click(); p.wait_for_timeout(750); check(p.locator('.dock.idle').count() == 1 and names() == ['Алгасах', 'Шалгах'], f'after giving up: no easy problem {names()}')
         old = p.locator('.foot code').inner_text(); p.get_by_text('Алгасах').click(); p.wait_for_timeout(750); check(old.split('-')[1] != p.locator('.foot code').inner_text().split('-')[1], 'skip gives the same kind of problem')
         code = p.locator('.foot code').inner_text(); p.locator('.to-lecture').click(); p.keyboard.press('Escape'); p.wait_for_timeout(200); check(p.locator('dialog').count() == 0 and code == p.locator('.foot code').inner_text(), 'the lecture button loses the problem')
         # a lesson: back to an earlier step and forward again, skip in a step that needs the right answer
-        open_(p, 'lesson-moles'); go = lambda: (p.locator('.say .btn:not(.second)').click(), p.wait_for_timeout(750)); go(); p.locator('.pick').nth(0).click(); go(); check(p.locator('.slider').count() > 0, 'step 3 is not open'); check(p.locator('.segments button:enabled').count() == 3, 'steps that are not reached yet can be opened')
+        open_(p, 'lesson-moles'); go = lambda how='.btn:not(.second)': (p.locator('.say ' + how).click(), p.wait_for_timeout(750)); go('.skip'); check(p.locator('.say .skip').count() == 1, 'no skip in a step'); p.locator('.pick').nth(0).click(); go(); check(p.locator('.slider').count() > 0, 'step 3 is not open'); check(p.locator('.segments button:enabled').count() == 3, 'steps that are not reached yet can be opened')
         p.locator('.back').click(); p.wait_for_timeout(750); check(p.locator('.pick').count() == 2 and p.locator('.say .btn.off').count() == 0, 'the back button does not lead to a finished step'); p.locator('.segments button').nth(0).click(); p.wait_for_timeout(750); check(p.locator('.lesson > * .lecture').count() == 1, 'the row of steps does not lead to the lecture')
         p.locator('.segments button').nth(2).click(); p.wait_for_timeout(750); check(p.locator('.slider').count() > 0, 'the row of steps does not lead forward'); fits(p, tag + ' lesson steps'); shot(p, tag + '-steps')
-        for v in (0, 1, 0, 1, 0): p.locator('.slider input').first.evaluate("(e, v) => { e.value = v ? e.max : e.min; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }", v)
-        check(p.locator('.dock .btn.off').count() == 0 or p.get_by_text('Алгасах').count() == 1, 'no skip after many tries with the slider')
+        go('.skip'); check(p.locator('.segments .on').count() == 3, 'skip does not lead to the next step')
         # 100 points: a window with the way to the next topic, a star; the green button leads out
         p.evaluate("async () => { const { empty } = await import('/js/brain/progress.js'), s = empty(); s.topics.conc = { score: 97, tries: 20, right: 19, done: true, step: 0, due: 0, at: 1 }; s.stickers.conc = 1; localStorage.setItem('dasgal:guest', JSON.stringify(s)); }")
         open_(p, 'practice-conc'); answer(p, True); p.wait_for_selector('.party'); check('100' in p.locator('.party h2').inner_text() and p.locator('.party .btn').count() == 2, 'nothing happens at 100 points'); p.locator('.party .second').click(); fits(p, tag + ' 100 points'); check(p.locator('.score .star').count() == 1, 'no star at 100 points')
@@ -234,15 +234,15 @@ with sync_playwright() as pw:
         if 'dg_progress' in u: db['state'] = body['state']; return send(None, 201)
         if 'dg_answers' in u: db['answers'] += body; return send(None, 201)
         send({'class': '10-1', 'goal': 500, 'solved': 41, 'student': True, 'teacher': False, 'closed': [], 'tasks': []})
-    def online():
-        p = new(b, 390, 844); p.ok_to_fail = 1; p.route('https://pretend.server/**', server)
-        cfg = re.sub(r'(?m)^export const SERVER = .*$', "export const SERVER = { url: 'https://pretend.server', key: 'k' };", open(ROOT + '/js/core/config.js').read())
+    def online(w=390, hgt=844, extra=True):       # extra: concentration is open to a visitor too, so the tests of an account can start with a visitor's work
+        p = new(b, w, hgt); p.ok_to_fail = 1; p.route('https://pretend.server/**', server)
+        cfg = re.sub(r'(?m)^export const SERVER = .*$', "export const SERVER = { url: 'https://pretend.server', key: 'k' };", CONFIG).replace("topics: ['states', 'enzyme']", "topics: ['states', 'enzyme', 'conc']" if extra else "topics: ['states', 'enzyme']")
         p.route('**/js/core/config.js', lambda r: r.fulfill(content_type='text/javascript', body=cfg)); return p
     def sign(p, **v):
         for k, x in v.items(): p.fill('#login-' + k, x)
         p.locator('form .btn').click()
     p = online(); open_(p, 'home'); check(p.locator('.status a[href="#login"]').count() == 1, 'a guest is not invited to sign in'); open_(p, 'practice-conc'); answer(p, True); check(db['state'] is None, 'a guest is sent to the server')
-    open_(p, 'login'); p.locator('.login .quiet').first.click()
+    open_(p, 'login'); p.locator('.login .row .btn').click()
     sign(p, name='Анар', email='a@x.mn', password='12345678', code='NOPE'); p.wait_for_function("document.querySelector('.problem').textContent"); check('Код' in p.locator('.problem').inner_text(), 'wrong class code: no message')
     sign(p, code='AAA2222'); p.wait_for_url('**#home'); p.wait_for_timeout(500)
     check((db['state'] or {}).get('topics', {}).get('conc', {}).get('tries') == 1, 'guest work is not kept in the new account')
@@ -251,6 +251,15 @@ with sync_playwright() as pw:
     db['down'] = False; open_(p, 'home'); p.wait_for_timeout(600); check(len(db['answers']) == 1 and db['state']['topics']['conc']['tries'] == 2, 'work done without internet is lost')
     q = online(); open_(q, 'login'); sign(q, email='a@x.mn', password='wrong-one'); q.wait_for_function("document.querySelector('.problem').textContent"); sign(q, password='12345678'); q.wait_for_url('**#home'); q.wait_for_timeout(500)
     check(q.evaluate("import('/js/data/store.js').then(m => m.store.state.topics.conc.tries)") == 2, 'another device does not get the progress'); shot(q, 'phone-account')
-    open_(q, 'login'); q.locator('.login .btn').click(); q.wait_for_url('**#home'); check(q.evaluate("import('/js/data/store.js').then(m => Object.keys(m.store.state.topics).length)") == 0, 'progress stays on the screen after signing out')
+    open_(q, 'login'); q.locator('.login > .btn').click(); q.wait_for_url('**#home'); check(q.evaluate("import('/js/data/store.js').then(m => Object.keys(m.store.state.topics).length)") == 0, 'progress stays on the screen after signing out')
+    # the gate: a visitor sees the home page, the roads and two topics; the rest is behind the sign-in page, and opens right after it
+    for tag, w, hgt in (('pc', 1280, 800), ('phone', 390, 844), ('big', 3413, 1694)):
+        p = online(w, hgt, False); open_(p, 'home'); check(p.locator('.join-band .btn').count() == 2, 'the home page does not invite a visitor'); fits(p, tag + ' visitor home'); shot(p, tag + '-visitor-home')
+        open_(p, 'chem'); check(p.locator('.unit.open .stop:not(.exam):not(.closed)').count() == 1 and p.locator('.unit.open .shut-mark').count() == p.locator('.unit.open .stop:not(.exam)').count() - 1, 'padlocks on the road of a visitor'); fits(p, tag + ' visitor road'); shot(p, tag + '-visitor-road')
+        open_(p, 'lesson-states'); check(p.locator('.lecture').count() == 1, 'the open topic is closed'); open_(p, 'practice-enzyme'); check(p.locator('.practice').count() == 1, 'the open topic is closed in practice')
+        for page in ('lesson-moles', 'practice-moles', 'fix-conc-cm3', 'check-matter', 'review', 'mistakes', 'stickers', 'clips'): open_(p, page); check(p.locator('.login form').count() == 1 and p.locator('main .lesson, main .practice, main .clips').count() == 0, f'{page} opens without signing in')
+        open_(p, 'lesson-moles'); fits(p, tag + ' gate'); shot(p, tag + '-gate'); p.locator('.login .row .btn').click(); p.wait_for_timeout(300); check(p.locator('input[name=code]').count() == 1, 'the gate has no way to join'); fits(p, tag + ' gate join'); shot(p, tag + '-gate-join')
+        p.locator('.login .quiet').first.click(); p.wait_for_timeout(300); sign(p, email='a@x.mn', password='12345678'); p.wait_for_selector('.lesson'); check(p.url.endswith('#lesson-moles'), 'after signing in the wanted page does not open')
+        open_(p, 'home'); check(p.locator('.join-band').count() == 0, 'a student with an account is still invited'); open_(p, 'login-join'); check(p.locator('.login form').count() == 0, 'a student with an account sees the form')
     b.close()
 print('\n'.join(dict.fromkeys(bad)) or 'all fine'); sys.exit(bool(bad))

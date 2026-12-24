@@ -2,7 +2,8 @@
 // a broken screen shows a message and a report, the others keep working.
 import { h } from './core/h.js';
 import { log, fail, at } from './core/log.js';
-import { open } from './data/store.js';
+import { open, store } from './data/store.js';
+import { mayOpen } from './brain/gate.js';
 import { applyPrefs, calm } from './core/prefs.js';
 import { listen } from './ui/sound.js';
 import { menu } from './ui/menu.js';
@@ -21,10 +22,11 @@ const go = where => { if (location.hash === '#' + where) show(); else location.h
 let turn = 0;
 
 async function show(again = false) {      // again: the same page once more, without the wave (another form on the sign-in page)
-  const [route, ...args] = location.hash.slice(1).split('-'), r = ROUTES[route] || ROUTES.home, name = ROUTES[route] ? route : 'home', mine = ++turn;
+  const [route, ...args] = location.hash.slice(1).split('-'), name = ROUTES[route] ? route : 'home', mine = ++turn;
+  const shut = !store.user && !mayOpen(name, args[0]), r = shut ? { file: 'login', menu: ROUTES[name].menu || '' } : ROUTES[name];      // shut: the sign-in page in place of this one; after signing in it opens
   at({ screen: r.file, problem: null }); log('screen', location.hash || '#home');
   const load = (async () => {
-    try { return await (await import(`./screens/${r.file}.js`)).render({ route: name, args, go, redraw: () => show(true) }); }
+    try { return await (await import(`./screens/${r.file}.js`)).render({ route: name, args, go, redraw: () => show(true), again: again === true, shut }); }
     catch (e) { fail(`js/screens/${r.file}.js`, e); return broken(); }
   })();
   const swap = page => {

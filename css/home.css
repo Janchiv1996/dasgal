@@ -18,6 +18,10 @@
 .sea i { position: absolute; bottom: 14px; width: var(--s); height: var(--s); border-radius: 50%; z-index: 1; animation: bob 5s ease-in-out var(--d) infinite; }
 @keyframes sea { to { transform: translateX(-50%); } } @keyframes bob { 50% { transform: translateY(-58px); } }
 
+/* a visitor: sign in or join. It goes on in the blue of the wave above it */
+.home > .join-band { padding: 22px 0 46px; background: #1E7BFF; color: var(--white); } .join-band .in { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 22px 40px; }
+.join-band .in > div:first-child { flex: 1 1 420px; display: grid; gap: 8px; } .join-band p { font-size: 20px; font-weight: 700; }
+
 /* status cards */
 .home > .status { padding: 26px 0 44px; background: var(--white); } .status .in { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
 .card { display: flex; align-items: center; gap: 18px; min-height: 132px; padding: 22px 26px; border-radius: 28px; color: var(--ink); font-weight: 500; text-decoration: none; }

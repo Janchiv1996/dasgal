@@ -25,7 +25,7 @@ export async function render({ route, args: [id, a, b], go }) {
   const shut = route === 'practice' && locked(id); if (shut) return shut;
   const topic = await loadTopic(id), fix = route === 'fix' ? a : null, page = h('div.focus.practice');
   if (fix && !topic.mistakes[fix]) throw new Error(`no mistake "${fix}" in content/${id}/mistakes.js`);
-  let lastKind = null, stuck = { kind: null, wrong: 0 }, row = 0;      // wrong answers in this kind of problem, wrong answers in a row
+  let lastKind = null, row = 0;      // row: wrong answers in a row
   const skipped = [];
   remember(id, null);
 
@@ -36,19 +36,19 @@ export async function render({ route, args: [id, a, b], go }) {
       const before = topicOf(store.state, id).score;
       const news = record({ topic: id, kind: p.kind, seed: p.seed, level: p.level, right: o.right, mistake: o.mistake, canShow: p.options.map(x => x.mistake).filter(Boolean) });
       const now = header(topicOf(store.state, id).score - before); top.replaceWith(now); top = now;
-      stuck = o.right ? { kind: null, wrong: 0 } : { kind: p.kind, wrong: (stuck.kind === p.kind ? stuck.wrong : 0) + 1 }; row = o.right ? 0 : row + 1;
+      row = o.right ? 0 : row + 1;
       party(news, id).then(way => { if (way) return go(way); if (fix && news.includes('fixed:' + fix)) go('mistakes'); });
       const full = o.right && !fix && isFull(id, store.state), way = full && after(id, store.state);      // 100 points: the green button leads out of the topic
-      return [...waysOut(p), button(o.right ? T.nextProblem : T.again, () => turnTo(o.right ? null : p.kind), full ? 'second' : ''), full && button(way.check ? T.party.toCheck : way.topic ? T.party.nextShort : T.road.open, () => go(way.where))].filter(Boolean);
+      return [...(o.right ? [] : waysOut(p)), button(o.right ? T.nextProblem : T.again, () => turnTo(o.right ? null : p.kind), full ? 'second' : ''), full && button(way.check ? T.party.toCheck : way.topic ? T.party.nextShort : T.road.open, () => go(way.where))].filter(Boolean);
     }, waysOut(p)));
     page.querySelector('.foot').prepend(link(T.lessonAgain, '#lesson-' + id, 'quiet'));
   }
 
-  // after a few wrong answers: skip this kind of problem, or give up and get help
+  // skip this kind of problem (no points won or lost); after a few wrong answers in a row: give up and get help
   function waysOut(p) {
-    const easy = () => turnTo(fix ? null : otherKind(topic, p.kind, skipped, true)), rest = () => { stuck = { kind: null, wrong: 0 }; row = 0; };
+    const easy = () => turnTo(fix ? null : otherKind(topic, p.kind, skipped, true)), rest = () => { row = 0; };
     return [
-      stuck.kind === p.kind && stuck.wrong >= STUCK.skip && button(T.skip, () => { skipped.push(p.kind); stuck = { kind: null, wrong: 0 }; turnTo(otherKind(topic, p.kind, skipped)); }, 'second', 'tap'),
+      button(T.skip, () => { skipped.push(p.kind); turnTo(fix ? null : otherKind(topic, p.kind, skipped)); }, 'second.skip', 'tap'),
       row >= STUCK.giveUp && button(T.giveUp.button, () => giveUp([[T.giveUp.lecture, () => lectureWindow(topic).then(() => { rest(); easy(); })], [T.giveUp.easy, () => { rest(); easy(); }], [T.giveUp.home, () => go('home')]]), 'second'),
     ].filter(Boolean);
   }

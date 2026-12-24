@@ -4,12 +4,14 @@
 import { h } from '../core/h.js';
 import { store } from '../data/store.js';
 import { closedBy, holding } from '../brain/tasks.js';
+import { topicFree } from '../brain/gate.js';
 import { TOPICS } from '../../content/topics.js';
 import { drop } from './drop.js';
 import { link, lock } from './bits.js';
 import { TT } from '../../content/text-teacher.js';
 
-export const whyClosed = (topic, unit = TOPICS[topic]?.unit) => closedBy(store.mine, store.state, Date.now(), topic, unit);
+// 'guest': needs an account (js/main.js shows the sign-in page), 'task' or 'unit': see js/brain/tasks.js
+export const whyClosed = (topic, unit = TOPICS[topic]?.unit) => (!store.user && !topicFree(topic) ? 'guest' : closedBy(store.mine, store.state, Date.now(), topic, unit));
 export const wayTo = topic => (store.state.lessons[topic] ? '#practice-' : '#lesson-') + topic;
 export function locked(topic, unit) {
   const why = whyClosed(topic, unit); if (!why) return null;
