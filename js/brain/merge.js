@@ -22,6 +22,7 @@ export function merge(a, b) {
     lessons: pickBy(Math.min, a.lessons, b.lessons),
     stickers: pickBy(Math.min, a.stickers, b.stickers),
     days: pickBy(Math.max, a.days, b.days),
+    place: (b.place?.at || 0) > (a.place?.at || 0) ? b.place : a.place,
     at: Math.max(a.at, b.at),
   };
 }

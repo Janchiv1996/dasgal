@@ -15,7 +15,10 @@ Read this file first, then open only the file named below. No build step: the fi
 | A problem: numbers, answer, solution steps | content/(topic)/problems.js |
 | Why an answer is wrong: text, English name, its clip | content/(topic)/mistakes.js |
 | Lesson steps and texts of a topic | content/(topic)/lesson.js |
-| Topic list, order, "coming soon", home question | content/topics.js |
+| Roadmap: units, topic order, grade, picture, home question, "coming soon" | content/road/chem.js, content/road/bio.js (joined in content/topics.js) |
+| Mistakes many topics share | content/common.js |
+| Which element a finished topic lights up | content/elements.js |
+| When a scientist badge is won | js/brain/badges.js |
 | Molar masses, formulas used in problems | content/substances.js |
 | Written questions with fixed answers (biology) | the topic's problems.js; how they become problems: content/concept.js |
 | Clip list | content/clips.js, files in assets/clips/ |
@@ -29,7 +32,10 @@ Read this file first, then open only the file named below. No build step: the fi
 | The drop: movement | css/drop.css |
 | The drop: hover, clicks, splash | js/ui/drop-play.js |
 | What the drop says | content/text.js (drop) |
-| Chemistry drawings: beaker, molecules, atoms, mix, sets | js/ui/scenes.js |
+| Drawings: beaker, molecules, atoms, mix, sets | js/ui/scenes.js |
+| Drawings: nucleus, shells, small periodic table, ions, pair, boxes, vsepr, dipole, hbond, lattice, complex, decay | js/ui/scenes-atom.js |
+| Drawings: particles, heating, sieve, balance, piston, burette, scale, tube, flame, jump, reactor, split, cellpair, electro | js/ui/scenes-lab.js |
+| Drawings: plot, bars, profile, levels, chain, benzene, beadchain, cups, tower | js/ui/scenes-graph.js |
 | Biology drawings: enzyme, cells, kidney filter, nephron | js/ui/scenes-bio.js |
 | Answer buttons, solution list, clip player, dots | js/ui/bits.js, css/bits.css |
 | Celebration, confetti | js/ui/party.js, css/windows.css |
@@ -40,7 +46,10 @@ Read this file first, then open only the file named below. No build step: the fi
 | Home page: order of the sections | js/screens/home.js, looks: css/home.css (one block per section) |
 | Home: first section with the big drop and water | js/home/hero.js |
 | Home: class goal, week, review cards | js/home/status.js |
-| Home: topic tiles | js/home/topics.js, picture and question: content/topics.js |
+| Home: chemistry and biology cards | js/home/subjects.js |
+| Roadmap pages | js/screens/road.js, css/road.css |
+| The periodic table of the album | js/ui/table.js, css/lists.css |
+| "Continue" goes to the wrong place | resume() in js/brain/progress.js |
 | Home: experiment of the day | js/home/today.js |
 | Home: red "why wrong" section | js/home/why.js |
 | Home: stickers row, footer | js/home/album.js, js/home/footer.js |
@@ -72,11 +81,12 @@ Two ways: `git push`, or on github.com upload one `update.zip` with only the cha
 
 ## Adding
 
-- Topic: copy content/moles/ to content/(id)/, fill four files, set `ready: true` and `load` in content/topics.js, add a scientist in content/stickers.js.
+- Topic: a line in content/road/chem.js (or bio.js), a folder content/(id)/ with problems.js, mistakes.js, lesson.js. Short ways to write problems: content/concept.js.
+- Unit: a block in content/road/, a scientist in content/stickers.js.
 - Lesson drawing: one function in js/ui/scenes.js. Step type: one file in js/steps/, add it in js/screens/lesson.js and js/brain/check.js.
 - Drop feeling: one line in js/ui/drop.js. Screen: one file in js/screens/, one line in js/main.js.
 
 ## Rules the test enforces
 
-Content knows nothing about pages. brain/ has no page code. Only js/data/online.js talks to the server. Screens never use other screens. No file over 9 KB. Every file is in this map.
+Content knows nothing about pages. brain/ has no page code. Only js/data/online.js talks to the server. Screens never use other screens. No file over 15 KB. Every file is in this map.
 Mongolian first, English in _( )_. No polite command forms.

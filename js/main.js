@@ -8,7 +8,7 @@ import { broken, askReport } from './ui/report.js';
 
 // route name -> file in js/screens/, and which menu item is lit. No menu = full attention (lesson, practice)
 const ROUTES = {
-  home: { file: 'home', menu: 'home' }, review: { file: 'review', menu: 'review' }, mistakes: { file: 'mistakes', menu: 'mistakes' },
+  home: { file: 'home', menu: 'home' }, chem: { file: 'road', menu: 'chem' }, bio: { file: 'road', menu: 'bio' }, review: { file: 'review', menu: 'review' }, mistakes: { file: 'mistakes', menu: 'mistakes' },
   clips: { file: 'clips', menu: 'clips' }, stickers: { file: 'stickers', menu: 'stickers' }, login: { file: 'login', menu: 'login' }, debug: { file: 'debug', menu: '' },
   lesson: { file: 'lesson' }, practice: { file: 'practice' }, fix: { file: 'practice' },
 };
@@ -25,7 +25,7 @@ async function show() {
   catch (e) { fail(`js/screens/${r.file}.js`, e); page = broken(); }
   if (mine !== turn) return;       // the student has already gone somewhere else
   root.className = r.menu === undefined ? 'alone' : '';
-  root.replaceChildren(...(r.menu === undefined ? [] : [menu(r.menu)]), h('main' + (r.file === 'home' ? '' : '.page'), page));
+  root.replaceChildren(...(r.menu === undefined ? [] : [menu(r.menu)]), h('main' + (r.file === 'home' || r.file === 'road' ? '' : '.page'), page));
   scrollTo(0, 0);
 }
 

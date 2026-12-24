@@ -2,7 +2,7 @@
 import { SCORE, REVIEW, MISTAKE, WEEK } from '../core/config.js';
 
 const DAY = 86400000;
-export const empty = () => ({ v: 1, topics: {}, mistakes: {}, lessons: {}, stickers: {}, days: {}, at: 0 });
+export const empty = () => ({ v: 1, topics: {}, mistakes: {}, lessons: {}, stickers: {}, days: {}, place: null, at: 0 });   // stickers: topics finished at least once
 export const topicOf = (state, id) => state.topics[id] || { score: 0, tries: 0, right: 0, done: false, step: 0, due: 0, at: 0 };
 export const dayKey = ms => { const d = new Date(ms); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
 
@@ -48,6 +48,8 @@ export function answer(state, a) {
 }
 
 export const lessonDone = (state, topic, at) => ({ ...state, lessons: { ...state.lessons, [topic]: at }, at });
+// where the student is now: lesson step (0, 1, 2...) or null for practice
+export const mark = (state, topic, step, at) => ({ ...state, place: { topic, step, at }, at });
 export const dueTopics = (state, now) => Object.entries(state.topics).filter(([, t]) => t.done && t.due && now >= t.due).map(([id]) => id);
 export const openMistakes = state => Object.entries(state.mistakes).filter(([, m]) => !m.gone).map(([key, m]) => ({ key, ...m })).sort((a, b) => b.n - a.n);
 
@@ -64,3 +66,12 @@ export function week(state, now) {
 
 // the topic to go on with: the unfinished one used last, then the first new one. ids: only topics that are ready
 export const nextTopic = (ids, state) => ids.filter(id => !topicOf(state, id).done).sort((a, b) => topicOf(state, b).at - topicOf(state, a).at)[0] || ids[0];
+
+// "continue where you left off". road: ready topics of one subject in order. Gives { topic, step, href, started }
+export function resume(road, state) {
+  const p = state.place, here = p && road.includes(p.topic) ? p.topic : null, open = id => id && !topicOf(state, id).done;
+  const from = here ? road.indexOf(here) : 0;
+  const topic = open(here) ? here : [...road.slice(from), ...road.slice(0, from)].find(open) || road[road.length - 1];
+  const step = topic === here && !state.lessons[topic] ? p.step : null, seen = !!state.lessons[topic];
+  return { topic, step, seen, started: seen || step !== null || topicOf(state, topic).tries > 0, href: (seen ? '#practice-' : '#lesson-') + topic };
+}

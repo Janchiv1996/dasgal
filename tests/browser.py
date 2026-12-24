@@ -1,9 +1,10 @@
-# python3 tests/browser.py [picture folder]
+# python3 tests/browser.py [picture folder or -] [topic,topic or none]     only these lessons and problem kinds; without it all of them
 # Opens every screen on a computer and a phone size, plays a lesson and practice, breaks one file on purpose.
 import http.server, json, re, os, sys, threading, functools
 from playwright.sync_api import sync_playwright
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-OUT = sys.argv[1] if len(sys.argv) > 1 else None
+OUT = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != '-' else None
+ONLY = [t for t in sys.argv[2].split(',') if t != 'none'] if len(sys.argv) > 2 else None
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 Quiet.extensions_map = {**Quiet.extensions_map, '.js': 'text/javascript'}
@@ -61,10 +62,10 @@ def lesson(p, name, tag):    # plays the whole lesson with the answers from cont
         p.locator('.say .btn').click(); p.wait_for_timeout(120)
     p.wait_for_selector('.practice'); check(p.url.endswith('#practice-' + name), f'{name}: lesson does not end in practice')
 
-TOPICS = 'moles empirical conc limiting enzyme osmosis respiration nephron'.split()
+def topics(p): return ONLY if ONLY is not None else p.evaluate("import('/content/topics.js').then(m => m.readyIn('chem').concat(m.readyIn('bio')).map(t => t.id || t))")
 def kinds(p):                # one right and one wrong answer for every kind of problem
     open_(p, 'login')
-    for t in TOPICS:
+    for t in topics(p):
         for k in p.evaluate("async t => Object.keys((await import(`/content/${t}/problems.js`)).default)", t):
             open_(p, f'practice-{t}-{k}-11'); fits(p, f'{t}-{k}'); answer(p, False); fits(p, f'{t}-{k} wrong')
             open_(p, f'practice-{t}-{k}-12'); answer(p, True)
@@ -74,9 +75,9 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path='/usr/bin/google-chrome')
     for tag, w, hgt in (('pc', 1280, 800), ('phone', 390, 844)):
         p = new(b, w, hgt)
-        for s in 'home review mistakes clips stickers login debug'.split(): open_(p, s); fits(p, f'{tag} {s}'); shot(p, f'{tag}-{s}-new')
-        open_(p, 'home'); check(p.locator('.home > *').count() == 8, tag + ': a home section is missing'); check(p.locator('a.tile').count() == 8, tag + ': tiles')
-        for t in TOPICS: lesson(p, t, tag)
+        for s in 'home chem bio review mistakes clips stickers login debug'.split(): open_(p, s); fits(p, f'{tag} {s}'); shot(p, f'{tag}-{s}-new')
+        open_(p, 'home'); check(p.locator('.home > *').count() == 7, tag + ': a home section is missing'); check(p.locator('.subject').count() == 2, tag + ': subject cards')
+        for t in topics(p): lesson(p, t, tag)
         open_(p, 'practice-conc'); fits(p, tag + ' practice'); shot(p, tag + '-practice')
         p.locator('.ask > .btn').click(); check(p.locator('.hint').inner_text() != '', 'no hint when nothing is chosen')
         answer(p, False); check(p.locator('.result.no .drop.m-sad').count() == 1, 'no sad drop after a wrong answer'); fits(p, tag + ' wrong'); shot(p, tag + '-wrong')
@@ -88,12 +89,15 @@ with sync_playwright() as pw:
         open_(p, 'practice-conc')
         for _ in range(20):
             answer(p, True); p.wait_for_timeout(60)
-            if p.locator('.party .sticker').count(): break
+            if p.locator('.party .element').count(): break
             if p.locator('.party').count(): p.locator('.party .btn').click()
             p.locator('.why .btn').click()
-        check(p.locator('.party .sticker').count() == 1, 'no sticker for a finished topic'); fits(p, tag + ' party'); shot(p, tag + '-party', False)
-        p.locator('.party .btn').click(); open_(p, 'stickers'); check(p.locator('.slot.got').count() == 1, 'sticker is not in the album'); shot(p, tag + '-stickers')
+        check(p.locator('.party .element').count() == 1, 'no element for a finished topic'); fits(p, tag + ' party'); shot(p, tag + '-party', False)
+        p.locator('.party .btn').click(); open_(p, 'stickers'); check(p.locator('.element.got').count() == 1, 'element is not in the album'); shot(p, tag + '-stickers')
         open_(p, 'home'); fits(p, tag + ' home'); shot(p, tag + '-home')
+        open_(p, 'chem'); check(p.locator('.stop.done').count() == 1, 'a finished topic is not marked on the road'); shot(p, tag + '-chem')
+        open_(p, 'lesson-moles'); p.locator('.pick').nth(0).click(); p.locator('.pick').nth(1).click(); p.locator('.say .btn').click(); p.wait_for_timeout(150)      # leave a lesson at step 2, come back from the home page
+        open_(p, 'home'); check('lesson-moles' in p.locator('.hero .btn').first.get_attribute('href'), 'the home page does not lead back to the lesson'); p.locator('.hero .btn').first.click(); p.wait_for_selector('.segments'); p.wait_for_timeout(200); check(p.locator('.slider').count() > 0, 'the lesson does not open where it was left')
         open_(p, 'practice-conc-prepare-4821'); one = p.locator('.ask').inner_text(); open_(p, 'practice-conc-prepare-4821'); check(one == p.locator('.ask').inner_text(), 'the same code gives another problem')
         open_(p, 'login'); p.locator('.login .quiet').first.click(); p.wait_for_timeout(200); fits(p, tag + ' join'); p.locator('form .btn').click(); check(p.locator('.problem').inner_text() != '', 'empty form is accepted'); shot(p, tag + '-join')
 
@@ -115,7 +119,7 @@ with sync_playwright() as pw:
     # one broken file: only its part fails, and the report names the file
     crash = lambda r: r.fulfill(content_type='text/javascript', body="export const x = 1;\nexport default () => nothingHere.x;\nexport const render = () => nothingHere.x;")
     p = new(b, 1280, 800); p.ok_to_fail = 1; p.route('**/js/home/why.js', crash)
-    open_(p, 'home'); check(p.locator('.home > *').count() == 7, 'a broken section takes others with it'); p.locator('.bottom .quiet').click(); text = p.locator('#report-text').input_value()
+    open_(p, 'home'); check(p.locator('.home > *').count() == 6, 'a broken section takes others with it'); p.locator('.bottom .quiet').click(); text = p.locator('#report-text').input_value()
     check('open js/home/why.js:2' in text, 'the report does not name the broken section:\n' + text)
     p = new(b, 1280, 800); p.ok_to_fail = 1; p.route('**/js/screens/clips.js', crash)
     open_(p, 'clips'); check(p.locator('.broken').count() == 1, 'a broken file shows no message'); p.locator('.broken .btn').click(); text = p.locator('#report-text').input_value(); shot(p, 'pc-broken', False)

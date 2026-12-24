@@ -18,6 +18,6 @@ export default async function why() {
   return h('section.why-band', h('div.in',
     h('div.words', h('h2', worst ? T.home.mistakes : T.home.why), !worst && h('p', T.home.whyLine),
       h('div.quote', drop('sad', { size: 84 }), h('div', h('strong', m.name), ' ', h('span.en', `(${m.en})`), h('p', rich(m.why)))),
-      worst ? link(T.mistakes.fix, `#fix-${id}-${key}`) : link(T.menu.clips, '#clips', 'btn.second')),
+      worst ? link(T.mistakes.fix, `#fix-${id}-${key}`) : link(T.clips.title, '#clips', 'btn.second')),
     h('div.show', m.clip ? clip(m.clip) : scene(topic.art))));
 }

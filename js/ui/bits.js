@@ -40,6 +40,9 @@ export function clip(id, { auto = false } = {}) {
   return play;
 }
 
+// one chemistry topic = one element of the periodic table
+export const element = ([symbol, n], got) => h('span.element' + (got ? '.got' : ''), h('small', n), h('b', got ? symbol : ''));
+
 export const sticker = (s, got) => h('figure.sticker' + (got ? '' : '.locked'),
   h('img', { src: `assets/stickers/${s.who}.webp`, alt: got ? s.name : T.stickers.locked, width: 141, height: 139, loading: 'lazy' }));
 

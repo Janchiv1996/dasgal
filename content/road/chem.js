@@ -1,0 +1,77 @@
+// The chemistry roadmap, from grade 9 to university entrance: units in order, topics in order.
+// art: a drawing from js/ui/scenes.js   question: the headline on the home page   soon: true = shown, not open yet
+// A new topic: a line here, a folder content/<id>/ with problems.js, mistakes.js, lesson.js, then node tests/run.js
+export default [
+  { id: 'matter', mn: 'Бодис ба атом', en: 'matter and atoms', grade: '9-р анги', topics: {
+    states: { mn: 'Бодисын төлөв', en: 'states of matter', art: { kind: 'particles', state: 'liquid' }, question: 'Мөс хайлахад молекулууд нь яах вэ?' },
+    mixtures: { mn: 'Цэвэр бодис, холимог', en: 'pure substances and mixtures', art: { kind: 'sieve', on: true }, question: 'Далайн уснаас давсыг хэрхэн ялгах вэ?' },
+    atom: { mn: 'Атомын бүтэц', en: 'atomic structure', art: { kind: 'nucleus', p: 6, n: 6 }, question: 'Хоёр хлорын атом өөр масстай байж болох уу?' },
+    shells: { mn: 'Электроны давхраа', en: 'electron shells', art: { kind: 'shells', list: [2, 8, 1] }, question: 'Натри усанд дэлбэрдэг, неон яагаад урвалд ордоггүй вэ?' },
+    groups: { mn: 'Үелэх хүснэгтийн бүлэг', en: 'groups of the periodic table', art: { kind: 'table', hot: 1 }, question: 'Кали яагаад натриас идэвхтэй вэ?' },
+  } },
+  { id: 'bonds', mn: 'Химийн холбоо ба томьёо', en: 'bonding and formulas', grade: '9-р анги', topics: {
+    ionic: { mn: 'Ионы холбоо', en: 'ionic bond', art: { kind: 'ions', a: 'Na', p: 1, b: 'Cl', q: 1, na: 1, nb: 1 }, question: 'Хоолны давсны атомуудыг юу холбодог вэ?' },
+    covalent: { mn: 'Ковалентын холбоо', en: 'covalent bond', art: { kind: 'pair', a: 'H', b: 'Cl', shared: 1, la: 0, lb: 3 }, question: 'Хүчилтөрөгчийн хоёр атом яагаад салдаггүй вэ?' },
+    formulas: { mn: 'Томьёо зохиох', en: 'writing formulas', art: { kind: 'ions', a: 'Al', p: 3, b: 'O', q: 2, na: 2, nb: 3 }, question: 'Хөнгөнцагааны ислийн томьёо яагаад Al₂O₃ вэ?' },
+    balance: { mn: 'Тэгшитгэл тэнцүүлэх', en: 'balancing equations', art: { kind: 'balance', l: 4, r: 4 }, question: 'Урвалд орсон атомууд хаашаа алга болдог вэ?' },
+  } },
+  { id: 'mole', mn: 'Моль ба стехиометр', en: 'the mole and stoichiometry', grade: '10-р анги', topics: {
+    moles: { mn: 'Моль, молийн масс', en: 'mole, molar mass', art: { kind: 'molecules', n: 4 }, question: '1 моль усанд хэдэн моль устөрөгчийн атом бий вэ?' },
+    empirical: { mn: 'Эмпирик томьёо', en: 'empirical formula', art: { kind: 'mix', a: 4, b: 6 }, question: 'Fe₂O₃, Fe₄O₆ хоёрын эмпирик томьёо яагаад ижил вэ?' },
+    reacting: { soon: true, mn: 'Тэгшитгэлээр бодох', en: 'reacting masses', art: { kind: 'sets', h: 4, o: 2 }, question: '1 кг түлш шатахад хэдэн кг CO₂ үүсэх вэ?' },
+    limiting: { mn: 'Хязгаарлагч урвалж', en: 'limiting reagent', art: { kind: 'sets', h: 8, o: 2 }, question: 'Талх хангалттай, бяслаг ганц. Хэдэн сэндвич гарах вэ?' },
+    yield: { soon: true, mn: 'Гарц ба цэвэршил', en: 'yield and purity', art: { kind: 'bars', v: [100, 72], l: ['онол', 'бодит'], hot: 1 }, question: 'Үйлдвэрт яагаад онолын масс хэзээ ч гардаггүй вэ?' },
+    gasvolume: { soon: true, mn: 'Хийн молийн эзлэхүүн', en: 'molar gas volume', art: { kind: 'piston', v: 60, n: 12 }, question: 'Нэг моль хий ямар том бөмбөлөг дүүргэх вэ?' },
+    conc: { mn: 'Молийн концентрац', en: 'molar concentration', art: { kind: 'beaker', n: 10, v: 50 }, question: 'Ижил хэмжээний давс хоёр саванд. Аль нь илүү концентрацтай вэ?' },
+    titration: { soon: true, mn: 'Титрлэлт, шингэлэлт', en: 'titration and dilution', art: { kind: 'burette', v: 60, color: '#FFB3D1' }, question: 'Цууны хүчиллэгийг хэрхэн хэмждэг вэ?' },
+  } },
+  { id: 'reactions', mn: 'Химийн урвал', en: 'chemical reactions', grade: '10-р анги', topics: {
+    acids: { soon: true, mn: 'Хүчил ба суурь', en: 'acids and bases', art: { kind: 'scale', ph: 3 }, question: 'Ходоод хорсоход яагаад сод тусалдаг вэ?' },
+    salts: { soon: true, mn: 'Тунадасжих урвал', en: 'precipitation', art: { kind: 'tube', color: '#E8F3FF', solid: '#fff' }, question: 'Хоёр тунгалаг уусмал нийлэхэд яагаад цайрдаг вэ?' },
+    oxidation: { soon: true, mn: 'Исэлдэн ангижрах', en: 'oxidation and reduction', art: { kind: 'jump', n: 2, a: 'Zn', b: 'Cu²⁺' }, question: 'Төмөр зэврэхэд электрон хаашаа явдаг вэ?' },
+    metals: { soon: true, mn: 'Металлын идэвх', en: 'reactivity of metals', art: { kind: 'tube', color: '#74BFFF', metal: '#98A2B3', coat: '#C96A3B' }, question: 'Алт зэвэрдэггүй, төмөр яагаад зэвэрдэг вэ?' },
+    iontests: { soon: true, mn: 'Ион, хий таних', en: 'tests for ions and gases', art: { kind: 'flame', color: '#FF2D3F' }, question: 'Салютын өнгө юунаас болдог вэ?' },
+  } },
+  { id: 'energy', mn: 'Энерги ба хурд', en: 'energy and rate', grade: '10, 11-р анги', topics: {
+    heat: { soon: true, mn: 'Урвалын дулаан', en: 'heat of reaction', art: { kind: 'profile', a: 70, b: 25, top: 92 }, question: 'Гар дулаацуулагч юунаас халдаг вэ?' },
+    hess: { soon: true, mn: 'Энтальпи, Гессийн хууль', en: 'enthalpy and Hess’s law', art: { kind: 'levels', list: [80, 45, 15] }, question: 'Хэмжих боломжгүй урвалын дулааныг хэрхэн олох вэ?' },
+    rate: { soon: true, mn: 'Урвалын хурд', en: 'rate of reaction', art: { kind: 'plot', id: 'rate', x: 0.4 }, question: 'Хоол хөргөгчинд яагаад удаан муудна вэ?' },
+    equilibrium: { soon: true, mn: 'Химийн тэнцвэр', en: 'chemical equilibrium', art: { kind: 'reactor', a: 10, b: 10 }, question: 'Урвал зогссон мэт боловч яагаад үргэлжилсээр байдаг вэ?' },
+  } },
+  { id: 'structure', mn: 'Бодисын бүтэц', en: 'structure of matter', grade: '11-р анги', topics: {
+    orbitals: { soon: true, mn: 'Электронт бүтэц', en: 'electron configuration', art: { kind: 'boxes', z: 8 }, question: 'Электронууд атомд ямар дарааллаар байрладаг вэ?' },
+    ionization: { soon: true, mn: 'Иончлолын энерги', en: 'ionization energy', art: { kind: 'bars', v: [50, 74, 58, 79, 100], l: ['Na', 'Mg', 'Al', 'Si', 'P'], hot: 2 }, question: 'Магнигаас хоёр электрон амархан салдаг, гурав дахь нь яагаад хэцүү вэ?' },
+    shapes: { soon: true, mn: 'Молекулын хэлбэр', en: 'shapes of molecules', art: { kind: 'vsepr', b: 2, l: 2, c: 'O' }, question: 'Усны молекул яагаад шулуун биш вэ?' },
+    polarity: { soon: true, mn: 'Холбооны туйлшрал', en: 'bond polarity', art: { kind: 'dipole', d: 3 }, question: 'Усны урсгал цахилгаантай самнаас яагаад муруйдаг вэ?' },
+    forces: { soon: true, mn: 'Молекул хоорондын хүч', en: 'intermolecular forces', art: { kind: 'hbond', on: true }, question: 'Ус яагаад 100 °C-т буцалдаг, H₂S −60 °C-т буцалдаг вэ?' },
+    lattices: { soon: true, mn: 'Талст оронт тор', en: 'crystal lattices', art: { kind: 'lattice', type: 'ionic' }, question: 'Алмаз, бал чулуу хоёул нүүрстөрөгч. Яагаад ийм өөр вэ?' },
+    gaslaws: { soon: true, mn: 'Хийн тэгшитгэл', en: 'ideal gas equation', art: { kind: 'piston', v: 35, n: 12 }, question: 'Дугуйн хийн даралт халуунд яагаад нэмэгддэг вэ?' },
+  } },
+  { id: 'acidbase', mn: 'Тэнцвэр, хүчил ба суурь', en: 'equilibria, acids and bases', grade: '11, 12-р анги', topics: {
+    kc: { soon: true, mn: 'Тэнцвэрийн тогтмол', en: 'equilibrium constant', art: { kind: 'reactor', a: 5, b: 15 }, question: 'Аммиакийн үйлдвэрт гарцыг хэрхэн урьдчилан тооцдог вэ?' },
+    ph: { soon: true, mn: 'pH тооцох', en: 'calculating pH', art: { kind: 'scale', ph: 11 }, question: 'pH нэгээр буурахад хүчиллэг хэд дахин ихсэх вэ?' },
+    weak: { soon: true, mn: 'Сул хүчил ба суурь', en: 'weak acids and bases', art: { kind: 'split', whole: 8, ions: 1 }, question: 'Цууг ууж болдог, давсны хүчлийг яагаад болдоггүй вэ?' },
+    buffer: { soon: true, mn: 'Буфер уусмал', en: 'buffer solutions', art: { kind: 'plot', id: 'titration', x: 0.25 }, question: 'Нимбэг идэхэд цусны pH яагаад өөрчлөгддөггүй вэ?' },
+    ksp: { soon: true, mn: 'Уусах чанарын үржвэр', en: 'solubility product', art: { kind: 'split', whole: 6, ions: 3 }, question: 'Бөөрний чулуу яаж үүсдэг вэ?' },
+  } },
+  { id: 'physical', mn: 'Кинетик, термодинамик, цахилгаан хими', en: 'kinetics, thermodynamics, electrochemistry', grade: '12-р анги', topics: {
+    ratelaw: { soon: true, mn: 'Хурдны хууль', en: 'rate law', art: { kind: 'plot', id: 'half', x: 0.35 }, question: 'Эм биед хэдэн цагийн дараа хагасарч үлддэг вэ?' },
+    entropy: { soon: true, mn: 'Энтропи, Гиббсийн энерги', en: 'entropy and Gibbs energy', art: { kind: 'particles', state: 'gas' }, question: 'Мөс өрөөнд өөрөө хайлдаг, ус яагаад өөрөө хөлддөггүй вэ?' },
+    cells: { soon: true, mn: 'Гальваны хэлхээ', en: 'galvanic cells', art: { kind: 'cellpair', a: 'Zn', b: 'Cu', v: '1.10 В' }, question: 'Батарей цахилгааныг хаанаас гаргадаг вэ?' },
+    electrolysis: { soon: true, mn: 'Электролиз', en: 'electrolysis', art: { kind: 'electro', left: 'Cl₂', right: 'Na', n: 4 }, question: 'Хөнгөнцагааныг хүдрээс хэрхэн гаргадаг вэ?' },
+    transition: { soon: true, mn: 'Шилжилтийн металл', en: 'transition metals', art: { kind: 'complex', n: 6, m: 'Cu²⁺', l: 'H₂O', color: '#74BFFF' }, question: 'CuSO₄ хөх, ZnSO₄ яагаад өнгөгүй вэ?' },
+    nuclear: { soon: true, mn: 'Цацраг идэвх', en: 'radioactivity', art: { kind: 'decay', left: 16 }, question: 'Мамонтын насыг хэрхэн тогтоодог вэ?' },
+  } },
+  { id: 'organic', mn: 'Органик хими', en: 'organic chemistry', grade: '11, 12-р анги', topics: {
+    naming: { soon: true, mn: 'Органик нэгдлийн нэршил', en: 'naming organic compounds', art: { kind: 'chain', parts: ['CH₃', 'CH₂', 'CH₂', 'OH'], hot: [3] }, question: 'Нүүрстөрөгч яагаад сая сая нэгдэл үүсгэдэг вэ?' },
+    isomers: { soon: true, mn: 'Изомер', en: 'isomers', art: { kind: 'chain', parts: ['CH₃', 'CH', 'CH₃'], up: { 1: 'CH₃' }, hot: [1] }, question: 'Ижил томьёотой хоёр бодис өөр байж болох уу?' },
+    alkanes: { soon: true, mn: 'Алкан', en: 'alkanes', art: { kind: 'chain', parts: ['CH₃', 'CH₂', 'CH₃'] }, question: 'Бензин, лаа хоёр юугаараа төстэй вэ?' },
+    alkenes: { soon: true, mn: 'Алкен', en: 'alkenes', art: { kind: 'chain', parts: ['CH₂', 'CH₂'], bonds: [2], hot: [0, 1] }, question: 'Бромын ус яагаад зарим хийд өнгөө алддаг вэ?' },
+    alcohols: { soon: true, mn: 'Спирт', en: 'alcohols', art: { kind: 'chain', parts: ['CH₃', 'CH₂', 'OH'], hot: [2] }, question: 'Дарс яагаад цуу болдог вэ?' },
+    carbonyl: { soon: true, mn: 'Альдегид ба кетон', en: 'aldehydes and ketones', art: { kind: 'chain', parts: ['CH₃', 'C', 'CH₃'], up: { 1: 'O' }, ups: { 1: 2 }, hot: [1] }, question: 'Толиор бүрсэн шил мөнгийг хаанаас авдаг вэ?' },
+    esters: { soon: true, mn: 'Карбон хүчил, нийлмэл эфир', en: 'carboxylic acids and esters', art: { kind: 'chain', parts: ['CH₃', 'C', 'O', 'CH₃'], up: { 1: 'O' }, ups: { 1: 2 }, hot: [1, 2] }, question: 'Банана, чихрийн үнэр ямар бодис вэ?' },
+    arenes: { soon: true, mn: 'Бензол, арен', en: 'benzene and arenes', art: { kind: 'benzene' }, question: 'Бензолын зургаан холбоо яагаад ижил урттай вэ?' },
+    amines: { soon: true, mn: 'Амин ба амин хүчил', en: 'amines and amino acids', art: { kind: 'chain', parts: ['NH₂', 'CH₂', 'COOH'], hot: [0, 2] }, question: 'Уураг юунаас бүтдэг вэ?' },
+    polymers: { soon: true, mn: 'Полимер', en: 'polymers', art: { kind: 'beadchain', n: 7 }, question: 'Гялгар уут ба үс хоёр юугаараа төстэй вэ?' },
+  } },
+];

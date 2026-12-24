@@ -3,7 +3,7 @@
 import * as local from './local.js';
 import * as net from './online.js';
 import { merge } from '../brain/merge.js';
-import { empty, answer, lessonDone } from '../brain/progress.js';
+import { empty, answer, lessonDone, mark } from '../brain/progress.js';
 import { log, fail } from '../core/log.js';
 
 export const store = { state: empty(), user: null, goal: null, sending: false };
@@ -45,6 +45,9 @@ export function record(a, now = Date.now()) {
   return done.news;
 }
 export function finishLesson(topic) { store.state = lessonDone(store.state, topic, Date.now()); save(); if (store.user) later(); }
+
+// remembers the lesson step or practice the student is in, for "continue"
+export function remember(topic, step) { store.state = mark(store.state, topic, step, Date.now()); save(); if (store.user) later(4000); }
 
 const save = () => { if (!local.saveState(store.user?.id, store.state)) log('storage blocked'); };
 const later = (ms = 1500) => { clearTimeout(timer); timer = setTimeout(sync, ms); };

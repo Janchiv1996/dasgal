@@ -10,7 +10,7 @@ import { at } from '../core/log.js';
 import { build, buildFor, nextKind } from '../brain/problem.js';
 import { topicOf } from '../brain/progress.js';
 import { loadTopic } from '../../content/topics.js';
-import { store, record } from '../data/store.js';
+import { store, record, remember } from '../data/store.js';
 import { drop } from '../ui/drop.js';
 import { button, link, choices, columnsFor, solution, clip, beads, closeX } from '../ui/bits.js';
 import { party } from '../ui/party.js';
@@ -21,6 +21,7 @@ export async function render({ route, args: [id, a, b], go }) {
   const topic = await loadTopic(id), fix = route === 'fix' ? a : null, page = h('div.focus.practice');
   if (fix && !topic.mistakes[fix]) throw new Error(`no mistake "${fix}" in content/${id}/mistakes.js`);
   let lastKind = null;
+  remember(id, null);
 
   function show(p, change = 0) {
     at({ problem: p.code }); lastKind = p.kind;

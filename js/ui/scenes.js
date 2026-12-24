@@ -1,7 +1,10 @@
 // Drawings used in lessons. scene({ kind: 'beaker', n: 10, v: 50 }) gives an element.
-// A new drawing = one new function in SCENES (chemistry) or in scenes-bio.js, returning SVG text for a 220 x 250 box.
+// A new drawing = one new function here, in scenes-atom.js, scenes-lab.js, scenes-graph.js or scenes-bio.js, returning SVG text for a 220 x 250 box.
 import { svg } from '../core/h.js';
 import { BIO } from './scenes-bio.js';
+import { ATOM } from './scenes-atom.js';
+import { LAB } from './scenes-lab.js';
+import { GRAPH } from './scenes-graph.js';
 
 const R = '#FF2D3F', B = '#1E7BFF', INK = '#101828';
 
@@ -65,9 +68,10 @@ const SCENES = {
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 const frame = () => `<rect x="12" y="24" width="196" height="212" rx="24" fill="#fff" stroke="${INK}" stroke-width="6"/>`;
 
+const ALL = { ...SCENES, ...BIO, ...ATOM, ...LAB, ...GRAPH };
 export function scene(s) {
-  const draw = SCENES[s.kind] || BIO[s.kind];
+  const draw = ALL[s.kind];
   if (!draw) throw new Error(`no drawing "${s.kind}" in js/ui/scenes.js`);
   return svg(`<svg viewBox="0 0 220 250" aria-hidden="true">${draw(s)}</svg>`, 'scene');
 }
-export const sceneKinds = [...Object.keys(SCENES), ...Object.keys(BIO)];
+export const sceneKinds = Object.keys(ALL);

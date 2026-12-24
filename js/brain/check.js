@@ -3,6 +3,7 @@
 import { TOPICS, UNITS, loadTopic } from '../../content/topics.js';
 import { CLIPS } from '../../content/clips.js';
 import { STICKERS } from '../../content/stickers.js';
+import { ELEMENTS } from '../../content/elements.js';
 import { plain } from '../core/rich.js';
 import { build } from './problem.js';
 
@@ -10,12 +11,11 @@ const STEP_TYPES = ['predict', 'explore', 'link', 'solve'];
 
 export async function checkContent(seeds = 300) {
   const bad = [];
-  for (const u of UNITS) for (const id of u.topics) if (!TOPICS[id]) bad.push(`content/topics.js: unit "${u.mn}" lists unknown topic "${id}"`);
+  for (const u of UNITS) for (const id of u.topics) if (!TOPICS[id]) bad.push(`content/road/: unit "${u.mn}" lists unknown topic "${id}"`);
   for (const [id, info] of Object.entries(TOPICS)) {
-    if (!/^[a-z]+$/.test(id)) bad.push(`content/topics.js: topic id "${id}" must be small letters only`);
+    if (!/^[a-z]+$/.test(id)) bad.push(`content/road/: topic id "${id}" must be small letters only`);
     if (!info.ready) continue;
     let topic; try { topic = await loadTopic(id); } catch (e) { bad.push(`content/${id}/: does not load: ${e.message}`); continue; }
-    if (!STICKERS[id]) bad.push(`content/stickers.js: no sticker for "${id}"`);
     checkProblems(topic, seeds, bad); checkLesson(topic, bad);
     for (const [m, info2] of Object.entries(topic.mistakes)) {
       const where = `content/${id}/mistakes.js "${m}"`;
@@ -25,6 +25,9 @@ export async function checkContent(seeds = 300) {
       if (!Object.values(topic.problems).some(p => p.mistakes.includes(m))) bad.push(`${where}: no problem can show it`);
     }
   }
+  for (const key of Object.keys(STICKERS)) { const [what, id] = key.split(':'); if (what === 'topic' ? !TOPICS[id] : !UNITS.some(u => u.id === id)) bad.push(`content/stickers.js: "${key}" does not exist`); }
+  for (const u of UNITS) if (!STICKERS['unit:' + u.id]) bad.push(`content/stickers.js: no scientist for the unit "${u.id}"`);
+  if (UNITS.filter(u => u.subject === 'chem').flatMap(u => u.topics).length > ELEMENTS.length) bad.push('content/elements.js: more chemistry topics than elements');
   return bad;
 }
 
@@ -40,7 +43,7 @@ function checkProblems(topic, seeds, bad) {
       let stop = true;
       if (ids.some(m => !recipe.mistakes.includes(m))) say(`a wrong answer (${ids}) is not in its mistakes list`);
       else if (p.options.length !== 4) say(`has ${p.options.length} answers, wanted 4`);
-      else if (number && p.options.some(o => !(recipe.signed ? /^−?[\d.]+$/ : /^[\d.]+$/).test(o.text) || +o.text === 0)) say('an answer is not a good number: ' + p.options.map(o => o.text));
+      else if (number && p.options.some(o => !(recipe.signed ? /^−?[\d.]+(·10[⁻⁰-⁹¹²³]+)?$/ : /^[\d.]+(·10[⁻⁰-⁹¹²³]+)?$/).test(o.text) || /^−?0(\.0+)?$/.test(o.text))) say('an answer is not a good number: ' + p.options.map(o => o.text));
       else if (!number && p.options.some(o => !o.text.trim() || o.text.length > 60)) say('an answer is empty or over 60 letters');
       else if (number && !all.includes(p.answer + ' ' + p.unit)) say(`the solution does not end in ${p.answer} ${p.unit}`);
       else if (/undefined|NaN|\{|\}|\*\*/.test(plain(p.ask) + all)) say('broken text: ' + plain(p.ask));

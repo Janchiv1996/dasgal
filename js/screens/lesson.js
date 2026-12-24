@@ -4,7 +4,7 @@ import { h, add } from '../core/h.js';
 import { rich } from '../core/rich.js';
 import { log } from '../core/log.js';
 import { loadTopic } from '../../content/topics.js';
-import { finishLesson } from '../data/store.js';
+import { store, finishLesson, remember } from '../data/store.js';
 import { drop } from '../ui/drop.js';
 import { button, closeX } from '../ui/bits.js';
 import { T } from '../../content/text.js';
@@ -17,9 +17,11 @@ const STEPS = { predict, explore, link, solve };
 
 export async function render({ args: [id], go }) {
   const topic = await loadTopic(id), steps = topic.lesson, page = h('div.focus.lesson');
-  let at = 0;
+  const p = store.state.place;
+  let at = p?.topic === id && p.step > 0 && p.step < steps.length && !store.state.lessons[id] ? p.step : 0;   // go on where the student stopped
 
   function show() {
+    remember(id, at);
     const step = steps[at], last = at === steps.length - 1;
     const title = h('h1', step.ask ? rich(step.ask) : ''), face = drop('curious', { size: 62 }), text = h('p', { 'aria-live': 'polite' }), bar = h('div.say.idle', face, text);
     let ready = false;
