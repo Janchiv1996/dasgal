@@ -66,6 +66,8 @@ def lesson(p, name, tag):    # plays the whole lesson with the answers from cont
         elif s['type'] == 'explore':
             for v in s['hits']:
                 for i, x in enumerate(v): p.locator('.slider input').nth(i).evaluate('(e, v) => { e.value = v; e.dispatchEvent(new Event("input")); e.dispatchEvent(new Event("change")); }', x)
+        elif s['type'] == 'molecule':
+            check(p.evaluate("[...document.querySelectorAll('.molecule canvas')].every(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(x => x))"), where + ': the molecule is not drawn'); p.locator('.choice').nth(s['right']).click()
         elif s['type'] == 'clip': check(p.locator('.watch .words').inner_text() != '', where + ': no captions')
         elif s['type'] == 'link': p.locator('.choice').nth(s['right']).click()
         else:

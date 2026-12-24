@@ -15,7 +15,7 @@ export default {
   } },
   entropy: { mistakes: { minuslog: { name: 'Хасах тэмдгийг орхисон', en: 'minus sign lost', why: '∆G = −RT ln K. ∆G сөрөг бол ln K эерэг.' } }, problems: {
     longconstant: hard(['minuslog', 'plus', 'celsius'], r => {
-      const [e, H, S] = r.pick(RX), G = round(H - 298 * S / 1000, 1), L = g => sig(-g * 1000 / 8.31 / 298), a = L(G);
+      const [e, H, S] = r.pick(RX), G = round(H - 298 * S / 1000, 2), L = g => sig(-g * 1000 / 8.31 / 298), a = L(G);
       return { ask: `${e} урвалын 25 °C дахь ln K-г ол.`, given: `∆H = ${m(H)} кЖ/моль, ∆S = ${m(S)} Ж/(моль·K), ∆G = −RT ln K, R = 8.31 Ж/(моль·K)`, answer: a, wrong: { minuslog: -a, plus: L(H + 298 * S / 1000), celsius: L(H - 25 * S / 1000) },
         steps: [s('Кельвин', 'kelvin', 'T = 25 + 273 = 298 K'), s('Нэгж', 'units', `∆S = ${m(S / 1000)} кЖ/(моль·K)`), s('Гиббсийн энерги', 'Gibbs energy', `∆G = ${m(H)} − 298 · (${m(S / 1000)}) = ${m(G)} кЖ/моль`), s('Логарифм', 'logarithm', `ln K = −{∆G|RT} = −{(${m(G * 1000)})|8.31 · 298} = **${m(a)}**`)] };
     }),

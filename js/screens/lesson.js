@@ -15,8 +15,9 @@ import explore from '../steps/explore.js';
 import link from '../steps/link.js';
 import solve from '../steps/solve.js';
 import clip from '../steps/clip.js';
+import molecule from '../steps/molecule.js';
 
-const STEPS = { clip, predict, explore, link, solve };
+const STEPS = { clip, molecule, predict, explore, link, solve };
 
 export async function render({ args: [id], go }) {
   const topic = await loadTopic(id), steps = topic.lesson, page = h('div.focus.lesson');

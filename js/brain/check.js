@@ -2,12 +2,13 @@
 // Gives back a list of plain sentences, each naming the file to open.
 import { TOPICS, UNITS, loadTopic } from '../../content/topics.js';
 import { CLIPS } from '../../content/clips.js';
+import { MOLECULES } from '../../content/molecules.js';
 import { STICKERS } from '../../content/stickers.js';
 import { ELEMENTS } from '../../content/elements.js';
 import { plain } from '../core/rich.js';
 import { build } from './problem.js';
 
-const STEP_TYPES = ['clip', 'predict', 'explore', 'link', 'solve'];
+const STEP_TYPES = ['clip', 'molecule', 'predict', 'explore', 'link', 'solve'];
 
 export async function checkContent(seeds = 300) {
   const bad = [];
@@ -61,6 +62,7 @@ function checkLesson(topic, bad) {
     if (s.type === 'clip') { if (!CLIPS[s.clip]?.say) say(`clip "${s.clip}" is not in content/clips.js or has no captions`); if (!s.ask || !s.ok) say('needs ask and ok'); return; }
     if (s.type === 'solve') { if (!topic.problems[s.kind]) say(`no problem "${s.kind}"`); return; }
     if (!s.ask || !s.ok) say('needs ask and ok');
+    if (s.type === 'molecule' && (!s.no || !s.mol?.every(m => MOLECULES[m]))) say('needs no, and mol with names from content/molecules.js');
     if (s.options && !s.options[s.right]) say('right points to no option');
     if (s.type === 'explore') {      // can the goal be reached at all?
       const found = new Set(), walk = (x, k) => { const d = s.sliders[k]; if (!d) { if (s.hit(x)) found.add(s.same(x)); return; } for (let v = d.min; v <= d.max; v += d.step) walk({ ...x, [d.key]: v }, k + 1); };

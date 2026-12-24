@@ -39,6 +39,8 @@ Read this file first, then open only the file named below. No build step: the fi
 | Drawings: plot, bars, profile, levels, chain, benzene, beadchain, cups, tower | js/ui/scenes-graph.js |
 | Biology drawings: enzyme, cells, kidney filter, nephron | js/ui/scenes-bio.js |
 | Answer buttons, solution list, dots | js/ui/bits.js, css/bits.css |
+| 3D molecules: turning, colours, size of atoms | js/ui/molecule.js, js/steps/molecule.js, looks: css/film.css |
+| 3D molecules: a new one, real shapes | tools/molecules.py makes content/molecules.js |
 | Clip player, its captions | js/ui/clip.js, words: content/clips.js, making new films: tools/clips.py |
 | Two things play at once | js/ui/turn.js |
 | Typing a number: the box, plus and minus, powers | js/ui/type.js, css/film.css |
