@@ -1,6 +1,6 @@
 # python3 tests/browser.py [picture folder]
 # Opens every screen on a computer and a phone size, plays a lesson and practice, breaks one file on purpose.
-import http.server, json, os, sys, threading, functools
+import http.server, json, re, os, sys, threading, functools
 from playwright.sync_api import sync_playwright
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = sys.argv[1] if len(sys.argv) > 1 else None
@@ -139,12 +139,12 @@ with sync_playwright() as pw:
         send({'class': '10-1', 'goal': 500, 'solved': 41})
     def online():
         p = new(b, 390, 844); p.ok_to_fail = 1; p.route('https://pretend.server/**', server)
-        cfg = open(ROOT + '/js/core/config.js').read().replace('SERVER = null', "SERVER = { url: 'https://pretend.server', key: 'k' }")
+        cfg = re.sub(r'(?m)^export const SERVER = .*$', "export const SERVER = { url: 'https://pretend.server', key: 'k' };", open(ROOT + '/js/core/config.js').read())
         p.route('**/js/core/config.js', lambda r: r.fulfill(content_type='text/javascript', body=cfg)); return p
     def sign(p, **v):
         for k, x in v.items(): p.fill('#login-' + k, x)
         p.locator('form .btn').click()
-    p = online(); open_(p, 'practice-conc'); answer(p, True); check(db['state'] is None, 'a guest is sent to the server')
+    p = online(); open_(p, 'home'); check(p.locator('.status a[href="#login"]').count() == 1, 'a guest is not invited to sign in'); open_(p, 'practice-conc'); answer(p, True); check(db['state'] is None, 'a guest is sent to the server')
     open_(p, 'login'); p.locator('.login .quiet').first.click()
     sign(p, name='Анар', email='a@x.mn', password='12345678', code='NOPE'); p.wait_for_function("document.querySelector('.problem').textContent"); check('Код' in p.locator('.problem').inner_text(), 'wrong class code: no message')
     sign(p, code='AAA2222'); p.wait_for_url('**#home'); p.wait_for_timeout(500)

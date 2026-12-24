@@ -1,8 +1,10 @@
 // Every number and switch that can be tuned. Change behaviour here first, before touching code.
-export const VERSION = '0.2.1';
+export const VERSION = '0.3.0';
 
 // Server for accounts. null = progress stays on this device. See server/README.md
-export const SERVER = null; // { url: 'https://xxxx.supabase.co', key: 'publishable key' }
+// The student database (Supabase project shine-mongol-dasgal). This key is public by design; never put a secret key here.
+// Inside a Claude artifact other addresses are blocked, so there the app works without accounts.
+export const SERVER = /claude/.test(globalThis.location?.hostname) ? null : { url: 'https://twoyuuyoxitmdefoqwmv.supabase.co', key: 'sb_publishable_pStiufoeG0_9Sm1g5-ptRA_CGPWOCps' };
 
 export const SCORE = {
   done: 80,                 // a topic counts as finished here

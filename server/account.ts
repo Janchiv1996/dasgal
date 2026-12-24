@@ -9,6 +9,14 @@ const reply = (status: number, body: unknown) => new Response(JSON.stringify(bod
 const no = (error: string, status = 400) => reply(status, { error });
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 
+// after a quiet night the first question to the database can hang: ask something harmless until it answers
+async function wake() {
+  for (const ms of [3000, 5000, 8000, 10000]) {
+    const { error } = await db.from("dg_classes").select("id").limit(1).abortSignal(AbortSignal.timeout(ms));
+    if (!error) return;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return no("server", 405);
@@ -19,6 +27,7 @@ Deno.serve(async (req) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) return no("email");
     if (password.length < 8 || password.length > 72) return no("password");
     if (!code) return no("code");
+    await wake();
 
     if (b.action === "join") {
       if (!name) return no("name");

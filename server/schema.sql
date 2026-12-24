@@ -16,6 +16,7 @@ create table public.dg_students (
   created_at timestamptz not null default now()
 );
 create index dg_students_class on public.dg_students (class);
+create index dg_classes_teacher on public.dg_classes (teacher);
 -- the whole progress of a student as one document (js/brain/progress.js describes it)
 create table public.dg_progress (
   student uuid primary key references public.dg_students on delete cascade,

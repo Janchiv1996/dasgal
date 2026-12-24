@@ -1,11 +1,18 @@
 # Server
 
-Not switched on yet. The app works without it and keeps progress on the device.
+Supabase project `shine-mongol-dasgal` (twoyuuyoxitmdefoqwmv, Tokyo, free plan), students only. Switched on 24 Dec 2026.
+Teachers' projects (shine-mongol-onoo) are separate; never mix them.
 
-1. `python3 tests/server.py` (tries schema.sql on a local database, with a student trying to read a classmate).
-2. Run schema.sql on the project, deploy account.ts as the edge function `dasgal-account` with JWT check off.
-3. Add the classes: `insert into dg_classes (id, teacher, code, goal) values ('10-1', '<teacher id>', 'ABC2345', 500);`
-4. Put the address and the publishable key in js/core/config.js (`SERVER`), raise VERSION. Never the service key.
+- Tables and rules: schema.sql, tried on a local database by `python3 tests/server.py`. A change is a new migration on the project and the same change in schema.sql.
+- Making accounts, new passwords: account.ts, deployed as the edge function `dasgal-account` with JWT check off.
+- The app's side: js/core/config.js (address, public key), js/data/online.js.
+- A free database sleeps after a week without use: .github/workflows/awake.yml asks it something twice a week.
 
-Forgotten password: `select private.dg_new_reset('student@mail');` gives a code for 2 days.
-Class view: `select * from dg_class_report('10-1');` signed in as its teacher.
+In the SQL editor of the project:
+
+- Class codes: `select id, code, code_open from dg_classes;`   Close a class: `update dg_classes set code_open = false where id = '10-1';`
+- New class: `insert into dg_classes (id, code, goal) values ('12-1', 'ABC2345', 500);`   Goal: `update dg_classes set goal = 800 where id = '10-1';`
+- Forgotten password: `select private.dg_new_reset('student@mail');` gives a code for 2 days.
+- Who did what this week: `select s.class, s.name, count(a.id) answers, count(a.id) filter (where a.correct) correct from dg_students s left join dg_answers a on a.student = s.id and a.at > now() - interval '7 days' group by 1, 2 order by 1, 2;`
+
+Never write class codes, names or emails in this repository: it is public.

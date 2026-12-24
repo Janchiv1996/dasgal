@@ -1,0 +1,16 @@
+# The free database goes to sleep after a week without use; this keeps it awake.
+name: awake
+on:
+  schedule: [{ cron: '23 3 * * 1,4' }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for i in 1 2 3 4 5; do
+            A=$(curl -sS -m 60 -X POST https://twoyuuyoxitmdefoqwmv.supabase.co/functions/v1/dasgal-account -H 'content-type: application/json' -d '{"action":"join","code":"AWAKE","email":"awake@example.com","password":"awake-awake","name":"awake"}' || true)
+            echo "try $i: $A"; case "$A" in *'"code"'*) exit 0;; esac; sleep 30
+          done
+          exit 1

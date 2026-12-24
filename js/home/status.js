@@ -1,15 +1,17 @@
 // Three cards under the first section: class goal, days this week, review.
-// With no server the class goal shows sample numbers and says so.
+// The class goal needs an account. With no server at all it shows sample numbers and says so.
 import { h } from '../core/h.js';
 import { store } from '../data/store.js';
 import { week, dueTopics } from '../brain/progress.js';
 import { drop } from '../ui/drop.js';
+import { online } from '../data/online.js';
 import { beads } from '../ui/bits.js';
 import { T } from '../../content/text.js';
 
 const SAMPLE = { class: '10-1', solved: 312, goal: 500, sample: true };
 
 function goal() {
+  if (!store.user && online()) return h('a.card.blue', { href: '#login' }, h('span', h('strong', T.goal.name), h('span', T.goal.login)));
   const g = store.goal || (store.user ? null : SAMPLE);
   if (!g?.goal) return null;
   const share = Math.min(1, g.solved / g.goal), full = share >= 1;

@@ -6,11 +6,12 @@ import { loadSession, saveSession } from './local.js';
 export const online = () => !!SERVER;
 const oops = code => Object.assign(new Error(code), { code });
 
+// The first call after a quiet night wakes the database, so the wait is long.
 async function call(path, { body, method = body ? 'POST' : 'GET', token, headers } = {}) {
   let res;
   try {
     res = await fetch(SERVER.url + path, {
-      method, signal: AbortSignal.timeout(12000), body: body && JSON.stringify(body),
+      method, signal: AbortSignal.timeout(35000), body: body && JSON.stringify(body),
       headers: { apikey: SERVER.key, 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }), ...headers },
     });
   } catch { throw oops('net'); }
