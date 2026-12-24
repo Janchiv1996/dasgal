@@ -94,7 +94,7 @@ def atom():                                       # carbon: from the nucleus to 
         for r, rad, tilt, E, n in S:
             q = Quaternion((1, .3, 0), math.radians(tilt + 58)); on = ez(t, 2.6 + n, 3.8 + n); show(r, rad * on); r.rotation_quaternion = q
             for i, o in enumerate(E): a = i / len(E) * 6.283 + t * (1.9 - .7 * n); show(o, .34 * on); o.location = q @ Vector((math.cos(a) * rad, math.sin(a) * rad, 0))
-        look((0, 0, 0), 6.5 + 22.5 * z, -90 + 8 * math.sin(t * .4), 12)
+        look((0, 0, 0), 6.5 + 26 * z, -90 + 8 * math.sin(t * .4), 12)
     return f
 
 def shells(h, name_r, rings, x):                  # helper: flat atom with electron rings

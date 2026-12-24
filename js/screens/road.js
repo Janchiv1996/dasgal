@@ -11,7 +11,7 @@ import { play } from '../ui/sound.js';
 import { sticker, link } from '../ui/bits.js';
 import { T } from '../../content/text.js';
 
-const ROW = 238, R = 71, AROUND = Math.round(2 * Math.PI * R);      // height of one row of topics; the ring round a topic
+const WAVE = 22, GAP = 30, R = 71, AROUND = Math.round(2 * Math.PI * R);      // every second topic stands lower; room under a name; the ring round a topic
 
 function stop(id, now) {
   const t = TOPICS[id], s = topicOf(store.state, id), done = !!store.state.stickers[id], share = Math.min(1, s.score / SCORE.done), here = id === now.topic;
@@ -19,7 +19,7 @@ function stop(id, now) {
     h('span.name', h('strong', t.mn), h('span.en', `(${t.en})`), !t.ready && h('small', T.home.soon))];
   const cls = 'stop' + (done ? '.done' : '') + (here ? '.here' : '') + (t.ready ? '' : '.soon');
   const el = t.ready ? h('a.' + cls, { href: (store.state.lessons[id] ? '#practice-' : '#lesson-') + id }, inside) : h('div.' + cls, inside);
-  if (here) el.firstChild.append(h('span.me-here', drop('happy', { size: 78 })));
+  if (here) el.firstChild.append(h('span.me-here', drop('happy', { size: 64 })));
   return el;
 }
 
@@ -29,7 +29,7 @@ function checkStop(u, now) {
   const inside = [h('span.disc', h('span.scene', sticker(unitBadge(u.id), got)), got && h('b.tick', '✓')), h('span.name', h('strong', T.unitCheck.title), h('small', T.unitCheck.line))];
   const cls = 'stop.exam' + (got ? '.done' : '') + (here ? '.here' : '') + (open ? '' : '.shut');
   const el = open ? h('a.' + cls, { href: '#check-' + u.id }, inside) : h('div.' + cls, { title: T.unitCheck.locked }, inside);
-  if (here) el.firstChild.append(h('span.me-here', drop('proud', { size: 78 })));
+  if (here) el.firstChild.append(h('span.me-here', drop('proud', { size: 64 })));
   return el;
 }
 
@@ -38,14 +38,17 @@ function trail(u, now) {
   const stops = [...u.topics.map(id => stop(id, now)), checkStop(u, now)], line = h('span.line'), el = h('div.trail', line, stops);
   const lay = () => {
     const w = el.clientWidth; if (!w) return;
-    const cols = w > 1000 ? 5 : w > 780 ? 4 : w > 560 ? 3 : 2, cell = w / cols, row = cols > 2 ? ROW : 214, tall = Math.ceil(stops.length / cols) * row + 14;
-    const at = stops.map((_, i) => { const r = Math.floor(i / cols), c = i % cols; return [((r % 2 ? cols - 1 - c : c) + 0.5) * cell, r * row + (c % 2 ? 22 : 0) + 80]; });
-    stops.forEach((s, i) => { s.style.left = at[i][0] - 105 + 'px'; s.style.top = at[i][1] - 80 + 'px'; });
+    // every row is as high as its longest name needs, so names never reach the next circle
+    const cols = w > 1000 ? 5 : w > 780 ? 4 : w > 560 ? 3 : 2, cell = w / cols, tops = [0], middle = stops[0].querySelector('.disc').offsetHeight / 2;
+    stops.forEach((s, i) => { const r = Math.floor(i / cols), n = s.querySelector('.name'); tops[r + 1] = Math.max(tops[r + 1] || 0, tops[r] + (i % cols % 2 ? WAVE : 0) + n.offsetTop + n.offsetHeight + GAP); });
+    const tall = tops.at(-1), at = stops.map((_, i) => { const r = Math.floor(i / cols), c = i % cols; return [((r % 2 ? cols - 1 - c : c) + 0.5) * cell, tops[r] + (c % 2 ? WAVE : 0) + middle]; });
+    stops.forEach((s, i) => { s.style.left = at[i][0] - 105 + 'px'; s.style.top = at[i][1] - middle + 'px'; });
     const d = at.map(([x, y], i) => { if (!i) return `M${x} ${y}`; const [a, b] = at[i - 1]; return Math.abs(x - a) < 1 ? `L${x} ${y}` : `C${(a + x) / 2} ${b} ${(a + x) / 2} ${y} ${x} ${y}`; }).join(' ');
     el.style.height = tall + 'px';
     line.replaceChildren(svg(`<svg width="${w}" height="${tall}" viewBox="0 0 ${w} ${tall}" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#C5CFDB" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 20"/></svg>`));
   };
   new ResizeObserver(() => requestAnimationFrame(lay)).observe(el);
+  document.fonts?.ready.then(() => requestAnimationFrame(lay));
   return el;
 }
 
@@ -73,8 +76,7 @@ export function render({ route }) {
   const open = (el, byHand) => { const on = !el.classList.contains('open'); rows.forEach(r => r.set(r === el && on)); if (byHand) play(on ? 'open' : 'close'); if (byHand && on) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 330); };
   const rows = units.map((u, i) => unit(u, i, now, open)), mine = rows[units.findIndex(u => u.id === now.check || u.topics.includes(now.topic))];
   open(mine);
-  const page = h('div.road', h('header.road-top', h('h1', T.subject[route]), h('p', T.road.count(units.length, ids.length) + '. ' + T.road.done(done, ids.length))), h('div.units', { 'data-own': true }, rows),
-    h('div.go-bar', h('div', name), link(now.started ? T.home.go : T.home.start, now.href)));
-  if (mine !== rows[0]) setTimeout(() => mine.scrollIntoView({ block: 'start' }), 60);     // open at the student's place
+  const page = h('div.road', h('header.road-top', h('div', h('h1', T.subject[route]), h('p', T.road.count(units.length, ids.length) + '. ' + T.road.done(done, ids.length))),
+    h('div.go-bar', h('div', name), link(now.started ? T.home.go : T.home.start, now.href))), h('div.units', { 'data-own': true }, rows));
   return page;
 }

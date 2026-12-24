@@ -14,7 +14,7 @@ Read this file first, then open only the file named below. No build step: the fi
 | A word in a menu, button, message | content/text.js |
 | A problem: numbers, answer, solution steps | content/(topic)/problems.js |
 | Why an answer is wrong: text, English name, its clip | content/(topic)/mistakes.js |
-| A long problem (level 4, 3 to 6 steps, with hints) | content/hard/index.js says which file: content/hard/mole.js, content/hard/react.js, content/hard/energy.js, content/hard/equil.js, content/hard/phys.js, content/hard/organic.js |
+| A long problem (level 4, 3 to 6 steps, with hints) | content/hard/index.js says which file: content/hard/mole.js, content/hard/mole2.js, content/hard/react.js, content/hard/energy.js, content/hard/equil.js, content/hard/phys.js, content/hard/organic.js |
 | Lesson steps and texts of a topic | content/(topic)/lesson.js |
 | Roadmap: units, topic order, grade, picture, home question, "coming soon" | content/road/chem.js, content/road/bio.js (joined in content/topics.js) |
 | Mistakes many topics share | content/common.js |
@@ -37,6 +37,7 @@ Read this file first, then open only the file named below. No build step: the fi
 | Drawings: nucleus, shells, small periodic table, ions, pair, boxes, vsepr, dipole, hbond, lattice, complex, decay | js/ui/scenes-atom.js |
 | Drawings: particles, heating, sieve, balance, piston, burette, scale, tube, flame, jump, reactor, split, cellpair, electro | js/ui/scenes-lab.js |
 | Drawings: plot, bars, profile, levels, chain, benzene, beadchain, cups, tower | js/ui/scenes-graph.js |
+| Particles in a drawing cut into each other | js/ui/scatter.js |
 | Biology drawings: enzyme, cells, kidney filter, nephron | js/ui/scenes-bio.js |
 | Answer buttons, solution list, dots | js/ui/bits.js, css/bits.css |
 | 3D molecules: turning, colours, size of atoms | js/ui/molecule.js, js/steps/molecule.js, looks: css/film.css |

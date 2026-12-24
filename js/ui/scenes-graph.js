@@ -31,7 +31,7 @@ export const GRAPH = {
   // energy profile: a reactants, b products, top of the hill (0-100), cat: a lower hill with a catalyst
   profile({ a, b, top, cat }) {
     const y = v => 218 - v * 1.75, hill = (t, c, d) => `<path d="M36 ${y(a)} H64 C92 ${y(a)} 92 ${y(t)} 116 ${y(t)} S142 ${y(b)} 164 ${y(b)} H204" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" ${d}/>`, down = b < a, c = down ? R : B;
-    return axes + (cat ? hill(top, '#C5CFDB', '') + hill(cat, G, '') : hill(top, B, '')) + `<path d="M64 ${y(a)} H196" stroke="${GREY}" stroke-width="3" stroke-dasharray="3 8"/><path d="M184 ${y(a)} V${y(b) - (down ? 12 : -12)} m-8 ${down ? -9 : 9} l8 ${down ? 11 : -11} l8 ${down ? -11 : 11}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` + text(158, y((a + b) / 2) + 6, '∆H', 18, down ? '#C40F27' : '#1160E0') + text(40, 24, 'E', 17);
+    return axes + (cat ? hill(top, '#C5CFDB', '') + hill(cat, G, '') : hill(top, B, '')) + `<path d="M64 ${y(a)} H176" stroke="${GREY}" stroke-width="3" stroke-dasharray="3 8"/><path d="M180 ${y(a)} V${y(b) - (down ? 12 : -12)} m-8 ${down ? -9 : 9} l8 ${down ? 11 : -11} l8 ${down ? -11 : 11}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` + text(204, y((a + b) / 2) + 6, '∆H', 16, down ? '#C40F27' : '#1160E0') + text(40, 24, 'E', 17);
   },
   // energy levels as steps, list from left to right, names under them
   levels({ list, l = [] }) {
@@ -43,10 +43,12 @@ export const GRAPH = {
     const n = parts.length, w = n > 1 ? Math.min(84, 158 / (n - 1)) : 0, X = i => 110 + (i - (n - 1) / 2) * w, Y = i => (Object.keys(up).length ? 158 : 130) + (n > 2 ? (i % 2 ? -17 : 17) : 0), s = n > 5 ? 14 : n > 4 ? 16 : n > 3 ? 19 : n > 2 ? 23 : 28;
     const bond = (x1, y1, x2, y2, k) => { const a = Math.atan2(y2 - y1, x2 - x1) + 1.57; return times(k, j => { const d = (j - (k - 1) / 2) * 8, ox = d * Math.cos(a), oy = d * Math.sin(a); return `<path d="M${(x1 + ox).toFixed(1)} ${(y1 + oy).toFixed(1)} L${(x2 + ox).toFixed(1)} ${(y2 + oy).toFixed(1)}" stroke="${INK}" stroke-width="5"/>`; }); };
     const box = (x, y, t, on) => { const bw = Math.max(26, [...t].reduce((a, c) => a + (/[₀-₉⁺⁻]/.test(c) ? 0.36 : 0.66), 0) * s + 14); return `<rect x="${(x - bw / 2).toFixed(1)}" y="${(y - s * 0.85).toFixed(1)}" width="${bw.toFixed(1)}" height="${(s * 1.7).toFixed(1)}" rx="${s * 0.6}" fill="${on ? R : '#CFE4FF'}" stroke="${on ? '#C40F27' : B}" stroke-width="3"/>` + text(x.toFixed(1), (y + s * 0.35).toFixed(1), t, s, on ? '#fff' : INK); };
+    // long groups at the ends must stay inside the drawing: the whole formula is made smaller when it is too wide
+    const half = t => Math.max(26, [...t].reduce((a, c) => a + (/[₀-₉⁺⁻]/.test(c) ? 0.36 : 0.66), 0) * s + 14) / 2, left = Math.min(...parts.map((t, i) => X(i) - half(t))) - 3, right = Math.max(...parts.map((t, i) => X(i) + half(t))) + 3, k = Math.min(1, 220 / (right - left));
     let out = '';
     for (let i = 1; i < n; i++) out += bond(X(i - 1), Y(i - 1), X(i), Y(i), bonds[i - 1] || 1);
     for (const [i, t] of Object.entries(up)) out += bond(X(+i), Y(+i), X(+i), Y(+i) - 66, ups[i] || 1) + box(X(+i), Y(+i) - 66, t, hot.includes('up' + i) || (NARROW.has(t) && hot.includes(+i)));
-    return out + parts.map((t, i) => box(X(i), Y(i), t, hot.includes(i))).join('');
+    return `<g transform="translate(${(110 - (left + right) / 2 * k).toFixed(1)} ${(130 - 130 * k).toFixed(1)}) scale(${k.toFixed(3)})">${out + parts.map((t, i) => box(X(i), Y(i), t, hot.includes(i))).join('')}</g>`;
   },
   // benzene; sub: a group on the ring; single: drawn with separate double bonds
   benzene({ sub, single }) {

@@ -1,4 +1,5 @@
 // Drawings of atoms, ions, bonds and lattices. Same rules as scenes.js: numbers in, SVG text out, 220 x 250.
+import { scatter } from './scatter.js';
 const R = '#FF2D3F', B = '#1E7BFF', G = '#2ED158', INK = '#101828', EDGE = '#17963A', GREY = '#98A2B3';
 export const dot = (x, y, r, c, w = 2.5) => `<circle cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${r}" fill="${c}" stroke="#fff" stroke-width="${w}"/>`;
 export const text = (x, y, t, size = 20, c = INK, anchor = 'middle') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="800" text-anchor="${anchor}" fill="${c}">${t}</text>`;
@@ -21,7 +22,7 @@ export const ATOM = {
   nucleus({ p, n, e = p }) {
     const all = p + n, r = all > 40 ? 5 : all > 24 ? 7 : all > 14 ? 9 : 12, kinds = [], out = [];
     for (let i = 0; i < all; i++) kinds.push(Math.floor((i + 1) * p / all) > Math.floor(i * p / all));
-    for (let i = 0; i < all; i++) { const a = i * 2.4, d = r * 1.12 * Math.sqrt(i); out.push(dot(110 + d * Math.cos(a), 130 + d * Math.sin(a), r, kinds[i] ? R : GREY, 1.5)); }
+    scatter(all, [40, 60, 140, 140], r, { gap: -0.5, pull: [110, 130] }).forEach(([x, y], i) => out.push(dot(x, y, r, kinds[i] ? R : GREY, 1.5)));
     return `<circle cx="110" cy="130" r="92" fill="#E8F3FF" stroke="#C5CFDB" stroke-width="3" stroke-dasharray="5 9"/>` + out.join('') + times(e, i => dot(110 + 92 * Math.cos(i * 6.283 / e - 1.57), 130 + 92 * Math.sin(i * 6.283 / e - 1.57), e > 14 ? 5 : 7, B));
   },
   // shells, e.g. [2, 8, 1]; lose / gain: electrons shown leaving or arriving on the outer shell
@@ -30,7 +31,7 @@ export const ATOM = {
       const r = 26 + step * (i + 1) - step / 3;
       return `<circle cx="110" cy="130" r="${r}" fill="none" stroke="#A8D8FF" stroke-width="4"/>` + times(n, j => { const a = j * 6.283 / n - 1.57, out2 = i === k - 1 && j < lose, d = out2 ? r + 17 : r; return dot(110 + d * Math.cos(a), 130 + d * Math.sin(a), 7, out2 ? R : B); });
     });
-    return out.join('') + times(gain, j => dot(110 + (last + 16) * Math.cos(0.6 + j * 0.5), 130 + (last + 16) * Math.sin(0.6 + j * 0.5), 7, G)) + dot(110, 130, 20, R, 3) + (name ? text(110, 137, name, 19, '#fff') : '');
+    return out.join('') + times(gain, j => dot(110 + (last + 16) * Math.cos(0.6 + j * 0.5), 130 + (last + 16) * Math.sin(0.6 + j * 0.5), 7, G)) + dot(110, 130, 20, R, 3) + (name ? text(110, name.length > 3 ? 135 : 137, name, name.length > 3 ? 13 : name.length > 2 ? 16 : 19, '#fff') : '');
   },
   // small periodic table, one column or row marked. hot: column 1-18, row: period 1-7
   table({ hot, row }) {
@@ -79,7 +80,7 @@ export const ATOM = {
   },
   // water molecules; on: hydrogen bonds between them
   hbond({ on }) {
-    const w = (x, y, t) => `<g transform="translate(${x} ${y}) rotate(${t})">${dot(-19, 15, 12, R)}${dot(19, 15, 12, R)}${dot(0, -3, 21, B)}</g>`, at = on ? [[62, 74, 0], [154, 92, 40], [64, 176, -20], [158, 192, 10]] : [[52, 62, 20], [168, 82, 70], [56, 196, -50], [164, 206, 160]];
+    const w = (x, y, t) => `<g transform="translate(${x} ${y}) rotate(${t})">${dot(-20, 13, 11, R)}${dot(20, 13, 11, R)}${dot(0, -3, 18, B)}</g>`, at = on ? [[62, 74, 0], [154, 92, 40], [64, 176, -20], [158, 192, 10]] : [[52, 62, 20], [168, 82, 70], [56, 196, -50], [164, 206, 160]];
     return (on ? `<path d="M80 96 L132 96 M60 104 L62 152 M156 116 L156 168 M88 178 L134 190" stroke="${G}" stroke-width="6" stroke-dasharray="3 11" stroke-linecap="round"/>` : '') + at.map(a => w(...a)).join('');
   },
   // lattice types: ionic, metal, molecular, giant (diamond-like), layers (graphite). shift: layer moved by a hit
@@ -91,9 +92,10 @@ export const ATOM = {
       const x = 40 + c * 46 + (r < 2 ? shift * 23 : 0), y = 60 + r * 46;
       if (type === 'ionic') out += (r + c) % 2 ? dot(x, y, 24, B) + text(x, y + 9, '−', 26, '#fff') : dot(x, y, 16, R) + text(x, y + 8, '+', 22, '#fff');
       else if (type === 'metal') out += dot(x, y, 17, GREY) + text(x, y + 7, '+', 20, '#fff') + dot(x + 23, y + 22 - (c % 2) * 8, 5, B, 1.5);
-      else if ((r + c) % 2 === 0) out += `<g transform="rotate(${r * 40 + c * 25} ${x + 12} ${y})">${dot(x + 1, y, 13, B)}${dot(x + 21, y, 13, B)}</g>`;
+      else if ((r + c) % 2 === 0) out += `<g transform="rotate(${r * 40 + c * 25} ${x + 12} ${y})">${dot(x + 1, y, 10.5, B)}${dot(x + 21, y, 10.5, B)}</g>`;
     }
-    return out;
+    const k = 214 / (206 + shift * 23);                 // a moved layer must stay inside the drawing
+    return shift ? `<g transform="translate(3 ${(125 - 125 * k).toFixed(1)}) scale(${k.toFixed(3)})">${out}</g>` : out;
   },
   // complex ion: n ligands l around the metal m, on a coloured solution
   complex({ n, m, l, color }) {

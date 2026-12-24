@@ -45,7 +45,7 @@ export const BIO = {
   // body cell with a mitochondrion; g glucose, o oxygen, atp made (left out = not shown)
   cell({ g, o, atp }) {
     const works = o >= 6, sugar = Array.from({ length: g }, (_, i) => { const x = 40 + i * 26; return `<path d="M${x - 10} 62 l5 -9 h10 l5 9 l-5 9 h-10Z" fill="${R}" stroke="#fff" stroke-width="2"/>`; }).join('');
-    const air = Array.from({ length: o }, (_, i) => { const x = 34 + (i % 12) * 13.6, y = 88 + Math.floor(i / 12) * 15; return `<circle cx="${x - 2.6}" cy="${y}" r="4.200" fill="${B}"/><circle cx="${x + 2.6}" cy="${y}" r="4.200" fill="${B}"/>`; }).join('');
+    const air = Array.from({ length: o }, (_, i) => { const x = 39 + (i % 8) * 20.3, y = 82 + Math.floor(i / 8) * 13; return `<circle cx="${x - 4}" cy="${y}" r="4" fill="${B}"/><circle cx="${x + 4}" cy="${y}" r="4" fill="${B}"/>`; }).join('');
     return `<path d="M60 24 H160 C200 24 210 50 208 100 V170 C208 218 190 236 150 236 H66 C24 236 12 214 12 170 V84 C12 44 26 24 60 24Z" fill="#E4FAEA" stroke="${INK}" stroke-width="6"/>${sugar}${air}` +
       `<g opacity="${works ? 1 : 0.35}"><rect x="34" y="122" width="152" height="62" rx="31" fill="${works ? '#FFD3D8' : '#E6EBF2'}" stroke="${works ? R : '#98A2B3'}" stroke-width="6"/><path d="M56 170 V140 Q63 130 70 140 V160 Q77 172 84 160 V140 Q91 130 98 140 V160 Q105 172 112 160 V140 Q119 130 126 140 V160 Q133 172 140 160 V140 Q147 130 154 140 V168" fill="none" stroke="${works ? R : '#98A2B3'}" stroke-width="5" stroke-linecap="round"/></g>` +
       (atp === undefined ? '' : `<rect x="54" y="196" width="112" height="30" rx="15" fill="${G}"/>${label(110, 218, atp + ' ГФА', '#06280F', 19)}`);

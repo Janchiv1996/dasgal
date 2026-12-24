@@ -1,5 +1,5 @@
 // Every number and switch that can be tuned. Change behaviour here first, before touching code.
-export const VERSION = '0.6.1';
+export const VERSION = '0.6.3';
 
 // Server for accounts. null = progress stays on this device. See server/README.md
 // The student database (Supabase project shine-mongol-dasgal). This key is public by design; never put a secret key here.

@@ -84,6 +84,14 @@ same(typedKinds > 250, true, 'problem.js: enough typed problems');
 const back = { unit: 'г', options: [{ text: '5.867', right: true, mistake: null }, { text: '17.6', right: false, mistake: 'massratio' }] }, says = (v, text) => { const j = judge(back, { value: v, text }); return j.right || j.mistake || j.note; };
 same([says(5.87, '5.87'), says(5.9, '5.9'), says(5.8, '5.8'), says(6, '6'), says(17.6, '17.6'), says(58.67, '58.67'), says(-5.867, '-5.867'), says(3, '3')], [true, true, true, 'round', 'massratio', 'ten', 'sign', 'far'], 'judge.js: rounding and other slips');
 
+/* ---- 4c. drawings: particles never cut into each other, formulas stay inside the picture ---- */
+const { scatter } = await use('js/ui/scatter.js');
+for (const [n, box, rad] of [[24, [30, 126, 160, 94], 11.5], [26, [44, 60, 132, 120], 8], [12, [44, 190, 132, 26], 8], [50, [42, 60, 136, 160], 6.5]]) {
+  const P = scatter(n, box, rad), near = Math.min(...P.flatMap((a, i) => P.slice(0, i).map(b => Math.hypot(a[0] - b[0], a[1] - b[1]))));
+  if (near < 2 * rad - 1.5) bad.push(`scatter.js: ${n} particles of radius ${rad} overlap: ${near.toFixed(1)}`);
+  if (P.some(([x, y]) => x < box[0] - 0.1 || x > box[0] + box[2] + 0.1 || y < box[1] - 0.1 || y > box[1] + box[3] + 0.1)) bad.push('scatter.js: a particle left its box');
+}
+
 /* ---- 5. the report names the right files ---- */
 const L = await use('js/core/log.js');
 same(L.filesFrom('Error\n at x (https://a.b/js/ui/ring.js:12:3)\n at y (https://a.b/js/screens/home.js:9:1)', 'js/main.js'), ['js/ui/ring.js:12', 'js/screens/home.js:9'], 'log.js: files from an error');

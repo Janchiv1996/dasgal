@@ -21,6 +21,12 @@ def new(b, w, hgt, **k):
     p.on('pageerror', lambda e: bad.append(f'{p.url}: {e}')); return p
 def open_(p, hash_, wait='main > *'):
     p.goto('about:blank'); p.goto(URL + '#' + hash_); p.wait_for_selector(wait); p.wait_for_timeout(250)
+# words on words, a name on a circle, a circle on a circle
+COVER = r'''()=>{const out=[];const T=[...document.querySelectorAll('main *')].filter(e=>e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&!e.closest('svg,[inert],.dock,.confetti,.figcaption')&&getComputedStyle(e).visibility!=='hidden');
+const box=e=>{const r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()].filter(q=>q.width>2)};const B=T.map(e=>[e,box(e)]);
+for(let i=0;i<B.length;i++)for(let j=0;j<i;j++){const[a,ra]=B[i],[b,rb]=B[j];if(a.contains(b)||b.contains(a))continue;for(const p of ra)for(const q of rb){const w=Math.min(p.right,q.right)-Math.max(p.left,q.left),h=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(w>3&&h>6){out.push(a.textContent.trim().slice(0,25)+' × '+b.textContent.trim().slice(0,25));break}}}
+const D=[...document.querySelectorAll('.road .open .stop')].map(e=>[e,...['.disc','.name'].map(s=>e.querySelector(s).getBoundingClientRect())]);const hit=(p,q)=>Math.min(p.right,q.right)-Math.max(p.left,q.left)>2&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>2;
+D.forEach(([e,d,n],i)=>{if(hit(d,n))out.push('name on own circle: '+e.textContent.slice(0,20));D.slice(0,i).forEach(([f,d2,n2])=>{if(hit(d,d2)||hit(d,n2)||hit(n,d2)||hit(n,n2))out.push('stops: '+e.textContent.slice(0,20)+' × '+f.textContent.slice(0,20))})});return [...new Set(out)].slice(0,8)}'''
 def shot(p, name, full=True):
     if OUT: p.wait_for_timeout(500); p.screenshot(path=f'{OUT}/{name}.png', full_page=full)
 def fits(p, where):
@@ -29,6 +35,7 @@ def fits(p, where):
     check(not small, f'{where}: too small to tap: {small}')
     cut = p.evaluate('''[...document.querySelectorAll('main *')].filter(e => e.children.length === 0 && e.textContent.trim() && !e.closest('svg, pre, .track') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline').map(e => e.textContent.trim().slice(0, 30))''')
     check(not cut, f'{where}: text does not fit: {cut}')
+    over = p.evaluate(COVER); check(not over, f'{where}: things cover each other: {over}')
     raw = p.evaluate(r'''document.querySelector('main').innerText.match(/_\(|\)_|\*\*|\[[rb]:|undefined|NaN(?![O₃])|\{[^{}]*\|/)?.[0]'''); check(not raw, f'{where}: markup or broken text on the page: {raw}')
 
 def answer(p, right, mistake=None):       # the page never says which is right, so ask the app's own code
@@ -153,6 +160,11 @@ with sync_playwright() as pw:
     open_(p, 'practice-moles-longatoms-3'); p.locator('.dock .second').click(); check(p.locator('.hints li').count() == 1, 'no hint in a long problem')
     p.locator('.gear').click(); p.locator('.toggle').nth(3).click(); p.locator('.settings .close').click(); check(not p.locator('.name .en').is_visible(), 'English words cannot be switched off'); open_(p, 'home'); check(p.evaluate("document.documentElement.classList.contains('no-en')"), 'settings are forgotten')
     open_(p, 'practice-atom-neutrons-7'); p.keyboard.press('2'); check(p.locator('.choice.on').count() == 1, 'keys 1-4 do not choose'); p.keyboard.press('Enter'); check(p.locator('.dock.up').count() == 1, 'Enter does not check'); p.keyboard.press('Enter'); p.wait_for_timeout(200); check(p.locator('.dock.up').count() == 0, 'Enter does not go on')
+
+    # the roadmap at many window sizes, his own (3413 x 1694) first: every unit opened
+    for w, hgt in ((3413, 1694), (1920, 950), (1024, 768), (820, 1100), (360, 740)):
+        p = new(b, w, hgt); open_(p, 'chem'); fits(p, f'roadmap {w} unit 1')
+        for k in range(1, p.locator('.unit-head').count()): p.locator('.unit-head').nth(k).click(); p.wait_for_timeout(420); fits(p, f'roadmap {w} unit {k + 1}')
 
     # one broken file: only its part fails, and the report names the file
     crash = lambda r: r.fulfill(content_type='text/javascript', body="export const x = 1;\nexport default () => nothingHere.x;\nexport const render = () => nothingHere.x;")

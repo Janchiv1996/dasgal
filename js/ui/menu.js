@@ -21,4 +21,4 @@ export const menu = active => h('header.menu', h('div.in', logo(),
     const n = it.count?.() || 0;
     return h('a.item', { href: '#' + it.id, 'aria-current': it.id === active ? 'page' : null }, icon(it.d), h('span', T.menu[it.id]), n > 0 && h('b.count', n));
   })),
-  h('a.me', { href: '#login' }, store.user ? store.user.email : T.login.title), gear()));
+  h('a.me', { href: '#login' }, h('span', store.user ? store.user.email : T.login.title)), gear()));

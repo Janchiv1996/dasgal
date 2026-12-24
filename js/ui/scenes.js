@@ -1,6 +1,7 @@
 // Drawings used in lessons. scene({ kind: 'beaker', n: 10, v: 50 }) gives an element.
 // A new drawing = one new function here, in scenes-atom.js, scenes-lab.js, scenes-graph.js or scenes-bio.js, returning SVG text for a 220 x 250 box.
 import { svg } from '../core/h.js';
+import { scatter } from './scatter.js';
 import { BIO } from './scenes-bio.js';
 import { ATOM } from './scenes-atom.js';
 import { LAB } from './scenes-lab.js';
@@ -25,15 +26,15 @@ const SCENES = {
     const height = Math.round(196 * v / 100), top = 236 - height, c = n / v;
     const water = c < 0.15 ? '#A8D8FF' : c < 0.3 ? '#74BFFF' : c < 0.6 ? '#469FFF' : B;
     return `<rect x="30" y="${top}" width="160" height="${height}" fill="${water}"/>` +
-      spread(n, 40, top + 6, 140, height - 14).map(([x, y]) => dot(x, y, n > 14 ? 6.5 : 9, R)).join('') +
+      scatter(n, [42, top + 11, 136, Math.max(2, height - 24)], n > 14 ? 6.5 : 9).map(([x, y]) => dot(+x.toFixed(1), +y.toFixed(1), n > 14 ? 6.5 : 9, R)).join('') +
       `<path d="M18 14 L30 26 V236 H190 V26 L202 14" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
   },
   // n water molecules
   molecules({ n }) {
     const cols = n > 4 ? 3 : 2, rows = Math.ceil(n / cols);
     return frame() + Array.from({ length: n }, (_, i) => {
-      const x = 14 + 192 * (i % cols + 0.5) / cols, y = 30 + 200 * (Math.floor(i / cols) + 0.5) / rows, s = n > 4 ? 0.8 : 1;
-      return `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s}) rotate(${(i * 37) % 50 - 25})">${dot(-21, 17, 13, R)}${dot(21, 17, 13, R)}${dot(0, -4, 23, B)}</g>`;
+      const x = 14 + 192 * (i % cols + 0.5) / cols, y = 30 + 200 * (Math.floor(i / cols) + 0.5) / rows, s = n > 4 ? 0.74 : 1;
+      return `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s}) rotate(${(i * 37) % 30 - 15})">${dot(-22, 13, 12, R)}${dot(22, 13, 12, R)}${dot(0, -5, 20, B)}</g>`;
     }).join('');
   },
   // a red and b blue atoms; whole groups of the simplest ratio stand in a green frame
@@ -51,7 +52,7 @@ const SCENES = {
   },
   // h H2 (red) and o O2 (blue) molecules; plain: no hint, else finished 2 H2 + O2 sets are framed and the rest stands below
   sets({ h, o, plain }) {
-    const two = (x, y, c, r) => dot(x - r * 0.8, y, r, c) + dot(x + r * 0.8, y, r, c);
+    const two = (x, y, c, r) => dot(x - r * 0.97, y, r, c) + dot(x + r * 0.97, y, r, c);
     let out = frame();
     if (plain) { for (const [i, [x, y]] of spread(h + o, 26, 38, 168, 184).entries()) out += two(x, y, i % Math.ceil((h + o) / o) === 1 && i / Math.ceil((h + o) / o) < o ? B : R, 9); return out; }
     const k = Math.min(Math.floor(h / 2), o), high = k ? Math.min(50, 150 / k) : 0;

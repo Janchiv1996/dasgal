@@ -34,7 +34,7 @@ button { cursor: pointer; }
 
 .in { width: min(1560px, 100% - clamp(32px, 7vw, 120px)); margin-inline: auto; }
 main.page { width: min(1240px, 100% - clamp(32px, 7vw, 120px)); margin-inline: auto; padding: 40px 0 72px; }
-.alone > main.page { width: min(1160px, 100% - clamp(32px, 6vw, 64px)); margin-inline: auto; padding: 20px 0 48px; }
+.alone > main.page { width: min(1160px, 100% - clamp(32px, 6vw, 64px)); margin-inline: auto; padding: clamp(20px, 5vh - 20px, 70px) 0 48px; }
 @media (max-width: 760px) { body { font-size: 17px; } main.page { padding: 12px 0 110px; } }
 /* big monitors: everything larger, not only wider margins */
 @media (min-width: 1900px) { body { zoom: 1.35; } }

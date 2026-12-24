@@ -1,7 +1,7 @@
 /* Practice, js/screens/practice.js */
 .practice { display: grid; gap: 26px; }
 .practice .top { flex-wrap: wrap; }
-.name { flex: 1; min-width: 200px; line-height: 1.35; } .name small { display: flex; gap: 10px; align-items: center; margin-top: 4px; font-size: 16px; color: var(--grey); }
+.top .name { flex: 1; min-width: 200px; line-height: 1.35; } .top .name small { display: flex; gap: 10px; align-items: center; margin-top: 4px; font-size: 16px; color: var(--grey); }
 .meter { display: flex; align-items: center; gap: 16px; flex: 1.3; min-width: 240px; }
 .meter { position: relative; } .meter .track { flex: 1; overflow: visible; margin-bottom: 20px; margin-top: 4px; } .meter .track i { min-width: 0; }
 .meter em { position: absolute; top: -4px; height: 26px; border-left: 3px solid var(--green-edge); font-style: normal; font-size: 14px; font-weight: 700; color: var(--grey); line-height: 1; padding-top: 28px; text-indent: -9px; }
