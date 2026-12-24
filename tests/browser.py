@@ -176,6 +176,10 @@ with sync_playwright() as pw:
         p = new(b, w, hgt); open_(p, 'chem'); fits(p, f'roadmap {w} unit 1')
         for k in range(1, p.locator('.unit-head').count()): p.locator('.unit-head').nth(k).click(); p.wait_for_timeout(420); fits(p, f'roadmap {w} unit {k + 1}')
 
+    for w, hgt in ((3413, 1694), (1920, 950), (820, 1100)):         # the lecture: the whole film is seen at every size
+        p = new(b, w, hgt); open_(p, 'lesson-limiting'); lecture(p, f'lecture {w}', f'lecture-{w}'); p.locator('.film-bar button').nth(1).click(); p.wait_for_timeout(500)
+        cut = p.evaluate("(() => { const v = document.querySelector('.lecture video').getBoundingClientRect(), b = document.querySelector('.lecture-pic').getBoundingClientRect(); return [Math.abs(v.width / v.height - 1.6) < 0.03, v.left >= b.left - 2 && v.right <= b.right + 2 && v.bottom <= b.bottom + 2]; })()"); check(all(cut), f'lecture {w}: the film is cut off {cut}')
+
     # one broken file: only its part fails, and the report names the file
     crash = lambda r: r.fulfill(content_type='text/javascript', body="export const x = 1;\nexport default () => nothingHere.x;\nexport const render = () => nothingHere.x;")
     p = new(b, 1280, 800); p.ok_to_fail = 1; p.route('**/js/home/why.js', crash)
