@@ -29,7 +29,7 @@ export function play(el, talk) {
   const back = ms => { clearTimeout(timer); timer = setTimeout(() => el.face(el.now), ms); };
 
   el.greet = near => {
-    if (el.busy || el.now === 'sad') return;
+    if (el.busy || el.now === 'sad' || el.now === 'cry') return;
     if (!near) return back(250);
     clearTimeout(timer);
     el.face(el.now === 'sleepy' ? 'wow' : 'happy');
@@ -40,7 +40,7 @@ export function play(el, talk) {
     if (el.busy) return;
     const now = Date.now(); quick = now - last < 700 ? quick + 1 : 1; last = now;
     if (quick >= SPLASH) { quick = 0; return splash(); }
-    const m = quick >= DIZZY ? 'dizzy' : el.now === 'sad' ? 'curious' : CLICKS[(said + quick - 1) % CLICKS.length];
+    const m = quick >= DIZZY ? 'dizzy' : el.now === 'sad' || el.now === 'cry' ? 'curious' : CLICKS[(said + quick - 1) % CLICKS.length];
     el.face(m); back(m === 'dizzy' ? 2200 : 1400);
     move(el, [{ transform: 'none' }, { transform: 'scale(1.22, .72)', offset: 0.2 }, { transform: 'scale(.86, 1.18) translateY(-12%)', offset: 0.5 }, { transform: 'scale(1.06, .95)', offset: 0.8 }, { transform: 'none' }], 520);
     if (talk && quick === 1) say(talk[said++ % talk.length]);

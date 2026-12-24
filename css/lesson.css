@@ -2,12 +2,15 @@
 .lesson { display: grid; gap: 24px; }
 .top { display: flex; align-items: center; gap: 18px; min-height: 52px; }
 .close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -10px; color: var(--grey); } .close .svg { width: 22px; }
-.segments { display: flex; flex: 1; gap: 8px; } .segments i { flex: 1; height: 16px; border-radius: 8px; background: var(--track); }
+.segments { display: flex; flex: 1; gap: 8px; } .segments button { flex: 1; min-width: 0; min-height: 52px; display: grid; align-content: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--grey); font-size: 15px; font-weight: 700; line-height: 1.2; text-align: center; }
+.segments i { display: block; height: 16px; border-radius: 8px; background: var(--track); transition: transform .15s; } .segments button:enabled:hover i { transform: scaleY(1.35); } .segments button:enabled:hover span { color: var(--blue-text); } .segments button:disabled { cursor: default; color: #7A8699; } .segments .here { color: var(--ink); }
+.to-lecture { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 48px; padding: 6px 18px 6px 12px; border: 2px solid var(--line); border-radius: 24px; background: var(--white); color: var(--blue-text); font-weight: 800; box-shadow: 0 4px 0 var(--line); transition: transform .1s ease-out, box-shadow .1s ease-out; } .to-lecture:hover { border-color: var(--blue); } .to-lecture:active { transform: translateY(4px); box-shadow: 0 0 0 var(--line); } .to-lecture .svg { width: 24px; }
 .segments .on { background: var(--green); } .segments .now { background: var(--blue); }
 .lesson > h1 { max-width: 860px; }
 
 .say { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-radius: 24px; background: #F3F6FA; min-height: 92px; }
-.say p { flex: 1; } .say .btn { flex: none; }
+.say p { flex: 1; } .say .btn { flex: none; } .dock .second { padding-inline: 22px; }
+.btn.why-button { background: var(--blue-text); color: var(--white); border-color: transparent; box-shadow: 0 5px 0 #0B45A6; } .btn.why-button:active { box-shadow: 0 0 0 #0B45A6; }
 .say.ok { background: var(--ok); color: var(--ok-ink); } .say.no { background: var(--no); color: var(--no-ink); }
 /* the bar with the button: always at hand at the bottom of the screen */
 .dock { position: sticky; bottom: 14px; z-index: 3; box-shadow: 0 8px 28px rgb(16 24 40 / .16); transition: background-color .25s; } .dock.up, .dock.ok, .dock.no { animation: up .3s cubic-bezier(.3, 1.5, .5, 1); } @keyframes up { from { transform: translateY(26px); } }
@@ -40,7 +43,10 @@
 .box.hot { background: var(--blue); color: var(--white); } .box.hot .en { color: var(--white); }
 .given { width: fit-content; padding: 8px 16px; border-radius: 14px; background: var(--blue-soft); font-weight: 700; }
 @media (max-width: 760px) {
-  .lesson { gap: 18px; }
+  .lesson { gap: 18px; } .lesson .top, .practice .top { gap: 10px 12px; }
+  .lesson .top { flex-wrap: wrap; justify-content: flex-end; } .lesson .top .close { margin-right: auto; } .segments { flex-basis: 100%; order: 3; gap: 5px; } .segments button { min-height: 44px; align-content: start; padding-top: 6px; } .segments span { display: none; } .segments .here { flex: 2.6; } .segments .here span { display: block; }
+  .to-lecture { min-height: 44px; padding: 4px 13px 4px 8px; font-size: 16px; }
+  .dock .btn { padding-inline: 12px; font-size: 17px; }
   .say { flex-wrap: wrap; gap: 10px 14px; padding: 12px 14px; } .say .btn { width: 100%; } .dock { bottom: 6px; } .dock-buttons { width: 100%; } .dock-buttons .btn { flex: 1; width: auto; padding-inline: 14px; }
   .pair { gap: 12px; } .pick { padding: 12px; } .pick svg { max-height: 190px; }
   .explore { grid-template-columns: 1fr; gap: 18px; } .picture { padding: 12px; } .picture svg { max-height: 190px; } .controls { gap: 14px; } .readout { font-size: 24px; }

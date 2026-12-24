@@ -30,7 +30,6 @@ button { cursor: pointer; }
 .frac > :first-child { border-bottom: 2.5px solid currentColor; padding: 0 .3em .05em; }
 .frac > :last-child { padding: .05em .3em 0; }
 .svg { display: block; } .svg > svg { display: block; width: 100%; height: auto; }
-.loading { padding: 40vh 0; text-align: center; font-weight: 800; color: var(--grey); }
 
 .in { width: min(1560px, 100% - clamp(32px, 7vw, 120px)); margin-inline: auto; }
 main.page { width: min(1240px, 100% - clamp(32px, 7vw, 120px)); margin-inline: auto; padding: 40px 0 72px; }

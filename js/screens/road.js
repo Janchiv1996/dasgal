@@ -4,7 +4,7 @@ import { SCORE } from '../core/config.js';
 import { TOPICS, unitsOf, readyIn } from '../../content/topics.js';
 import { store } from '../data/store.js';
 import { topicOf, resume } from '../brain/progress.js';
-import { has, unitBadge, unitOpen, pending } from '../brain/badges.js';
+import { has, unitBadge, unitOpen, pending, isFull } from '../brain/badges.js';
 import { scene } from '../ui/scenes.js';
 import { drop } from '../ui/drop.js';
 import { play } from '../ui/sound.js';
@@ -15,7 +15,7 @@ const WAVE = 22, GAP = 30, R = 71, AROUND = Math.round(2 * Math.PI * R);      //
 
 function stop(id, now) {
   const t = TOPICS[id], s = topicOf(store.state, id), done = !!store.state.stickers[id], share = Math.min(1, s.score / SCORE.done), here = id === now.topic;
-  const inside = [h('span.disc', scene(t.art), svg(`<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" fill="none" stroke="#E6EBF2" stroke-width="12"/>${share ? `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${done ? '#2ED158' : '#1E7BFF'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.round(AROUND * share)} 999" transform="rotate(-90 80 80)"/>` : ''}</svg>`, 'around'), done && h('b.tick', '✓')),
+  const inside = [h('span.disc', scene(t.art), svg(`<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="${R}" fill="none" stroke="#E6EBF2" stroke-width="12"/>${share ? `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${done ? '#2ED158' : '#1E7BFF'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.round(AROUND * share)} 999" transform="rotate(-90 80 80)"/>` : ''}</svg>`, 'around'), done && (isFull(id, store.state) ? h('b.tick.star', { title: T.party.full }, '★') : h('b.tick', '✓'))),
     h('span.name', h('strong', t.mn), h('span.en', `(${t.en})`), !t.ready && h('small', T.home.soon))];
   const cls = 'stop' + (done ? '.done' : '') + (here ? '.here' : '') + (t.ready ? '' : '.soon');
   const el = t.ready ? h('a.' + cls, { href: (store.state.lessons[id] ? '#practice-' : '#lesson-') + id }, inside) : h('div.' + cls, inside);

@@ -4,7 +4,8 @@ import { rich } from '../core/rich.js';
 import { note } from './sound.js';
 import { T } from '../../content/text.js';
 
-export const button = (text, onclick, kind = '') => h('button.btn' + (kind && '.' + kind), { type: 'button', onclick }, text);
+// sound: a name from content/sounds.js in place of the ordinary click
+export const button = (text, onclick, kind = '', sound) => h('button.btn' + (kind && '.' + kind), { type: 'button', 'data-sound': sound, onclick }, text);
 export const link = (text, href, kind = 'btn') => h('a.' + kind, { href }, text);
 
 // a row of answers (texts or rich pieces). pick(index) is called on a click; show(index, 'ok' | 'no' | 'on') colours one

@@ -3,15 +3,16 @@
 import { h } from './core/h.js';
 import { log, fail, at } from './core/log.js';
 import { open } from './data/store.js';
-import { applyPrefs } from './core/prefs.js';
+import { applyPrefs, calm } from './core/prefs.js';
 import { listen } from './ui/sound.js';
 import { menu } from './ui/menu.js';
 import { broken, askReport } from './ui/report.js';
+import { sweep } from './ui/whoosh.js';
 
 // route name -> file in js/screens/, and which menu item is lit. No menu = full attention (lesson, practice)
 const ROUTES = {
   home: { file: 'home', menu: 'home' }, chem: { file: 'road', menu: 'chem' }, bio: { file: 'road', menu: 'bio' }, review: { file: 'review', menu: 'review' }, mistakes: { file: 'mistakes', menu: 'mistakes' },
-  clips: { file: 'clips', menu: 'clips' }, stickers: { file: 'stickers', menu: 'stickers' }, login: { file: 'login', menu: 'login' }, debug: { file: 'debug', menu: '' },
+  clips: { file: 'clips', menu: 'clips' }, sounds: { file: 'sounds', menu: '' }, stickers: { file: 'stickers', menu: 'stickers' }, login: { file: 'login', menu: 'login' }, debug: { file: 'debug', menu: '' },
   lesson: { file: 'lesson' }, practice: { file: 'practice' }, fix: { file: 'practice' }, check: { file: 'check' },
 };
 
@@ -22,13 +23,25 @@ let turn = 0;
 async function show() {
   const [route, ...args] = location.hash.slice(1).split('-'), r = ROUTES[route] || ROUTES.home, name = ROUTES[route] ? route : 'home', mine = ++turn;
   at({ screen: r.file, problem: null }); log('screen', location.hash || '#home');
-  let page;
-  try { page = await (await import(`./screens/${r.file}.js`)).render({ route: name, args, go, redraw: show }); }
-  catch (e) { fail(`js/screens/${r.file}.js`, e); page = broken(); }
-  if (mine !== turn) return;       // the student has already gone somewhere else
-  root.className = r.menu === undefined ? 'alone' : '';
-  root.replaceChildren(...(r.menu === undefined ? [] : [menu(r.menu)]), h('main' + (r.file === 'home' || r.file === 'road' ? '' : '.page'), page));
-  scrollTo(0, 0);
+  const load = (async () => {
+    try { return await (await import(`./screens/${r.file}.js`)).render({ route: name, args, go, redraw: show }); }
+    catch (e) { fail(`js/screens/${r.file}.js`, e); return broken(); }
+  })();
+  const swap = page => {
+    if (mine !== turn) return;       // the student has already gone somewhere else
+    root.className = r.menu === undefined ? 'alone' : '';
+    root.replaceChildren(...(r.menu === undefined ? [] : [menu(r.menu)]), h('main' + (r.file === 'home' || r.file === 'road' ? '' : '.page'), page));
+    scrollTo(0, 0);
+  };
+  if (!root.querySelector('.start')) return sweep(load, swap);
+  if (await hello() && mine === turn) sweep(load, swap); else swap(await load);      // the first screen
+}
+
+// the first screen (index.html) stays long enough to be seen, once in a visit: true when it was this time
+async function hello() {
+  try { if (calm() || sessionStorage.getItem('dasgal:hello')) return false; sessionStorage.setItem('dasgal:hello', '1'); } catch { return false; }
+  await new Promise(go => setTimeout(go, Math.max(0, 1500 - performance.now())));
+  return true;
 }
 
 addEventListener('hashchange', show);

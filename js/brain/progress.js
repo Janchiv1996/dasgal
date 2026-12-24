@@ -2,7 +2,7 @@
 import { SCORE, REVIEW, MISTAKE, WEEK } from '../core/config.js';
 
 const DAY = 86400000;
-export const empty = () => ({ v: 1, topics: {}, mistakes: {}, lessons: {}, stickers: {}, days: {}, place: null, at: 0 });   // stickers: topics finished at least once, and 'unit:<id>' for passed unit checks
+export const empty = () => ({ v: 1, topics: {}, mistakes: {}, lessons: {}, stickers: {}, days: {}, place: null, at: 0 });   // stickers: topics finished at least once, 'unit:<id>' for passed unit checks, 'full:<topic>' for topics that reached 100
 export const topicOf = (state, id) => state.topics[id] || { score: 0, tries: 0, right: 0, done: false, step: 0, due: 0, at: 0 };
 export const dayKey = ms => { const d = new Date(ms); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
 
@@ -30,6 +30,7 @@ export function answer(state, a) {
     t.done = true; t.step = 0; t.due = a.at + REVIEW.days[0] * DAY; news.push('done');
     if (!s.stickers[a.topic]) { s.stickers[a.topic] = a.at; news.push('sticker'); }
   }
+  if (t.score === 100 && !s.stickers['full:' + a.topic]) { s.stickers['full:' + a.topic] = a.at; news.push('full'); }
   s.topics[a.topic] = t;
 
   if (!a.right && a.mistake) {

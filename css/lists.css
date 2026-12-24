@@ -13,15 +13,17 @@
 .table { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: clamp(2px, .4vw, 6px); }
 .element { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: clamp(4px, .8vw, 12px); border: 2px dashed var(--line); color: var(--grey); }
 .element small { position: absolute; top: 3px; left: 6px; font-size: clamp(8px, .8vw, 13px); line-height: 1.2; } .element b { font-size: clamp(11px, 1.7vw, 26px); line-height: 1; }
+.element .star { position: absolute; right: 4px; top: 1px; font-size: clamp(8px, 1vw, 16px); line-height: 1.2; color: var(--red-text); }
 .element.got { border: 2px solid #17963A; background: var(--green); color: var(--green-ink); }
 .empty { display: grid; justify-items: center; gap: 16px; padding: 12vh 0; text-align: center; }
 .login { display: grid; justify-items: center; gap: 18px; width: 100%; max-width: 440px; margin: 0 auto; text-align: center; }
 .login form { display: grid; gap: 14px; width: 100%; text-align: left; } .login label { display: grid; gap: 4px; font-weight: 700; }
 .login input { width: 100%; min-height: 54px; padding: 0 16px; border: 3px solid var(--line); border-radius: 16px; background: var(--white); font-weight: 500; }
 .login .row { justify-content: center; } .login .note { padding: 12px 18px; border-radius: 16px; background: var(--blue-soft); } .problem { color: var(--red-text); font-weight: 700; } .problem:empty { display: none; } .busy { opacity: .5; pointer-events: none; }
+.sound-set { display: grid; gap: 14px; padding: 22px; border: 3px solid var(--line); border-radius: 26px; } .sound-set.now { border-color: var(--green-edge); } .sound-set header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 60px; } .sound-set header > :last-child { margin-left: auto; } .sound-set .tag { padding: 3px 12px; border-radius: 12px; background: var(--ok); color: var(--ok-ink); font-weight: 700; font-size: 16px; } .sound-set .pick-topic { background: var(--white); }
 .debug .btn { justify-self: start; } .debug pre { overflow: auto; max-height: 320px; padding: 14px; border-radius: 14px; background: #F3F6FA; font: 14px/1.5 ui-monospace, monospace; } .mood { text-align: center; padding: 10px; }
 @media (max-width: 760px) {
-  .element small { top: 0; left: 2px; font-size: 7px; } .element { border-width: 1px; }
+  .element small { top: 0; left: 2px; font-size: 7px; } .element .star { right: 1px; top: -1px; font-size: 6px; } .element { border-width: 1px; }
   .mistake, .mistake.wide { grid-template-columns: 1fr; } .mistake .scene { width: 130px; } .mistake .btn { width: 100%; }
   .album { grid-template-columns: 1fr 1fr; gap: 12px; } .slot { padding: 12px 8px; }
 }

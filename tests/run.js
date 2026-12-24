@@ -13,7 +13,9 @@ const walk = dir => readdirSync(join(root, dir), { withFileTypes: true }).flatMa
 const { checkContent } = await use('js/brain/check.js');
 bad.push(...await checkContent(400));
 const { CLIPS } = await use('content/clips.js'), { STICKERS } = await use('content/stickers.js');
+const { SETS, WHEN } = await use('content/sounds.js');
 for (const [id, c] of Object.entries(CLIPS)) if (!c.soon) for (const x of ['mp4', 'jpg']) if (!existsSync(join(root, `assets/clips/${c.file || id}.${x}`))) bad.push(`assets/clips/${c.file || id}.${x} is missing`);
+for (const [id, s] of Object.entries(SETS)) for (const k of Object.keys(WHEN)) if (!s[k]) bad.push(`content/sounds.js: ${id} has no "${k}"`); else if (!existsSync(join(root, 'assets/sounds/' + s[k][0]))) bad.push(`assets/sounds/${s[k][0]} is missing`);
 for (const s of Object.values(STICKERS)) if (!existsSync(join(root, `assets/stickers/${s.who}.webp`))) bad.push(`assets/stickers/${s.who}.webp is missing`);
 
 /* ---- 2. structure: this is what keeps every fix small ---- */
@@ -49,8 +51,9 @@ const play = (state, list, at = T0) => { let news = []; for (const a of list) { 
 const many = (n, a = {}) => Array(n).fill(a);
 let r = play(P.empty(), many(Math.ceil(SCORE.done / SCORE.gain[1])));
 same(r.news, ['done', 'sticker'], 'progress.js: finishing a topic');
+{ const top = play(r.state, many(6)), again = play(top.state, many(3)); same([top.state.topics.conc.score, top.news, again.news], [100, ['full'], []], 'progress.js: 100 points are celebrated once'); }
 same(P.dueTopics(r.state, T0 + 6 * DAY), [], 'progress.js: not due after 6 days'); same(P.dueTopics(r.state, T0 + 8 * DAY), ['conc'], 'progress.js: due after 8 days');
-let later = play(r.state, many(3), T0 + 8 * DAY); same(later.news, ['remembered'], 'progress.js: review passed');
+let later = play(r.state, many(3), T0 + 8 * DAY); same(later.news.filter(n => n !== 'full'), ['remembered'], 'progress.js: review passed');
 same(P.dueTopics(later.state, T0 + 20 * DAY), [], 'progress.js: second review waits 21 days');
 later = play(r.state, many(3, { right: false, mistake: 'cm3' }), T0 + 8 * DAY); same([later.news, later.state.topics.conc.done], [['reopened'], false], 'progress.js: review failed');
 let m = play(P.empty(), [{ right: false, mistake: 'cm3' }]); same([m.state.topics.conc.score, P.openMistakes(m.state).length], [0, 1], 'progress.js: a wrong answer');
@@ -65,6 +68,8 @@ const matter = Object.fromEntries(UNITS[0].topics.map(t => [t, 1])), rest = { ..
 same([B.unitOpen('matter', matter), B.unitOpen('matter', rest), B.has('unit:matter', matter), B.pending(matter).id, B.pending({ ...matter, 'unit:matter': 1 })], [true, false, false, 'matter', undefined], 'badges.js: the scientist comes after the check');
 same(B.won('unit:matter', { ...matter, 'unit:matter': 1 }).map(x => x.who).length, 1, 'badges.js: one scientist for the unit');
 
+{ const all = P.empty(), last = UNITS[0].topics.at(-1); for (const t of UNITS[0].topics) all.stickers[t] = 1; const one = play(P.empty(), many(20)).state;
+  same([B.after(last, all).where, B.after('conc', one).topic !== 'conc', B.isFull('conc', one)], ['check-matter', true, true], 'badges.js: the way after a finished topic'); }
 for (const u of UNITS) { const plan = checkPlan(await Promise.all(u.topics.map(loadTopic))); same([plan.length, new Set(plan.map(x => x.topic.id)).size], [10, Math.min(10, u.topics.length)], `unitcheck.js: ${u.id} asks every topic`); }
 const both = merge(r.state, play(P.empty(), [{ topic: 'moles' }], T0 + 5).state);
 same([both.topics.conc.done, both.topics.moles.tries, merge(null, null).topics], [true, 1, {}], 'merge.js: two devices');

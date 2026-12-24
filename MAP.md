@@ -26,6 +26,7 @@ Read this file first, then open only the file named below. No build step: the fi
 | Written questions with fixed answers (biology) | the topic's problems.js; how they become problems: content/concept.js |
 | Clip list | content/clips.js, files in assets/clips/ |
 | The words beside a clip | content/clips/ (nine, ten, eleven, twelve, bio) |
+| The first screen while the site loads (large name, hopping drop) | index.html, css/whoosh.css, how long it stays: hello() in js/main.js |
 | The logo, the browser tab picture, the phone icon, the name | tools/logo.py makes assets/logo/, the name: app in content/text.js, title in index.html |
 | Which scientist, sticker fact | content/stickers.js, pictures in assets/stickers/ |
 | Points, pass mark 80, review days, 3 to clear a mistake, server address | js/core/config.js |
@@ -54,12 +55,17 @@ Read this file first, then open only the file named below. No build step: the fi
 | How many problems are typed, how many have choices | TYPED in js/core/config.js |
 | The explanation film: order, speed, path with the drop | js/ui/film.js, css/film.css |
 | The explanation film: its pictures | content/film.js |
-| Sounds, vibration | js/ui/sound.js |
+| Which sound is played when, how loud, the set for everyone (BEST) | content/sounds.js, files in assets/sounds/ (tools/sounds.py). Listen and compare: `#sounds` (js/screens/sounds.js) |
+| How sounds are played, vibration | js/ui/sound.js |
+| The drop that flies across between pages and problems, its tricks, speed | js/ui/whoosh.js, css/whoosh.css |
+| "Why", "skip", "give up" buttons | js/ui/question.js (why), js/screens/practice.js (skip, give up), js/screens/lesson.js (in a lesson), after how many mistakes: STUCK in js/core/config.js |
+| The "give up" window with the crying drop | js/ui/giveup.js, css/windows.css, the drop's face: cry in js/ui/drop.js |
+| The lecture in a window, the lecture button | js/ui/lecture-window.js, css/windows.css, button: css/lesson.css |
 | Settings window | js/ui/settings.js, saved by js/core/prefs.js |
-| Celebration, confetti | js/ui/party.js, css/windows.css |
+| Celebration, confetti, what happens at 80 and at 100 points | js/ui/party.js, css/windows.css, where it leads: after() in js/brain/badges.js |
 | Menu | js/ui/menu.js, css/menu.css |
 | Report window, broken screen message | js/ui/report.js, css/windows.css |
-| Lesson frame, message bar | js/screens/lesson.js, css/lesson.css |
+| Lesson frame, row of steps, back button, message bar | js/screens/lesson.js, css/lesson.css |
 | One kind of lesson step | js/steps/predict.js, js/steps/explore.js, js/steps/link.js, js/steps/solve.js |
 | Home page: order of the sections | js/screens/home.js, looks: css/home.css (one block per section) |
 | Home: first section with the big drop and water | js/home/hero.js |

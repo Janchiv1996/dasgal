@@ -17,6 +17,7 @@
 .solution .label { display: block; color: var(--grey); font-size: 16px; }
 .solution .work { display: block; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
+.star { font-style: normal; color: var(--red); }
 .beads { display: inline-flex; gap: 7px; vertical-align: middle; }
 .beads i { width: 16px; height: 16px; border-radius: 50%; background: var(--track); border: 2px solid var(--line); }
 .beads i.on { background: var(--green); border-color: var(--green-edge); }

@@ -36,7 +36,8 @@ export function buildFor(topic, kind, mistake, seed) {
 export const levelFor = score => SCORE.levelFrom.filter(from => score >= from).length;
 
 // the next kind for this student: right level, not the same kind twice in a row when there is a choice
-export function nextKind(topic, score, lastKind, random = Math.random, mistake = null) {
+// skipped: kinds the student gave up on in this visit; they come back only when nothing else is left
+export function nextKind(topic, score, lastKind, random = Math.random, mistake = null, skipped = []) {
   let kinds = Object.entries(topic.problems);
   if (mistake) kinds = kinds.filter(([, p]) => p.mistakes.includes(mistake));
   else {
@@ -47,6 +48,14 @@ export function nextKind(topic, score, lastKind, random = Math.random, mistake =
   }
   const names = kinds.map(([k]) => k);
   const other = names.filter(k => k !== lastKind);
-  const list = other.length ? other : names;
+  const fresh = other.filter(k => !skipped.includes(k)), list = fresh.length ? fresh : other.length ? other : names;
   return list[Math.floor(random() * list.length)];
+}
+
+// the kinds that are not `kind`, the easiest ones or those nearest to its level. For «skip» and «easy problem»
+export function otherKind(topic, kind, skipped = [], easiest = false, random = Math.random) {
+  const kinds = Object.entries(topic.problems).filter(([k]) => k !== kind), left = kinds.filter(([k]) => !skipped.includes(k)), pool = left.length ? left : kinds;
+  if (!pool.length) return kind;
+  const from = easiest ? 1 : topic.problems[kind].level, far = ([, p]) => Math.abs(p.level - from) + (p.level > from ? 0.5 : 0), best = Math.min(...pool.map(far)), list = pool.filter(x => far(x) === best);
+  return list[Math.floor(random() * list.length)][0];
 }

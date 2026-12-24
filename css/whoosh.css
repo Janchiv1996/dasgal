@@ -1,0 +1,23 @@
+/* The drop that moves the pages (js/ui/whoosh.js) and the first screen (index.html). They lie outside the page, over everything, and never catch a click */
+html { overflow-x: clip; }
+.sweep, .dash { position: fixed; z-index: 50; pointer-events: none; }
+.sweep { inset: 0; overflow: hidden; } .sweep > * { position: absolute; will-change: transform; }
+.sweep .water { left: -26vw; top: 0; width: 152vw; height: 100%; } .sweep .water > svg { width: 100%; height: 100%; }
+.rider { left: 50%; top: calc(50% - var(--ride) * .55); width: var(--ride); height: var(--ride); }
+.dash { left: 0; bottom: 17vh; } .dash .rider { position: relative; left: 0; top: 0; }
+.rider .floor { display: none; } .rider .drop { position: relative; z-index: 1; }
+.surf .trick { animation: surf .42s ease-in-out infinite alternate; } .roll .trick { animation: roll .62s linear infinite; transform-origin: 50% 58%; }
+.leap .trick { animation: leap .37s cubic-bezier(.3, .7, .5, 1) infinite alternate; } .fly .trick { transform: rotate(68deg); transform-origin: 50% 58%; }
+@keyframes surf { from { transform: rotate(16deg) translateY(4%); } to { transform: rotate(5deg) translateY(-9%); } }
+@keyframes roll { to { transform: rotate(360deg); } }
+@keyframes leap { from { transform: translateY(14%) scale(1.1, .88); } to { transform: translateY(-34%) scale(.94, 1.08); } }
+/* what it leaves behind: three strokes */
+.wake { position: absolute; right: 92%; top: 26%; display: grid; justify-items: end; gap: calc(var(--ride) * .13); } .wake i { height: calc(var(--ride) * .07); border-radius: 99px; background: #7DB8FF; }
+.wake i:nth-child(1) { width: calc(var(--ride) * .7); } .wake i:nth-child(2) { width: calc(var(--ride) * 1.25); background: var(--blue); } .wake i:nth-child(3) { width: calc(var(--ride) * .5); background: var(--green); }
+
+/* the first screen: the name as large as the screen allows, the drop hops on it */
+.start { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; background: var(--white); }
+.start .name { display: block; width: min(86vw, 1500px); height: auto; } .start .hopper { display: block; width: min(25vw, 300px, 32vh); height: auto; margin-bottom: 1vh; transform-origin: 50% 95%; animation: hop .72s cubic-bezier(.3, .6, .5, 1) infinite; }
+@media (max-width: 760px) { .start .name { width: 88vw; } .start .hopper { width: 42vw; margin-bottom: 14px; } }
+@keyframes hop { 0%, 100% { transform: scale(1.12, .84); } 45% { transform: translateY(-16%) scale(.95, 1.06); } }
+@media (prefers-reduced-motion: reduce) { .start .hopper { animation: none; } }

@@ -1,5 +1,5 @@
 // The student's settings, kept on this device. A new setting = one line in START and one row in js/ui/settings.js
-const KEY = 'dasgal:prefs', START = { sound: true, buzz: true, motion: 'auto', en: true, film: true };
+const KEY = 'dasgal:prefs', START = { sound: true, buzz: true, motion: 'auto', en: true, film: true, set: null };       // set: a sound set of content/sounds.js, null = the one for everyone
 export const prefs = { ...START };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { /* storage blocked: the settings last until the page is closed */ }
 

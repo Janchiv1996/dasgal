@@ -1,7 +1,7 @@
 // The check at the end of a unit: #check-matter. Ten problems from all its topics, eight right gives the scientist.
 import { h } from '../core/h.js';
 import { newSeed } from '../core/num.js';
-import { CHECK } from '../core/config.js';
+import { CHECK, STUCK } from '../core/config.js';
 import { at } from '../core/log.js';
 import { build } from '../brain/problem.js';
 import { checkPlan } from '../brain/unitcheck.js';
@@ -13,6 +13,9 @@ import { button, link, closeX, sticker } from '../ui/bits.js';
 import { gear } from '../ui/settings.js';
 import { party } from '../ui/party.js';
 import { drop } from '../ui/drop.js';
+import { giveUp } from '../ui/giveup.js';
+import { lectureWindow } from '../ui/lecture-window.js';
+import { dash } from '../ui/whoosh.js';
 import { T } from '../../content/text.js';
 
 export async function render({ args: [id], go, redraw }) {
@@ -35,7 +38,9 @@ export async function render({ args: [id], go, redraw }) {
       record({ topic: topic.id, kind, seed: p.seed, level: p.level, right: o.right, mistake: o.mistake, canShow: p.options.map(x => x.mistake).filter(Boolean) });
       marks.push({ topic: topic.id, right: o.right });
       const now = top(marks); bar.replaceWith(now); bar = now;
-      return [button(marks.length < plan.length ? T.nextProblem : T.unitCheck.result, () => { next(); scrollTo(0, 0); })];
+      const row = marks.slice(-STUCK.giveUp), on = () => { next(); scrollTo(0, 0); dash([page.querySelector('.ask, .result')]); };
+      const out = row.length === STUCK.giveUp && row.every(m => !m.right) && marks.length < plan.length && button(T.giveUp.button, () => giveUp([[T.giveUp.lecture, () => lectureWindow(topic)], [T.giveUp.stay, on], [T.giveUp.home, () => go('home')]], T.giveUp.check), 'second');
+      return [out, button(marks.length < plan.length ? T.nextProblem : T.unitCheck.result, on)];
     }));
   }
   function end() {

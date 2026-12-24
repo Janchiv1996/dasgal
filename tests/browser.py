@@ -74,7 +74,7 @@ def lesson(p, name, tag):    # plays the whole lesson with the answers from cont
     open_(p, 'lesson-' + name)
     for n, s in enumerate(way, 1):
         where = f'{tag} lesson {name} {n}'; fits(p, where)
-        if n == 2: p.locator('.say .btn').click(); check(p.locator('.segments .on').count() == 1, where + ': step can be skipped')
+        if n == 2: p.locator('.say .btn:not(.second)').click(); check(p.locator('.segments .on').count() == 1, where + ': step can be skipped')
         if s['type'] == 'predict':
             p.locator('.pick').nth(1 - s['right']).click(); check(p.locator('.say .drop.m-sad').count() == 1, where + ': the drop is not sad'); shot(p, f'{tag}-{name}-2')
             p.locator('.pick').nth(s['right']).click()
@@ -90,7 +90,7 @@ def lesson(p, name, tag):    # plays the whole lesson with the answers from cont
                 if p.locator('.say.ok').count(): break
                 p.locator('.choice').nth(i).click()
         check(s['type'] == 'lecture' or p.locator('.say.ok').count() == 1, where + ': right answer not accepted'); fits(p, where + ' answered'); shot(p, f'{tag}-{name}-{n}' + ('b' if n == 2 else ''))
-        p.locator('.say .btn').click(); p.wait_for_timeout(120)
+        p.locator('.say .btn:not(.second)').click(); p.wait_for_timeout(120)
     p.wait_for_selector('.practice'); check(p.url.endswith('#practice-' + name), f'{name}: lesson does not end in practice')
 
 def topics(p): return ONLY if ONLY is not None else p.evaluate("import('/content/topics.js').then(m => m.readyIn('chem').concat(m.readyIn('bio')).map(t => t.id || t))")
@@ -98,9 +98,9 @@ def kinds(p):                # one right and one wrong answer for every kind of 
     open_(p, 'login')
     for t in topics(p):
         for k in p.evaluate("async t => Object.keys((await (await import('/content/topics.js')).loadTopic(t)).problems)", t):
-            open_(p, f'practice-{t}-{k}-11'); fits(p, f'{t}-{k}'); answer(p, False); fits(p, f'{t}-{k} wrong')
+            open_(p, f'practice-{t}-{k}-11'); fits(p, f'{t}-{k}'); answer(p, False); fits(p, f'{t}-{k} wrong'); p.locator('.why-button').click(); p.wait_for_timeout(80); fits(p, f'{t}-{k} why')
             open_(p, f'practice-{t}-{k}-12'); answer(p, True)
-            if p.locator('.party').count(): p.locator('.party .btn').click()
+            if p.locator('.party').count(): p.locator('.party .btn').last.click()
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path='/usr/bin/google-chrome')
@@ -111,9 +111,9 @@ with sync_playwright() as pw:
         for t in topics(p): lesson(p, t, tag)
         open_(p, 'practice-conc'); fits(p, tag + ' practice'); shot(p, tag + '-practice')
         p.locator('.check').click(); check(p.locator('.dock p').inner_text() != '', 'no hint when nothing is chosen')
-        answer(p, False); check(p.locator('.dock.no .drop.m-sad').count() == 1, 'no sad drop after a wrong answer'); fits(p, tag + ' wrong'); shot(p, tag + '-wrong')
+        answer(p, False); check(p.locator('.dock.no .drop.m-sad').count() == 1, 'no sad drop after a wrong answer'); fits(p, tag + ' wrong'); shot(p, tag + '-wrong'); check(p.locator('.film').count() == 0, 'the solution comes before it is asked for'); p.locator('.why-button').click(); p.wait_for_selector('.film'); fits(p, tag + ' why'); shot(p, tag + '-why')
         p.locator('.dock .btn:not(.second)').click(); answer(p, True); fits(p, tag + ' right'); shot(p, tag + '-right')
-        open_(p, 'fix-conc-cm3'); fits(p, tag + ' fix'); answer(p, False, 'cm3'); shot(p, tag + '-clip')
+        open_(p, 'fix-conc-cm3'); fits(p, tag + ' fix'); answer(p, False, 'cm3'); p.locator('.why-button').click(); shot(p, tag + '-clip')
         open_(p, 'mistakes'); check(p.locator('.mistake').count() > 0, 'a wrong answer is not in the notebook'); fits(p, tag + ' notebook'); shot(p, tag + '-mistakes'); open_(p, 'fix-conc-cm3'); answer(p, True)
         for _ in range(2): p.locator('.dock .btn:not(.second)').click(); answer(p, True)
         p.wait_for_selector('dialog.party'); shot(p, tag + '-fixed', False); p.locator('.party .btn').click(); p.wait_for_selector('.list'); check(p.url.endswith('#mistakes'), 'a cleared mistake does not lead back')
@@ -121,13 +121,13 @@ with sync_playwright() as pw:
         for _ in range(20):
             answer(p, True); p.wait_for_timeout(60)
             if p.locator('.party .element').count(): break
-            if p.locator('.party').count(): p.locator('.party .btn').click()
+            if p.locator('.party').count(): p.locator('.party .btn').last.click()
             p.locator('.dock .btn:not(.second)').click()
         check(p.locator('.party .element').count() == 1, 'no element for a finished topic'); fits(p, tag + ' party'); shot(p, tag + '-party', False)
-        p.locator('.party .btn').click(); open_(p, 'stickers'); check(p.locator('.element.got').count() == 1, 'element is not in the album'); shot(p, tag + '-stickers')
+        p.locator('.party .btn').last.click(); open_(p, 'stickers'); check(p.locator('.element.got').count() == 1, 'element is not in the album'); shot(p, tag + '-stickers')
         open_(p, 'home'); fits(p, tag + ' home'); shot(p, tag + '-home')
         open_(p, 'chem'); check(p.locator('.stop.done').count() == 1, 'a finished topic is not marked on the road'); shot(p, tag + '-chem')
-        q = new(b, w, hgt); open_(q, 'lesson-moles'); q.locator('.say .btn').click(); q.locator('.pick').nth(0).click(); q.locator('.pick').nth(1).click(); q.locator('.say .btn').click(); q.wait_for_timeout(150)      # leave a lesson at step 3, come back from the home page
+        q = new(b, w, hgt); open_(q, 'lesson-moles'); q.locator('.say .btn').click(); q.locator('.pick').nth(0).click(); q.locator('.pick').nth(1).click(); q.locator('.say .btn:not(.second)').click(); q.wait_for_timeout(150)      # leave a lesson at step 3, come back from the home page
         open_(q, 'home'); check('lesson-moles' in q.locator('.hero .btn').first.get_attribute('href'), 'the home page does not lead back to the lesson'); q.locator('.hero .btn').first.click(); q.wait_for_selector('.segments'); q.wait_for_timeout(200); check(q.locator('.slider').count() > 0, 'the lesson does not open where it was left')
         open_(p, 'practice-conc-prepare-4821'); one = p.locator('.ask').inner_text(); open_(p, 'practice-conc-prepare-4821'); check(one == p.locator('.ask').inner_text(), 'the same code gives another problem')
         open_(p, 'login'); p.locator('.login .quiet').first.click(); p.wait_for_timeout(200); fits(p, tag + ' join'); p.locator('form .btn').click(); check(p.locator('.problem').inner_text() != '', 'empty form is accepted'); shot(p, tag + '-join')
@@ -162,14 +162,43 @@ with sync_playwright() as pw:
 
     # the lecture goes on by itself, stops on a click, ends with a word from the drop
     p = new(b, 1280, 800); open_(p, 'lesson-moles'); p.wait_for_selector('.lecture[data-kind=clip]', timeout=12000); p.wait_for_function("document.querySelectorAll('.lecture-words .on').length > 1", timeout=20000); p.locator('.film-main').click(); check(p.evaluate("document.querySelector('.lecture video').paused"), 'the lecture does not pause')
-    # the film plays by itself after a wrong answer, stops when a clip starts, and ends with the right answer
-    p = new(b, 1280, 800); open_(p, 'practice-reacting-mass-5'); answer(p, False, 'nomass'); p.wait_for_timeout(500); check(p.locator('.film.playing').count() == 1, 'the film does not start by itself'); check(p.locator('.node.flag').count() == 1, 'the film does not mark where the student stopped')
+    # the film plays when the student asks why, stops when a clip starts, and ends with the right answer
+    p = new(b, 1280, 800); open_(p, 'practice-reacting-mass-5'); answer(p, False, 'nomass'); p.locator('.why-button').click(); p.wait_for_timeout(500); check(p.locator('.film.playing').count() == 1, 'the film does not start'); check(p.locator('.node.flag').count() == 1, 'the film does not mark where the student stopped')
     p.locator('.film-main').click(); check(p.locator('.film.playing').count() == 0, 'the film cannot be paused'); p.locator('.film-bar button').last.click(); p.wait_for_timeout(1500); check('144 г' in p.locator('.film-words').inner_text(), 'the film does not end with the right answer')
     open_(p, 'clips'); play = p.locator('.clip .film-button'); run = "[...document.querySelectorAll('video')].map(v => !v.paused)"
     play.nth(0).click(); p.wait_for_timeout(300); play.nth(1).click(); p.wait_for_timeout(300); check(p.evaluate(run)[:2] == [False, True], f'two clips play at once: {p.evaluate(run)}')
     open_(p, 'practice-moles-longatoms-3'); p.locator('.dock .second').click(); check(p.locator('.hints li').count() == 1, 'no hint in a long problem')
     p.locator('.gear').click(); p.locator('.toggle').nth(3).click(); p.locator('.settings .close').click(); check(not p.locator('.name .en').is_visible(), 'English words cannot be switched off'); open_(p, 'home'); check(p.evaluate("document.documentElement.classList.contains('no-en')"), 'settings are forgotten')
     open_(p, 'practice-atom-neutrons-7'); p.keyboard.press('2'); check(p.locator('.choice.on').count() == 1, 'keys 1-4 do not choose'); p.keyboard.press('Enter'); check(p.locator('.dock.up').count() == 1, 'Enter does not check'); p.keyboard.press('Enter'); p.wait_for_timeout(200); check(p.locator('.dock.up').count() == 0, 'Enter does not go on')
+
+    # stuck: skip after two wrong answers of a kind, give up after three in a row, the lecture opens over the problem
+    for tag, w, hgt in (('pc', 1280, 800), ('phone', 390, 844), ('big', 3413, 1694)):
+        p = new(b, w, hgt); open_(p, 'practice-conc-prepare-11'); names = lambda: p.locator('.dock .btn').all_inner_texts(); on = lambda: (p.locator('.dock .btn:not(.second)').click(), p.wait_for_timeout(750))
+        answer(p, False); check('Алгасах' not in names(), 'skip comes too early'); on(); check(p.locator('.foot code').inner_text().startswith('conc-prepare'), 'after a mistake comes another kind of problem')
+        answer(p, False); check('Алгасах' in names() and 'Бууж өгөх' not in names(), f'after two mistakes: {names()}'); on(); check('Алгасах' in names(), 'no skip before the answer'); fits(p, tag + ' skip'); answer(p, False); check('Бууж өгөх' in names(), f'after three mistakes: {names()}'); fits(p, tag + ' give up'); shot(p, tag + '-stuck')
+        p.get_by_text('Бууж өгөх').click(); check(p.locator('.give-up .drop.m-cry').count() == 1, 'the drop does not cry'); shot(p, tag + '-give-up', False); p.get_by_text('Лекц үзэх').click(); check(p.locator('.lecture-window .lecture.playing').count() == 1, 'giving up does not lead to the lecture')
+        box = p.locator('.lecture-window').bounding_box(); check(box['x'] >= 0 and box['y'] >= 0 and box['x'] + box['width'] <= w and box['y'] + box['height'] <= hgt, f'{tag}: the lecture window does not fit the screen {box}'); shot(p, tag + '-lecture-window', False)
+        p.locator('.lecture-window .close').click(); p.wait_for_timeout(750); check(p.locator('.dock.idle').count() == 1 and names() == ['Шалгах'], f'after giving up: no easy problem {names()}')
+        for _ in range(2): answer(p, False); on()
+        old = p.locator('.foot code').inner_text(); p.get_by_text('Алгасах').click(); p.wait_for_timeout(750); check(old.split('-')[1] != p.locator('.foot code').inner_text().split('-')[1], 'skip gives the same kind of problem')
+        code = p.locator('.foot code').inner_text(); p.locator('.to-lecture').click(); p.keyboard.press('Escape'); p.wait_for_timeout(200); check(p.locator('dialog').count() == 0 and code == p.locator('.foot code').inner_text(), 'the lecture button loses the problem')
+        # a lesson: back to an earlier step and forward again, skip in a step that needs the right answer
+        open_(p, 'lesson-moles'); go = lambda: (p.locator('.say .btn:not(.second)').click(), p.wait_for_timeout(750)); go(); p.locator('.pick').nth(0).click(); go(); check(p.locator('.slider').count() > 0, 'step 3 is not open'); check(p.locator('.segments button:enabled').count() == 3, 'steps that are not reached yet can be opened')
+        p.locator('.back').click(); p.wait_for_timeout(750); check(p.locator('.pick').count() == 2 and p.locator('.say .btn.off').count() == 0, 'the back button does not lead to a finished step'); p.locator('.segments button').nth(0).click(); p.wait_for_timeout(750); check(p.locator('.lesson > * .lecture').count() == 1, 'the row of steps does not lead to the lecture')
+        p.locator('.segments button').nth(2).click(); p.wait_for_timeout(750); check(p.locator('.slider').count() > 0, 'the row of steps does not lead forward'); fits(p, tag + ' lesson steps'); shot(p, tag + '-steps')
+        for v in (0, 1, 0, 1, 0): p.locator('.slider input').first.evaluate("(e, v) => { e.value = v ? e.max : e.min; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }", v)
+        check(p.locator('.dock .btn.off').count() == 0 or p.get_by_text('Алгасах').count() == 1, 'no skip after many tries with the slider')
+        # 100 points: a window with the way to the next topic, a star; the green button leads out
+        p.evaluate("async () => { const { empty } = await import('/js/brain/progress.js'), s = empty(); s.topics.conc = { score: 97, tries: 20, right: 19, done: true, step: 0, due: 0, at: 1 }; s.stickers.conc = 1; localStorage.setItem('dasgal:guest', JSON.stringify(s)); }")
+        open_(p, 'practice-conc'); answer(p, True); p.wait_for_selector('.party'); check('100' in p.locator('.party h2').inner_text() and p.locator('.party .btn').count() == 2, 'nothing happens at 100 points'); p.locator('.party .second').click(); fits(p, tag + ' 100 points'); check(p.locator('.score .star').count() == 1, 'no star at 100 points')
+        p.locator('.dock .btn:not(.second)').click(); p.wait_for_selector('.lesson'); check(not p.url.endswith('conc'), 'after 100 points the green button stays in the topic'); open_(p, 'chem'); check(p.locator('.tick.star').count() == 1, 'no star on the road')
+    # the drop carries the pages; with less motion they change at once; every sound can be played
+    p = new(b, 1280, 800); p.goto(URL); p.wait_for_selector('.start .hopper'); check(p.locator('.start .name').bounding_box()['width'] > 1000, 'the first screen is small'); p.wait_for_selector('.sweep'); p.wait_for_selector('main > *'); p.wait_for_timeout(700)
+    p.evaluate("location.hash = 'chem'"); p.wait_for_selector('.sweep .drop'); p.wait_for_selector('.road'); p.evaluate("location.hash = 'bio'; setTimeout(() => location.hash = 'clips', 40)"); p.wait_for_timeout(1300); check(p.locator('.sweep').count() == 0 and p.locator('.unit-tabs').count() == 1, 'two quick page changes end on the wrong page')
+    p.evaluate("location.hash = 'lesson-moles'"); p.wait_for_selector('.lecture'); p.wait_for_timeout(600); check(p.locator('.lecture.playing').count() == 1, 'the lecture does not start after the wave'); p.evaluate("location.hash = 'practice-moles-frommass-1'"); p.wait_for_selector('.practice'); p.wait_for_timeout(600); check(p.locator('.typed .num:focus').count() == 1, 'the number box is not ready for typing after the wave')
+    long = p.evaluate("async () => { const { SETS } = await import('/content/sounds.js'), c = new OfflineAudioContext(1, 44100, 44100), out = {}; for (const f of new Set(Object.values(SETS).flatMap(s => Object.values(s).filter(Array.isArray).map(x => x[0])))) out[f] = (await c.decodeAudioData(await (await fetch('assets/sounds/' + f)).arrayBuffer())).duration; return out; }"); check(len(long) > 25 and all(0.005 < x < 5 for x in long.values()), f'a sound file does not open: {long}')
+    open_(p, 'sounds'); fits(p, 'sounds'); p.locator('.sound-set .pick-topic').first.click(); p.wait_for_timeout(200); check(p.evaluate("import('/js/core/log.js').then(m => m.getEvents().filter(e => e.what === 'no sound').length)") == 0, 'a sound does not play'); p.locator('.sound-set .btn').first.click(); p.wait_for_timeout(1000); check(p.locator('.sound-set.now h2').inner_text() == 'Switch', 'the sound set cannot be changed')
+    c = b.new_context(viewport={'width': 1280, 'height': 800}, reduced_motion='reduce'); p = c.new_page(); open_(p, 'home'); p.evaluate("location.hash = 'chem'"); p.wait_for_timeout(250); check(p.locator('.road').count() == 1 and p.locator('.sweep').count() == 0, 'less motion: pages still fly')
 
     # the roadmap at many window sizes, his own (3413 x 1694) first: every unit opened
     for w, hgt in ((3413, 1694), (1920, 950), (1024, 768), (820, 1100), (360, 740)):

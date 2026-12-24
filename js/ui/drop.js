@@ -17,6 +17,7 @@ const MOODS = {
   curious: { eyes: pupils(4, -3), mouth: `<ellipse cx="52" cy="88" rx="5" ry="5.500" fill="${INK}"/>`, brows: line('M26 38 Q35 32 43 38 M58 33 Q67 27 75 33') },
   think: { eyes: pupils(3, -5), mouth: line('M43 88 L58 85'), brows: line('M26 37 L43 39 M58 35 Q67 29 75 34') },
   sad: { eyes: pupils(0, 4), mouth: line('M39 91 Q50 81 61 91'), brows: line('M25 42 L42 35 M58 35 L75 42'), extra: tear },
+  cry: { eyes: pupils(0, 5), mouth: `<path class="sob" d="M36 95 Q50 76 64 95 Q50 88 36 95Z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`, brows: line('M24 44 L42 34 M58 34 L76 44'), extra: `${tear}<g class="late">${tear.replace('class="tear"', 'class="tear" style="animation-delay:.7s"')}</g>`, under: '<ellipse class="puddle" cx="50" cy="110" rx="46" ry="7" fill="#8CC1FF"/>' },
   cheer: { eyes: arcs(true), mouth: `<path d="M34 80 Q50 104 66 80Z" fill="${INK}"/><path d="M42 90 Q50 85 58 90 Q50 97 42 90Z" fill="#FF2D3F"/>`, extra: sparks },
   proud: { eyes: star(35) + star(65), mouth: `<path d="M36 81 Q50 99 64 81Z" fill="${INK}"/>`, extra: sparks },
   wow: { eyes: pupils(0, 0, 8), mouth: `<ellipse cx="50" cy="89" rx="7" ry="9" fill="${INK}"/>`, brows: line('M26 33 Q35 26 43 33 M58 33 Q67 26 75 33') },
@@ -26,7 +27,7 @@ const MOODS = {
 };
 export const moods = Object.keys(MOODS);
 
-const face = m => `<svg viewBox="-10 0 120 116" aria-hidden="true"><ellipse class="floor" cx="50" cy="110" rx="26" ry="5" fill="${INK}" opacity=".14"/>
+const face = m => `<svg viewBox="-10 0 120 116" aria-hidden="true"><ellipse class="floor" cx="50" cy="110" rx="26" ry="5" fill="${INK}" opacity=".14"/>${m.under || ''}
 <g class="body"><path d="M50 4 C62 26 88 44 88 70 A38 38 0 0 1 12 70 C12 44 38 26 50 4Z" fill="#1E7BFF"/><path d="M24 76 A28 28 0 0 0 34 95" fill="none" stroke="#8CC1FF" stroke-width="6" stroke-linecap="round"/>
 <path d="M13 62 H87" stroke="#17963A" stroke-width="7"/><g fill="#fff" stroke="#2ED158" stroke-width="6"><circle cx="35" cy="62" r="16"/><circle cx="65" cy="62" r="16"/></g>
 <g class="eyes">${m.eyes}</g>${m.brows || ''}${m.mouth}${m.extra || ''}</g></svg>`;

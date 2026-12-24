@@ -24,6 +24,11 @@ export function add(el, kids) {
   return el;
 }
 
+// does something when el is on the page: a new page is made while the wave (js/ui/whoosh.js) still covers the old one
+export function shown(el, then, left = 200) {
+  if (el.isConnected) then(); else if (left) setTimeout(() => shown(el, then, left - 1), 40);
+}
+
 // Only for drawings written in this app's own files. Never pass a student's or the server's text here.
 export function svg(markup, cls = '') {
   const box = document.createElement('span');
