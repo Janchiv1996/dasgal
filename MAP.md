@@ -60,7 +60,7 @@ Read this file first, then open only the file named below. No build step: the fi
 | How sounds are played, vibration | js/ui/sound.js |
 | The recording page for the teacher's voice (`#voice`) | js/screens/voice.js, css/voice.css. Microphone, when a line ends, playing back: js/voice/rec.js. Kept on the device, one file: js/voice/keep.js. Words that fill in: js/voice/say.js |
 | The same recorder beside the chat with Claude: recordings go to Claude, cleaned sound comes back | tools/recorder/app.js, tools/recorder/keep.js, tools/recorder/index.html, made with tools/recorder/build.py |
-| Work on his recordings: clean them, find the time of every word | tools/voice/clean.py (noise, tone, loudness, a report), tools/voice/align.py (word times), tools/voice/asr.py (what a recognizer hears) |
+| Work on his recordings: clean them, find the time of every word | tools/voice/clean.py (what he sent, a report on every line), tools/voice/audacity.py (noise, tone, loudness, done by Audacity), tools/voice/align.py (word times), tools/voice/asr.py (what a recognizer hears) |
 | The scripts he reads, which words light which part | content/voice/ (index, warm = long video 1, short = short sentences) |
 | Pictures whose parts light up | js/ui/show.js (how, atom colours), js/ui/show-warm.js and js/ui/show-warm2.js (hand warmer), js/ui/show-sum.js (calculations), js/ui/show-react.js (equations, limiting reagent), js/ui/show-lab.js (glassware), assets/show/ (cut from tools/film/) |
 | The drop that flies across between pages and problems, its tricks, speed | js/ui/whoosh.js, css/whoosh.css |
