@@ -1,10 +1,12 @@
-// The recordings on this device (IndexedDB), and all of them as one file.
-//   take: { id, text, blob, type, long (seconds of speech), from, to (where the speech starts and ends), at }
+// Where the recordings are kept: here in this browser (IndexedDB), and all of them as one file.
+// The page beside the chat with Claude has its own place for them with the same functions: tools/recorder/keep.js
+//   take: { id (the line), n (1, 2, 3: which try), text, blob, type, long (seconds of speech), from, to (where the speech starts and ends), at }
 const db = () => new Promise((yes, no) => { const q = indexedDB.open('scienceexp-voice', 1); q.onupgradeneeded = () => q.result.createObjectStore('takes', { keyPath: 'id' }); q.onsuccess = () => yes(q.result); q.onerror = () => no(q.error); });
 const run = async (mode, f) => { const d = await db(); return new Promise((yes, no) => { const x = d.transaction('takes', mode), q = f(x.objectStore('takes')); x.oncomplete = () => { d.close(); yes(q.result); }; x.onerror = x.onabort = () => { d.close(); no(x.error); }; }); };
-export const allTakes = async () => Object.fromEntries((await run('readonly', s => s.getAll())).map(t => [t.id, t]));
-export const putTake = t => run('readwrite', s => s.put(t));
-export const stay = () => navigator.storage?.persist?.().catch(() => false);      // asks the browser not to clear them
+export const name = t => (t.n > 1 ? `${t.id}_${t.n}` : t.id);
+export const all = async () => (await run('readonly', s => s.getAll())).map(({ line, ...t }) => ({ n: 1, ...t, id: line || t.id }));
+export const put = t => { navigator.storage?.persist?.().catch(() => false); return run('readwrite', s => s.put({ ...t, line: t.id, id: name(t) })); };      // persist: asks the browser not to clear them
+export const sound = async t => t.blob;
 
 const TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n; });
 const crc = b => { let c = ~0; for (const x of b) c = TABLE[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
