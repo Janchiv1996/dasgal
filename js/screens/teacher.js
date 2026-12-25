@@ -29,7 +29,7 @@ export async function render({ args, redraw: again }) {
     history.replaceState(null, '', `#teacher-${now.cls.id}-${now.tab}${now.detail ? '-' + now.detail : ''}`);        // the address follows without a new page
     const body = h('div.teacher-body', h('p.wait', TT.wait)), pick = (list, on, go, name) => h('div.pills', { role: 'group', 'aria-label': name }, list.map(([v, text]) => h('button', { type: 'button', 'aria-pressed': String(on === v), onclick: () => { go(v); draw(); } }, text)));
     const old = page.querySelector('.teacher-body');
-    page.replaceChildren(h('header.teacher-top', h('h1', TT.title), pick(classes.map(c => [c.id, c.id]), now.cls.id, id => { now.cls = classes.find(c => c.id === id); now.detail = null; }, T.login.code), now.tab !== 'set' && now.tab !== 'tasks' && pick([[7, TT.days[7]], [30, TT.days[30]], [0, TT.days[0]]], days, v => { days = v; }, TT.look.day)),
+    page.replaceChildren(h('header.teacher-top', h('h1', TT.title), pick(classes.map(c => [c.id, c.id]), now.cls.id, id => { now.cls = classes.find(c => c.id === id); now.detail = null; }, T.login.code), now.tab !== 'set' && now.tab !== 'tasks' && pick([[7, TT.days[7]], [30, TT.days[30]], [0, TT.days[0]]], days, v => { days = v; }, TT.look.day), link(TT.voice, '#voice', 'plain')),
       h('nav.teacher-tabs', Object.keys(TABS).map(k => h('button', { type: 'button', 'aria-current': k === now.tab ? 'page' : null, onclick: () => { now.tab = k; now.detail = null; draw(); } }, TT.tabs[k]))), old || body);
     const what = JSON.stringify([now.cls.id, now.tab, now.detail, days]);
     let made;

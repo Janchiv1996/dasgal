@@ -23,7 +23,7 @@ const files = [...walk('js'), ...walk('content'), ...walk('css')], all = Object.
 const MAY = {                       // which folders a folder may use
   'js/core': ['js/core'], 'js/brain': ['js/core', 'js/brain', 'content'], 'js/data': ['js/core', 'js/brain', 'js/data'],
   'js/home': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/steps', 'content'], 'js/ui': ['js/core', 'js/brain', 'js/data', 'js/ui', 'content'], 'js/steps': ['js/core', 'js/brain', 'js/ui', 'content'],
-  'js/screens': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/steps', 'js/home', 'js/teacher', 'content'], 'js/teacher': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/teacher', 'content'], content: ['content', 'js/core/num.js'],
+  'js/screens': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/steps', 'js/home', 'js/teacher', 'js/voice', 'content'], 'js/teacher': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/teacher', 'content'], 'js/voice': ['js/core', 'js/voice'], content: ['content', 'js/core/num.js'],
 };
 for (const [f, text] of Object.entries(all)) {
   if (statSync(join(root, f)).size > 15000) bad.push(`${f} is over 15 KB: split it`);
@@ -43,6 +43,12 @@ for (const [f, text] of Object.entries(all)) if (f.startsWith('content/'))
 
 // the style of one page must not reach other pages
 for (const m of (await import('node:fs')).readFileSync(new URL('../css/road.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const one of m[1].split(',')) if (!/^\.(road|go-bar)/.test(one.trim())) bad.push(`css/road.css: "${one.trim()}" must start with .road`);
+
+/* ---- 3b. the recording page: every part named in a script is in its picture, and is shown ---- */
+{ const { FILMS, lines } = await use('content/voice/index.js'), P = await (await use('js/ui/show.js')).loadPictures(), { parts, plain, relight } = await use('js/voice/say.js'), ids = new Set(); let n = 0;
+  for (const x of FILMS.flatMap(lines)) { n++; if (ids.has(x.id)) bad.push(`voice line ${x.id} twice`); ids.add(x.id); const pic = P[x.pic]?.(); if (!pic) { bad.push(`voice line ${x.id}: no picture ${x.pic}`); continue; } if (/undefined|NaN|null/.test(pic)) bad.push(`picture ${x.pic} has undefined, NaN or null in it`);
+    for (const id of parts(x.text)) if (!pic.includes(`data-p="${id}"`)) bad.push(`voice line ${x.id}: picture ${x.pic} has no part ${id}`); if (/[[\]|]/.test(plain(x.text)) || relight(x.text, plain(x.text)) !== x.text) bad.push(`voice line ${x.id}: brackets are wrong`); }
+  console.log(`voice: ${n} lines, ${Object.keys(P).length} pictures`); }
 
 /* ---- 4. score, reviews, mistakes ---- */
 const P = await use('js/brain/progress.js'), { merge } = await use('js/brain/merge.js'), { SCORE, MISTAKE } = await use('js/core/config.js');

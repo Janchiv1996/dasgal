@@ -1,0 +1,29 @@
+// Calculations as cards: mass : molar mass = moles. The numbers are examples, the part names stay the same for every problem.
+import { C, p, t, l, box, path, arrow, ball, sub, balance } from './show.js';
+
+const ICON = {      // small pictures, 150 wide, the middle at x, the floor at y
+  mass: (x, y) => `<g transform="translate(${x} ${y - 52}) scale(.62)">${balance(0, 0, 'г')}${path('M-60 -14Q-30 -26 -20 -48Q0 -70 20 -48Q32 -24 60 -14Z', { f: '#CBD5E1' })}</g>`,
+  one: (x, y) => ICON.mass(x, y) + box(x - 48, y - 124, 96, 30, { r: 10, f: C.blue, c: C.blue }) + t(x, y - 102, '1 моль', { z: 20, f: '#fff' }),
+  mol: (x, y) => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const r = i < 4 ? 0 : i < 7 ? 1 : i < 9 ? 2 : 3, k = i - [0, 4, 7, 9][r]; return ball(x - 45 + k * 30 + r * 15, y - 16 - r * 26, 14, 'dot'); }).join(''),
+  vol: (x, y, dots = 0, f = '#CFE4FF') => path(`M${x - 48} ${y - 84}H${x + 48}V${y - 10}Q${x + 48} ${y} ${x + 38} ${y}H${x - 38}Q${x - 48} ${y} ${x - 48} ${y - 10}Z`, { f, w: 0 }) + Array.from({ length: dots }, (_, i) => ball(x - 34 + (i % 4) * 22, y - 66 + Math.floor(i / 4) * 24, 7, 'dot')).join('') + path(`M${x - 54} ${y - 118}L${x - 48} ${y - 110}V${y - 10}Q${x - 48} ${y} ${x - 38} ${y}H${x + 38}Q${x + 48} ${y} ${x + 48} ${y - 10}V${y - 116}`),
+  conc: (x, y) => ICON.vol(x, y, 12, '#BBD8FF'), acid: (x, y) => ICON.vol(x, y, 8, '#FFD9DE'), n: (x, y) => ICON.mol(x, y), index: (x, y) => ball(x, y - 62, 34, 'O', true) + ball(x - 40, y - 28, 22, 'H', true) + ball(x + 40, y - 28, 22, 'H', true), big: (x, y) => t(x, y - 30, '6.02', { z: 40 }) + t(x, y, '· 10²³', { z: 28 }), pct: (x, y) => t(x, y - 24, '%', { z: 88, f: C.blue }),
+};
+// cells: [part, icon, name, number, unit], between them the signs
+const sum = (title, cells, signs) => () => { const n = cells.length, w = n > 3 ? 206 : 268, gap = (1000 - n * w) / (n + 1); return t(500, 52, title, { z: 27, f: C.grey }) + cells.map(([id, icon, name, num, unit], i) => { const x = gap + i * (w + gap), last = i === n - 1; return p(id, box(x, 96, w, 378, { f: last ? '#F2FBF4' : '#F7FAFF', c: last ? C.green : C.line }) + ICON[icon](x + w / 2, 268) + t(x + w / 2, 322, name, { z: n > 3 ? 19 : 22, w: 700, f: C.grey }) + t(x + w / 2, 386, num, { z: 46, f: last ? C.green : C.ink }) + t(x + w / 2, 430, unit, { z: 26 }), last) + (last ? '' : t(x + w + gap / 2, 298, signs[i], { z: 52 })); }).join(''); };
+
+export default {
+  a1: sum('NaOH', [['m', 'mass', 'масс', '8.0', 'г'], ['M', 'one', 'молийн масс', '40', 'г/моль'], ['n', 'mol', 'молийн тоо', '0.20', 'моль']], ['÷', '=']),
+  a2: sum('NaOH', [['n', 'mol', 'молийн тоо', '0.20', 'моль'], ['M', 'one', 'молийн масс', '40', 'г/моль'], ['m', 'mass', 'масс', '8.0', 'г']], ['×', '=']),
+  a4: () => p('cm', box(70, 96, 330, 378, { f: '#F7FAFF' }) + ICON.vol(235, 290) + t(235, 390, '25', { z: 56 }) + t(235, 436, 'см³', { z: 30 })) + arrow(420, 280, 580, 280) + t(500, 254, '÷ 1000', { z: 30, f: C.blue }) + p('dm', box(600, 96, 330, 378, { f: '#F2FBF4', c: C.green }) + ICON.vol(765, 290) + t(765, 390, '0.025', { z: 56, f: C.green }) + t(765, 436, 'дм³', { z: 30 }), true),
+  a5: () => t(250, 330, 'H', { z: 210 }) + p('idx', `<circle cx="358" cy="346" r="56" fill="${C.sun}" stroke="${C.heat}" stroke-width="5"/>` + t(358, 376, '2', { z: 88, f: C.heat }) + ball(668, 372, 58, 'H', true) + ball(872, 372, 58, 'H', true) + path('M414 372H588', { c: C.heat, w: 5, d: '4 12' })) + t(470, 330, 'O', { z: 210 }) + ball(770, 280, 86, 'O', true) + t(770, 496, '2 атом H, 1 атом O', { z: 28 }),
+  a6: sum(sub('H_2O дахь H атом'), [['n', 'mol', 'молекулын моль', '0.30', 'моль'], ['idx', 'index', 'индекс', '2', 'атом'], ['ans', 'mol', 'атомын моль', '0.60', 'моль']], ['×', '=']),
+  a7: sum('Нэгжээс тоо руу', [['n', 'mol', 'молийн тоо', '0.50', 'моль'], ['na', 'big', 'Авогадрогийн тогтмол', '6.02·10²³', '1/моль'], ['ans', 'mol', 'жижиг хэсгийн тоо', '3.0·10²³', 'ширхэг']], ['×', '=']),
+  a8: sum(sub('H_2O дахь H-ийн массын хувь: 2 ÷ 18 × 100'), [['part', 'mass', 'хэсэг', '2', 'г'], ['all', 'mass', 'нийт масс', '18', 'г'], ['pct', 'pct', 'хувь', '11', '%']], ['÷', '=']),
+  c6: sum('Гарц', [['theory', 'mass', 'онолын масс', '20', 'г'], ['yield', 'pct', 'гарц', '80', '%'], ['ans', 'mass', 'туршилтын масс', '16', 'г']], ['×', '=']),
+  d1: sum('Уусмал', [['n', 'mol', 'молийн тоо', '0.050', 'моль'], ['v', 'vol', 'эзлэхүүн', '0.25', 'дм³'], ['c', 'conc', 'концентрац', '0.20', 'моль/дм³']], ['÷', '=']),
+  d2: sum('Уусмал', [['c', 'conc', 'концентрац', '0.20', 'моль/дм³'], ['v', 'vol', 'эзлэхүүн', '0.25', 'дм³'], ['n', 'mol', 'молийн тоо', '0.050', 'моль']], ['×', '=']),
+  d5: () => t(500, 52, 'Өтгөн HCl, 1 дм³', { z: 27, f: C.grey }) + p('dens', box(40, 96, 280, 378, { f: '#F7FAFF' }) + ICON.acid(180, 262) + t(180, 318, 'нягт 1.19 г/см³', { z: 23 }) + t(180, 352, '× 1000 см³', { z: 23 }) + t(180, 430, '1190 г', { z: 46 })) + arrow(332, 290, 372, 290) + p('pct', box(384, 96, 240, 378, { f: '#F7FAFF' }) + ICON.pct(504, 262) + t(504, 318, 'массын хувь', { z: 22, w: 700, f: C.grey }) + t(504, 400, '× 0.365', { z: 42 })) + arrow(636, 290, 676, 290) + p('pure', box(688, 96, 276, 378, { f: '#F2FBF4', c: C.green }) + ICON.mass(826, 262) + t(826, 318, 'цэвэр хүчил', { z: 22, w: 700, f: C.grey }) + t(826, 430, '434 г', { z: 50, f: C.green }), true),
+  e2: sum('NaOH', [['c', 'conc', 'концентрац', '0.12', 'моль/дм³'], ['v', 'vol', 'зарцуулсан эзлэхүүн', '0.0235', 'дм³'], ['n', 'mol', 'шүлтийн моль', '0.00282', 'моль']], ['×', '=']),
+  e4: sum('HCl', [['n', 'mol', 'хүчлийн моль', '0.00282', 'моль'], ['v', 'acid', 'анхны эзлэхүүн', '0.025', 'дм³'], ['c', 'conc', 'хүчлийн концентрац', '0.113', 'моль/дм³']], ['÷', '=']),
+  e7: sum('HCl', [['all', 'acid', 'нийт хүчил', '0.050', 'моль'], ['rest', 'acid', 'илүүдэл хүчил', '0.012', 'моль'], ['used', 'mol', 'урвалд орсон', '0.038', 'моль']], ['−', '=']),
+};

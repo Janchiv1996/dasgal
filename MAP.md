@@ -58,6 +58,9 @@ Read this file first, then open only the file named below. No build step: the fi
 | The explanation film: its pictures | content/film.js |
 | Which sound is played when, how loud, the set for everyone (BEST) | content/sounds.js, files in assets/sounds/ (tools/sounds.py). Listen and compare: `#sounds` (js/screens/sounds.js) |
 | How sounds are played, vibration | js/ui/sound.js |
+| The recording page for the teacher's voice (`#voice`) | js/screens/voice.js, css/voice.css. Microphone, when a line ends, playing back: js/voice/rec.js. Kept on the device, one file: js/voice/keep.js. Words that fill in: js/voice/say.js |
+| The scripts he reads, which words light which part | content/voice/ (index, warm = long video 1, short = short sentences) |
+| Pictures whose parts light up | js/ui/show.js (how, atom colours), js/ui/show-warm.js and js/ui/show-warm2.js (hand warmer), js/ui/show-sum.js (calculations), js/ui/show-react.js (equations, limiting reagent), js/ui/show-lab.js (glassware), assets/show/ (cut from tools/film/) |
 | The drop that flies across between pages and problems, its tricks, speed | js/ui/whoosh.js, css/whoosh.css |
 | "Why", "skip", "give up" buttons | js/ui/question.js (why), js/screens/practice.js (skip, give up), js/screens/lesson.js (in a lesson), js/screens/check.js (in a unit check). Skip is always there; "give up" after STUCK mistakes in a row, js/core/config.js |
 | The "give up" window with the crying drop | js/ui/giveup.js, css/windows.css, the drop's face: cry in js/ui/drop.js |
