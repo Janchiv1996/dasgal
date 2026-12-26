@@ -47,7 +47,7 @@ export const ATOM = {
   ions({ a, p, b, q, na, nb }) {
     const row = (n, y, f) => times(n, i => f(110 + (i - (n - 1) / 2) * Math.min(62, 176 / n), y)), r = Math.max(na, nb) > 3 ? 21 : 27, plus = na * p, minus = nb * q, ok = plus === minus;
     return row(na, 62, (x, y) => ion(x, y, r, a, p, '+', R)) + row(nb, 132, (x, y) => ion(x, y, r, b, q, '−', B)) +
-      `<rect x="22" y="188" width="176" height="42" rx="21" fill="${ok ? '#DCF8E4' : '#FFE3E6'}" stroke="${ok ? EDGE : '#E5122A'}" stroke-width="4"/>` + text(110, 216, `+${plus}  ${ok ? '=' : '≠'}  −${minus}`, 21);
+      `<rect x="22" y="188" width="176" height="42" rx="21" fill="${ok ? '#DCF8E4' : '#FFE3E6'}" stroke="${ok ? EDGE : '#E5122A'}" stroke-width="4"/>` + text(110, 216, `+${plus} − ${minus} = ${ok ? 0 : plus > minus ? '+' + (plus - minus) : '−' + (minus - plus)}`, 21);
   },
   // two atoms with shared pairs in the middle and lone pairs outside
   pair({ a, b, shared, la = 0, lb = 0 }) {

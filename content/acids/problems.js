@@ -1,4 +1,4 @@
-// Acids and bases: pH, reactions of acids, neutralisation
+// Acids and bases: pH, reactions of acids, neutralization
 import { bank, s } from '../concept.js';
 export default {
   ph: bank(1, [

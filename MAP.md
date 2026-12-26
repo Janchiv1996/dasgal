@@ -17,6 +17,9 @@ Read this file first, then open only the file named below. No build step: the fi
 | A long problem (level 4, 3 to 6 steps, with hints) | content/hard/index.js says which file: content/hard/mole.js, content/hard/mole2.js, content/hard/react.js, content/hard/energy.js, content/hard/equil.js, content/hard/phys.js, content/hard/organic.js |
 | Lesson steps and texts of a topic | content/(topic)/lesson.js |
 | The lecture at the start of a lesson: its words, pictures, order of pages | content/(topic)/lecture.js |
+| The explanation part of a lesson: a formula, what its letters mean, why, which example | content/(topic)/learn.js |
+| What a letter means in every topic (n, M, E°) | content/symbols.js |
+| The explanation part: how pages turn, the "Томьёо ба тайлбар" button and its window in practice, letters under a solution | js/ui/learn.js, js/steps/learn.js, css/learn.css |
 | The lecture player: speed, buttons, how long a sentence stays | js/ui/lecture.js, js/steps/lecture.js, looks: css/lecture.css |
 | Roadmap: units, topic order, grade, picture, home question, "coming soon" | content/road/chem.js, content/road/bio.js (joined in content/topics.js) |
 | Mistakes many topics share | content/common.js |
@@ -40,7 +43,7 @@ Read this file first, then open only the file named below. No build step: the fi
 | What the drop says | content/text.js (drop) |
 | Drawings: beaker, molecules, atoms, mix, sets | js/ui/scenes.js |
 | Drawings: nucleus, shells, small periodic table, ions, pair, boxes, vsepr, dipole, hbond, lattice, complex, decay | js/ui/scenes-atom.js |
-| Drawings: particles, heating, sieve, balance, piston, burette, scale, tube, flame, jump, reactor, split, cellpair, electro | js/ui/scenes-lab.js |
+| Drawings: kinds (element, compound, mixture), particles, heating, sieve, balance, piston, burette, scale, tube, flame, jump, reactor, split, cellpair, electro | js/ui/scenes-lab.js |
 | Drawings: plot, bars, profile, levels, chain, benzene, beadchain, cups, tower | js/ui/scenes-graph.js |
 | Particles in a drawing cut into each other | js/ui/scatter.js |
 | Biology drawings: enzyme, cells, kidney filter, nephron | js/ui/scenes-bio.js |
@@ -122,7 +125,7 @@ Two ways: `git push`, or on github.com upload one `update.zip` with only the cha
 
 ## Adding
 
-- Topic: a line in content/road/chem.js (or bio.js), a folder content/(id)/ with problems.js, mistakes.js, lesson.js, lecture.js, a clip with the topic's name. Short ways to write problems: content/concept.js.
+- Topic: a line in content/road/chem.js (or bio.js), a folder content/(id)/ with problems.js, mistakes.js, lesson.js, lecture.js, learn.js, a clip with the topic's name. Short ways to write problems: content/concept.js.
 - Unit: a block in content/road/, a scientist in content/stickers.js.
 - Lesson drawing: one function in js/ui/scenes.js. Step type: one file in js/steps/, add it in js/screens/lesson.js and js/brain/check.js.
 - Drop feeling: one line in js/ui/drop.js. Screen: one file in js/screens/, one line in js/main.js.

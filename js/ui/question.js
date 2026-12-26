@@ -8,13 +8,15 @@ import { drop } from './drop.js';
 import { button, choices, columnsFor, solution } from './bits.js';
 import { typed } from './type.js';
 import { film } from './film.js';
+import { ideaFor, letters } from './learn.js';
 import { play } from './sound.js';
 import { askReport } from './report.js';
 import { T } from '../../content/text.js';
 
 // answered(o) is called once with { right, mistake, text } and gives back the buttons of the bar
 // ways: buttons that are there from the start: skip, give up
-export function question(p, topic, answered, ways = []) {
+// help: the formula button under the question (not in the unit check)
+export function question(p, topic, answered, ways = [], help = null) {
   let picked = -1, over = false;
   const say = h('p', { 'aria-live': 'polite' }), panel = h('div.panel-place'), face = drop('curious', { size: 58 });
   const on = yes => check.classList.toggle('off', !yes);
@@ -35,7 +37,7 @@ export function question(p, topic, answered, ways = []) {
     play(o.right ? 'right' : 'wrong');
     dock.className = 'say dock up ' + (o.right ? 'ok' : 'no'); face.mood(o.right ? 'cheer' : 'sad', o.right ? 'happy' : 'curious');
     say.replaceChildren(h('strong', o.right ? T.right : T.wrong), ' ', ...(o.right ? [] : [m ? m.name : '']));
-    const movie = film(p, o, m), show = h('section.result' + (o.right ? '.ok' : '.no'), movie, h('div.why', h('h3', T.solution), solution(p.steps)));
+    const movie = film(p, o, m), show = h('section.result' + (o.right ? '.ok' : '.no'), movie, h('div.why', h('h3', T.solution), solution(p.steps), letters(ideaFor(topic, p.kind))));
     const open = () => { panel.append(show); movie.start(); setTimeout(() => movie.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: movie.offsetHeight + dock.offsetHeight + 30 > innerHeight ? 'start' : 'nearest' }), 60); };
     const more = button(o.right ? T.film.watch : T.why, () => { more.remove(); open(); }, o.right ? 'second' : 'second.why-button', 'open');      // the solution comes when it is asked for
     dock.lastChild.replaceChildren(...[more, answered(o)].flat().filter(Boolean));
@@ -50,6 +52,6 @@ export function question(p, topic, answered, ways = []) {
   };
   setTimeout(() => shown(dock, () => { addEventListener('keydown', keys); if (box && matchMedia('(hover: hover)').matches) box.first.focus({ preventScroll: true }); }));
 
-  return [h('section.ask', p.level > 3 && h('p.long-tag', T.long(p.steps.length)), h('h1', rich(p.ask)), p.given && h('p.given', rich(p.given)), box || list, hints), panel,
+  return [h('section.ask', p.level > 3 && h('p.long-tag', T.long(p.steps.length)), h('h1', rich(p.ask)), p.given && h('p.given', rich(p.given)), help, box || list, hints), panel,
     h('footer.foot', h('button.quiet', { type: 'button', onclick: () => askReport(p.code) }, T.report), h('code', p.code)), dock];
 }

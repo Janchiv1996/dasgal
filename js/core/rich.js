@@ -4,8 +4,8 @@ import { h } from './h.js';
 
 const PART = /\*\*(.+?)\*\*|_\((.+?)\)_|\{([^|{}]+)\|([^|{}]+)\}|\[([rb]):(.+?)\]/g;
 
-// "F–S", "75 %" and "моль/дм³" stay on one line
-const whole = t => t.replace(/([A-Z][a-z]?|–)–(?=[A-Z])/g, '$1\u2060–\u2060').replace(/(\d) (?=%)/g, '$1\u00a0').replace(/([а-яө])\/(?=[а-я(])/g, '$1\u2060/\u2060');
+// "F–S", "75 %", "0.5 моль" and "моль/дм³" stay on one line
+const whole = t => t.replace(/([A-Z][a-z]?|–)–(?=[A-Z])/g, '$1\u2060–\u2060').replace(/(\d) (?=%)/g, '$1\u00a0').replace(/(\d) (?=(?:кЖ|Ж|г|кг|мг|моль|ммоль|дм³|см³|м³|л|K|°C|В|А|с|кПа|Па|ГФА|жил|цаг|мин)(?![а-яөү]))/g, '$1\u00a0').replace(/([а-яөЖЛ])\/(?=[а-я(])/g, '$1\u2060/\u2060');
 
 export function rich(text) {
   text = whole(String(text));

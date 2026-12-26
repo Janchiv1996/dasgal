@@ -5,11 +5,11 @@ const P = [['Полиэтен', 'Этен', 'CH₂=CH₂', 28], ['Полипро
 export default {
   monomer: calc(1, ['saturated', 'othermono'], r => {
     const i = r.pick([0, 1, 2, 3, 4]), p = P[i], o = r.shuffle(P.filter((x, j) => j !== i)).slice(0, 2), sat = { 0: 'CH₃–CH₃', 1: 'CH₃CH₂CH₃', 2: 'CH₃CH₂Cl', 3: 'CH₃CH₂C₆H₅', 4: 'CF₃–CF₃' }[i];
-    return { ask: `${p[0]}ы мономер _(monomer)_ аль нь вэ?`.replace('этены', 'этений').replace('пропены', 'пропений'), answer: p[2], wrong: { saturated: sat, othermono: o.map(x => x[2]) }, steps: [s('Полимержих', 'polymerisation', 'C=C нээгдэж холбогдоно'), s('Мономер', 'monomer', `**${p[1]}: ${p[2]}**`)] };
+    return { ask: `${p[0]}ы мономер _(monomer)_ аль нь вэ?`.replace('этены', 'этений').replace('пропены', 'пропений'), answer: p[2], wrong: { saturated: sat, othermono: o.map(x => x[2]) }, steps: [s('Полимержих', 'polymerization', 'C=C нээгдэж холбогдоно'), s('Мономер', 'monomer', `**${p[1]}: ${p[2]}**`)] };
   }),
   units: calc(2, ['mul', 'halfn', 'nodouble'], r => {
     const [p, , f, M] = r.pick(P), n = r.pick([500, 1000, 2000, 5000]), Mr = M * n;
-    return { ask: `${p} молекулын молийн масс ${fmt(Mr)} г/моль. Полимержихийн зэргийг _(degree of polymerisation)_ ол.`, given: `Мономер ${f}, M = ${fmt(M)} г/моль`, unit: 'нэгж', answer: n, wrong: { mul: Mr * M, halfn: n / 2, nodouble: 2 * n }, steps: [s('Томьёо', 'formula', 'n = {M(полимер)|M(мономер)}'), s('Тооцоо', 'calculation', `n = {${fmt(Mr)}|${fmt(M)}} = **${n} нэгж**`)] };
+    return { ask: `${p} молекулын молийн масс ${fmt(Mr)} г/моль. Полимержихийн зэргийг _(degree of polymerization)_ ол.`, given: `Мономер ${f}, M = ${fmt(M)} г/моль`, unit: 'нэгж', answer: n, wrong: { mul: Mr * M, halfn: n / 2, nodouble: 2 * n }, steps: [s('Томьёо', 'formula', 'n = {M(полимер)|M(мономер)}'), s('Тооцоо', 'calculation', `n = {${fmt(Mr)}|${fmt(M)}} = **${n} нэгж**`)] };
   }),
   type: bank(2, [
     ['Полиэтен ямар урвалаар үүсдэг вэ?', 'Полимержих', { addcond: ['Поликонденсац', 'Гидролиз', 'Крекинг'] }, s('Мономер', 'monomer', 'C=C холбоотой'), s('Дагалдах бүтээгдэхүүн', 'by-product', '**Байхгүй**')],

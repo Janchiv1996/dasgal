@@ -18,9 +18,10 @@ import explore from '../steps/explore.js';
 import link from '../steps/link.js';
 import solve from '../steps/solve.js';
 import lecture from '../steps/lecture.js';
+import learn from '../steps/learn.js';
 import molecule from '../steps/molecule.js';
 
-const STEPS = { lecture, molecule, predict, explore, link, solve };
+const STEPS = { lecture, learn, molecule, predict, explore, link, solve };
 
 export async function render({ args: [id], go }) {
   const shut = locked(id); if (shut) return shut;
@@ -33,8 +34,10 @@ export async function render({ args: [id], go }) {
     remember(id, Math.min(Math.max(far, at), steps.length - 1));
     const step = steps[at], last = at === steps.length - 1;
     const title = h('h1', step.ask ? rich(step.ask) : ''), face = drop('curious', { size: 62 }), text = h('p', { 'aria-live': 'polite' }), buttons = h('div.dock-buttons'), bar = h('div.say.idle.dock', face, text, buttons);
-    let ready = false;
+    let ready = false, forward = null;
     const api = {
+      seen: at < far,
+      inside: fn => { forward = fn; next.classList.remove('off'); },      // a step with pages of its own: the green button turns them first
       ask: kids => { title.replaceChildren(); add(title, kids); },
       say(kind, message) {
         bar.className = 'say dock ' + kind; if (kind !== 'idle') play(kind === 'ok' ? 'right' : 'wrong');
@@ -52,6 +55,7 @@ export async function render({ args: [id], go }) {
     };
     const skip = button(T.skip, onward, 'second.skip'), why = button(T.why, null, 'second.why-button', 'open');
     const next = button(last ? T.finish : T.next, () => {
+      if (forward?.()) return;
       if (!ready) { bar.classList.remove('nudge'); void bar.offsetWidth; bar.classList.add('nudge'); return face.mood('think'); }
       onward();
     });

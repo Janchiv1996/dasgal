@@ -16,6 +16,7 @@ import { button, link, beads, closeX } from '../ui/bits.js';
 import { gear } from '../ui/settings.js';
 import { party } from '../ui/party.js';
 import { giveUp } from '../ui/giveup.js';
+import { formulaButton } from '../ui/learn.js';
 import { lectureButton, lectureWindow } from '../ui/lecture-window.js';
 import { dash } from '../ui/whoosh.js';
 import { locked } from '../ui/locked.js';
@@ -40,7 +41,7 @@ export async function render({ route, args: [id, a, b], go }) {
       party(news, id).then(way => { if (way) return go(way); if (fix && news.includes('fixed:' + fix)) go('mistakes'); });
       const full = o.right && !fix && isFull(id, store.state), way = full && after(id, store.state);      // 100 points: the green button leads out of the topic
       return [...(o.right ? [] : waysOut(p)), button(o.right ? T.nextProblem : T.again, () => turnTo(o.right ? null : p.kind), full ? 'second' : ''), full && button(way.check ? T.party.toCheck : way.topic ? T.party.nextShort : T.road.open, () => go(way.where))].filter(Boolean);
-    }, waysOut(p)));
+    }, waysOut(p), formulaButton(topic, p)));
     page.querySelector('.foot').prepend(link(T.lessonAgain, '#lesson-' + id, 'quiet'));
   }
 

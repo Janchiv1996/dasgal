@@ -2,13 +2,14 @@
 // Gives back a list of plain sentences, each naming the file to open.
 import { TOPICS, UNITS, loadTopic } from '../../content/topics.js';
 import { CLIPS } from '../../content/clips.js';
+import { SYMBOLS } from '../../content/symbols.js';
 import { MOLECULES } from '../../content/molecules.js';
 import { STICKERS } from '../../content/stickers.js';
 import { ELEMENTS } from '../../content/elements.js';
 import { plain } from '../core/rich.js';
 import { build } from './problem.js';
 
-const STEP_TYPES = ['lecture', 'molecule', 'predict', 'explore', 'link', 'solve'];
+const STEP_TYPES = ['lecture', 'learn', 'molecule', 'predict', 'explore', 'link', 'solve'];
 
 export async function checkContent(seeds = 300) {
   const bad = [];
@@ -17,7 +18,7 @@ export async function checkContent(seeds = 300) {
     if (!/^[a-z]+$/.test(id)) bad.push(`content/road/: topic id "${id}" must be small letters only`);
     if (!info.ready) continue;
     let topic; try { topic = await loadTopic(id); } catch (e) { bad.push(`content/${id}/: does not load: ${e.message}`); continue; }
-    checkProblems(topic, seeds, bad); checkLesson(topic, bad);
+    checkProblems(topic, seeds, bad); checkLesson(topic, bad); checkLearn(topic, bad);
     for (const [m, info2] of Object.entries(topic.mistakes)) {
       const where = `content/${id}/mistakes.js "${m}"`;
       if (!/^[a-z0-9]+$/.test(m)) bad.push(`${where}: id must be small letters and digits`);
@@ -60,6 +61,7 @@ function checkLesson(topic, bad) {
     const say = t => bad.push(`content/${topic.id}/lesson.js step ${i + 1}: ${t}`);
     if (!STEP_TYPES.includes(s.type)) return say(`unknown type "${s.type}"`);
     if (s.type === 'lecture') return checkLecture(topic, bad);
+    if (s.type === 'learn') return;
     if (s.type === 'solve') { if (!topic.problems[s.kind]) say(`no problem "${s.kind}"`); return; }
     if (!s.ask || !s.ok) say('needs ask and ok');
     if (s.type === 'molecule' && (!s.no || !s.mol?.every(m => MOLECULES[m]))) say('needs no, and mol with names from content/molecules.js');
@@ -86,4 +88,27 @@ function checkLecture(topic, bad) {
     for (const t of text) { if (t.length > 150) say(i, `a sentence is too long (${t.length}): ${t}`); if (/undefined|NaN(?![O₃])|\{|\}|\*\*/.test(t)) say(i, 'broken text: ' + t); }
     if (text.length > 5) say(i, 'too many sentences on one page');
   });
+}
+
+// the explanation part: no kind of problem without a page, no letter without a meaning
+const signs = keys => keys.flatMap(k => (Array.isArray(k) ? k[0] : k).split(', '));
+function checkLearn(topic, bad) {
+  const say = (i, t) => bad.push(`content/${topic.id}/learn.js page ${i + 1}: ${t}`), told = new Set(topic.learn.flatMap(x => x.kinds));
+  for (const kind of Object.keys(topic.problems)) if (!told.has(kind)) bad.push(`content/${topic.id}/learn.js: no page explains the problems "${kind}"`);
+  topic.learn.forEach((x, i) => {
+    if (!x.mn || !x.en || !x.say?.length) return say(i, 'needs mn, en and say');
+    for (const k of x.kinds) if (!topic.problems[k]) say(i, `no problem "${k}"`);
+    if (x.say.length > 6) say(i, 'too many sentences on one page');
+    for (const t of [...x.say, ...[x.big || []].flat()].map(plain)) { if (t.length > 240) say(i, `a sentence is too long (${t.length}): ${t}`); if (/undefined|NaN(?![O₃])|\{|\}|\*\*/.test(t)) say(i, 'broken text: ' + t); }
+    if (x.ex && !topic.problems[x.ex[0]]) say(i, `no problem "${x.ex[0]}" for the example`);
+    const keys = x.keys || []; for (const k of keys) if (typeof k === 'string' && !SYMBOLS[k]) say(i, `the letter ${k} is not in content/symbols.js`);
+    // letters of the formula: take away what is explained, formulas of substances and words; nothing may be left
+    for (const big of [x.big || []].flat()) { let t = plain(big); if (!t.includes(' = ')) continue; t = t.replace(/\((?:[A-Z][a-z]?[₀-₉]*|\([A-Z][A-Za-z₀-₉]*\)[₀-₉]*)+[⁰-⁹⁺⁻²³]*\)/g, ' ');
+      for (const s of signs(keys).sort((a, b) => b.length - a.length)) t = t.split(s).join(' ');
+      const left = t.match(/[A-Za-z∆]+/g); if (left) say(i, `the formula uses ${[...new Set(left)]} without saying what it means`); }
+  });
+  // letters in the solutions: every known letter that stands before «=» is explained on a page for that kind
+  for (const kind of Object.keys(topic.problems)) { const known = new Set(topic.learn.filter(x => x.kinds.includes(kind)).flatMap(x => signs(x.keys || []))), miss = new Set();
+    for (let seed = 1; seed <= 25; seed++) { const p = build(topic, kind, seed); for (const m of (p.steps.map(s => plain(s.text)).join(' ; ') + ' ; ' + plain(p.given || '').replace(/(Aᵣ|M): .*/, '')).matchAll(/(?:^|[\s,;(])([A-Za-z∆][A-Za-zид°]*[₀-₉ₘᵣ½]*)(?:\([^)=]*\))? = /g)) if ((SYMBOLS[m[1]] || SYMBOLS[m[1].replace(/[₀-₉]+$/, '')]) && !known.has(m[1])) miss.add(m[1]); }
+    if (miss.size && told.has(kind)) bad.push(`content/${topic.id}/learn.js: the solution of "${kind}" uses ${[...miss]}, no page for it says what that means`); }
 }
