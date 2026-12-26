@@ -1,10 +1,13 @@
 // Every number and switch that can be tuned. Change behaviour here first, before touching code.
-export const VERSION = '0.12.0';
+export const VERSION = '0.12.1';
 
 // Server for accounts. null = progress stays on this device. See server/README.md
 // The student database (Supabase project shine-mongol-dasgal). This key is public by design; never put a secret key here.
 // Inside a Claude artifact other addresses are blocked, so there the app works without accounts.
 export const SERVER = /claude/.test(globalThis.location?.hostname) ? null : { url: 'https://twoyuuyoxitmdefoqwmv.supabase.co', key: 'sb_publishable_pStiufoeG0_9Sm1g5-ptRA_CGPWOCps' };
+
+// Errors go to the server by themselves (js/data/errors.js), not from a computer where the site is being made or tested
+export const ERRORS = { send: !!SERVER && !/^(localhost|127\.|$)/.test(globalThis.location?.hostname ?? ''), perVisit: 20, slow: 20000 };
 
 // What is open without signing in: these pages, and the lesson and practice of these topics. all: true opens everything to everyone
 export const GUEST = { all: false, pages: ['home', 'chem', 'bio', 'login', 'teacher', 'sounds', 'voice', 'debug'], topics: ['states', 'enzyme'] };

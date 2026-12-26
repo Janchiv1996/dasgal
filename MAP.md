@@ -6,8 +6,9 @@ Read this file first, then open only the file named below. No build step: the fi
 
 ## Fixing something
 
-1. Has a SCIENCEEXP REPORT? Its `open` line names the files. `#practice-<code>` opens the exact same problem.
-2. No report? Find the symptom here.
+1. Errors store themselves in the database: `select id, kind, times, cardinality(people) as people, versions, place, message, files, note, steps, device, last_at from private.dg_errors where state = 'new' order by last_at desc;` (project in server/README.md). `files` names what to open, `place` opens the exact same page or problem.
+   After the fix is online: `update private.dg_errors set state = 'fixed', answer = '...', fixed_in = '<version>' where id = ...;`
+2. Nothing there? Find the symptom here.
 
 | What is wrong or wanted | Open |
 |---|---|
@@ -73,7 +74,8 @@ Read this file first, then open only the file named below. No build step: the fi
 | Settings window | js/ui/settings.js, saved by js/core/prefs.js |
 | Celebration, confetti, what happens at 80 and at 100 points | js/ui/party.js, css/windows.css, where it leads: after() in js/brain/badges.js |
 | Menu | js/ui/menu.js, css/menu.css |
-| Report window, broken screen message | js/ui/report.js, css/windows.css |
+| Window "Алдаа мэдээлэх", broken screen message | js/ui/report.js, css/windows.css |
+| Errors that send themselves: when, how often, waiting without internet | js/data/errors.js, ERRORS in js/core/config.js, the table: server/errors.sql |
 | Lesson frame, row of steps, back button, message bar | js/screens/lesson.js, css/lesson.css |
 | Sliders: number line, value, plus and minus, common scale | js/ui/slider.js, css/slider.css. Words in place of numbers: `names`, other units: `show` in the topic's lesson.js |
 | One kind of lesson step | js/steps/predict.js, js/steps/explore.js, js/steps/link.js, js/steps/solve.js |
@@ -107,7 +109,7 @@ Read this file first, then open only the file named below. No build step: the fi
 | Database tables, who may see what, class goal count, reset codes | server/schema.sql, for teachers: server/teacher.sql, how to switch on: server/README.md |
 | Fractions, bold, red and blue words in texts | js/core/rich.js |
 | Random numbers, number format | js/core/num.js |
-| Error log and the report text | js/core/log.js |
+| Error log, what goes with an error | js/core/log.js |
 | Element builder | js/core/h.js |
 | Debug page | js/screens/debug.js |
 | A page address, wrong screen opens | js/main.js |
@@ -115,12 +117,13 @@ Read this file first, then open only the file named below. No build step: the fi
 ## After a change
 
 `node tests/run.js` prints only what is wrong and the file. `python3 tests/browser.py` opens every screen on a computer and phone size. `python3 tests/teacher.py` tries the teacher page, assignments and locks. `python3 tests/server.py` tries the database rules.
-The page `#debug` runs the content check, shows progress, last events and all drop faces. Ctrl+Shift+E opens the report anywhere.
+The page `#debug` runs the content check, shows progress, last events and all drop faces. Ctrl+Shift+E opens the window "Алдаа мэдээлэх" anywhere.
 Raise VERSION in js/core/config.js.
 
 ## Putting it online
 
 Any change on the main branch goes online in about a minute (.github/workflows/site.yml), but only if tests/run.js passes.
+Every version gets a folder of its own, r/<commit>/, so a browser never mixes old and new files; tools/site.js makes it and keeps the last versions for pages that are still open.
 Two ways: `git push`, or on github.com upload one `update.zip` with only the changed files in their folders; the workflow unpacks it. To delete files, put their paths in a file named `DELETED` inside the zip.
 
 ## Adding

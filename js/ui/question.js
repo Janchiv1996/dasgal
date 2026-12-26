@@ -53,5 +53,5 @@ export function question(p, topic, answered, ways = [], help = null) {
   setTimeout(() => shown(dock, () => { addEventListener('keydown', keys); if (box && matchMedia('(hover: hover)').matches) box.first.focus({ preventScroll: true }); }));
 
   return [h('section.ask', p.level > 3 && h('p.long-tag', T.long(p.steps.length)), h('h1', rich(p.ask)), p.given && h('p.given', rich(p.given)), help, box || list, hints), panel,
-    h('footer.foot', h('button.quiet', { type: 'button', onclick: () => askReport(p.code) }, T.report), h('code', p.code)), dock];
+    h('footer.foot', h('button.quiet', { type: 'button', onclick: () => askReport() }, T.report), h('code', p.code)), dock];
 }

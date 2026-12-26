@@ -18,5 +18,9 @@ export const saveClass = (user, mine) => write(key(user) + ':class', mine);
 export const loadQueue = user => read(key(user) + ':queue') || [];
 export const saveQueue = (user, list) => write(key(user) + ':queue', list.slice(-500));
 
+// errors waiting to be sent
+export const loadErrors = () => read('dasgal:errors') || [];
+export const saveErrors = list => (list.length ? write('dasgal:errors', list.slice(-20)) : drop('dasgal:errors'));
+
 export const loadSession = () => read('dasgal:session');
 export const saveSession = s => (s ? write('dasgal:session', s) : drop('dasgal:session'));

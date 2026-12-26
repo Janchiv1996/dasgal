@@ -60,6 +60,9 @@ export const pushAnswers = (s, list) => call('/rest/v1/dg_answers?on_conflict=id
 const ask = (s, name, body = {}) => call('/rest/v1/rpc/' + name, { token: s.token, body });
 export const myClass = s => ask(s, 'dg_my_class');
 
+/* ---- an error of the site, with or without an account, see server/errors.sql ---- */
+export const sendError = (s, error) => call('/rest/v1/rpc/dg_report_error', { token: s && s.until > Date.now() ? s.token : undefined, body: { p: error } });
+
 /* ---- for teachers. The server gives a class only to its own teacher ---- */
 export const becomeTeacher = (s, code, name) => ask(s, 'dg_become_teacher', { p_code: code, p_name: name });
 export const teacherClasses = s => ask(s, 'dg_teacher_classes');

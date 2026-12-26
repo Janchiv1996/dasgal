@@ -35,6 +35,15 @@ try:
     same(sql("select count(*) from dg_class_report('10-1');", A) + sql("select count(*) from dg_class_report('11-1');", T), '00', 'report for the wrong person')
     same(sql("select private.dg_new_reset('a@x.mn');", A), 'ERROR', 'student makes a reset code')
     same(sql("select dg_use_reset('X','a@x.mn');", A), 'ERROR', 'student uses the reset function directly')
+    # errors of the site: the same one is counted, nobody can read them, a fixed one comes back only from a newer version
+    same(sql(open(HERE + '/../server/errors.sql').read()), '', 'errors.sql')
+    err = lambda v, m='x is undefined', k='error', note='': f"select dg_report_error('{{\"kind\":\"{k}\",\"message\":\"{m}\",\"files\":\"js/a.js:1\",\"place\":\"#practice-conc\",\"version\":\"{v}\",\"note\":\"{note}\"}}');"
+    same(sql('set role anon;' + err('1')), '', 'an error without an account'); same(sql(err('1') + err('2'), A), '', 'a student meets the same error'); same(sql(err('2', 'other') + err('2', k='bad') + err('2', '', 'note', 'help'), B), '', 'other errors')
+    rows = "select kind, times, cardinality(people), array_to_string(versions, ','), state from private.dg_errors order by id;"
+    same(sql(rows), 'error|3|1|1,2|new\nerror|1|1|2|new\nnote|1|1|2|new', 'errors are counted')
+    same(sql(rows, A), 'ERROR', 'a student reads the errors'); same(sql('set role anon;' + rows), 'ERROR', 'anybody reads the errors')
+    sql("update private.dg_errors set state = 'fixed', fixed_in = '3' where id = 1;"); sql(err('2'), A); same(sql("select times, state from private.dg_errors where print = (select print from private.dg_errors where id = 1);"), '4|fixed', 'an old version after the fix'); sql(err('3'), A); same(sql("select state from private.dg_errors order by id desc limit 1;"), 'new', 'the error is back')
+    sql("select dg_report_error(jsonb_build_object('kind', 'error', 'message', 'm' || i)) from generate_series(1, 300) i;", A); same(sql('select count(*) from private.dg_errors;'), '100', 'a flood of errors')
     code = sql("select private.dg_new_reset('A@x.mn');")
     same(sql(f"select dg_use_reset('{code}','b@x.mn');"), '', 'reset code of someone else')
     same(sql(f"select dg_use_reset('{code}','a@x.mn');"), A, 'reset code'); same(sql(f"select dg_use_reset('{code}','a@x.mn');"), '', 'reset code used twice')

@@ -223,14 +223,23 @@ with sync_playwright() as pw:
         p = new(b, w, hgt); open_(p, 'lesson-limiting'); lecture(p, f'lecture {w}', f'lecture-{w}'); p.locator('.film-bar button').nth(1).click(); p.wait_for_timeout(500)
         cut = p.evaluate("(() => { const v = document.querySelector('.lecture video').getBoundingClientRect(), b = document.querySelector('.lecture-pic').getBoundingClientRect(); return [Math.abs(v.width / v.height - 1.6) < 0.03, v.left >= b.left - 2 && v.right <= b.right + 2 && v.bottom <= b.bottom + 2]; })()"); check(all(cut), f'lecture {w}: the film is cut off {cut}')
 
-    # one broken file: only its part fails, and the report names the file
+    # one broken file: only its part fails, and the error goes to the server by itself, with the file to open. Nothing real is sent from here
     crash = lambda r: r.fulfill(content_type='text/javascript', body="export const x = 1;\nexport default () => nothingHere.x;\nexport const render = () => nothingHere.x;")
-    p = new(b, 1280, 800); p.ok_to_fail = 1; p.route('**/js/home/why.js', crash)
-    open_(p, 'home'); check(p.locator('.home > *').count() == 6, 'a broken section takes others with it'); p.locator('.bottom .quiet').click(); text = p.locator('#report-text').input_value()
-    check('open js/home/why.js:2' in text, 'the report does not name the broken section:\n' + text)
-    p = new(b, 1280, 800); p.ok_to_fail = 1; p.route('**/js/screens/clips.js', crash)
-    open_(p, 'clips'); check(p.locator('.broken').count() == 1, 'a broken file shows no message'); p.locator('.broken .btn').click(); text = p.locator('#report-text').input_value(); shot(p, 'pc-broken', False)
-    check('open js/screens/clips.js:3' in text, 'the report does not name the broken file:\n' + text)
+    def telling(p, up=True):        # errors are sent, to a stand-in for the server
+        got = []; net = {'up': up}; p.ok_to_fail = 1
+        p.route('**/js/core/config.js', lambda r: r.fulfill(content_type='text/javascript', body=CONFIG.replace('all: false', 'all: true').replace('send: !!SERVER', 'send: true || !!SERVER')))
+        p.route('**/rest/v1/rpc/dg_report_error', lambda r: (got.append(r.request.post_data_json['p']), r.fulfill(status=204)) if net['up'] else r.abort()); return got, net
+    p = new(b, 1280, 800); got, _ = telling(p); p.route('**/js/home/why.js', crash)
+    open_(p, 'home'); check(p.locator('.home > *').count() == 6, 'a broken section takes others with it'); p.wait_for_timeout(300)
+    check(len(got) == 1 and got[0]['kind'] == 'error' and 'js/home/why.js:2' in got[0]['files'] and 'nothingHere' in got[0]['message'], f'the error of a section is not stored: {got}')
+    p = new(b, 1280, 800); got, net = telling(p, False); p.route('**/js/screens/clips.js', crash)
+    open_(p, 'clips'); check(p.locator('.broken').count() == 1, 'a broken file shows no message'); shot(p, 'pc-broken', False); p.wait_for_timeout(300); check(not got, 'sent without internet')
+    net['up'] = True; p.evaluate("dispatchEvent(new Event('online'))"); p.wait_for_timeout(300); check(len(got) == 1 and 'js/screens/clips.js:3' in got[0]['files'] and got[0]['place'] == '#clips' and got[0]['version'] in CONFIG, f'an error does not wait for the internet: {got}')
+    for _ in range(3): p.evaluate("location.hash = 'home'"); p.wait_for_selector('.home'); p.evaluate("location.hash = 'clips'"); p.wait_for_selector('.broken'); p.wait_for_timeout(100)
+    check(len(got) == 1, f'the same error is sent again and again: {len(got)}'); check(p.evaluate("localStorage.getItem('dasgal:errors')") is None, 'a sent error stays on the device')
+    p.evaluate("location.hash = 'practice-conc-prepare-11'"); p.wait_for_selector('.practice .foot'); p.locator('.foot button').click(); p.locator('.report .btn:not(.second)').click(); check(len(got) == 1, 'an empty note is sent'); p.locator('#report-text').fill('Хариу буруу'); shot(p, 'pc-report', False); p.locator('.report .btn:not(.second)').click(); p.wait_for_timeout(300)
+    check(len(got) == 2 and got[1]['kind'] == 'note' and got[1]['note'] == 'Хариу буруу' and got[1]['place'] == '#practice-conc-prepare-11', f'the words of a student are not stored: {got[1:]}'); p.keyboard.press('Escape')
+    p.evaluate("document.body.append(Object.assign(new Image(), { src: 'assets/none.png' }))"); p.wait_for_timeout(500); check(len(got) == 3 and got[2]['kind'] == 'file' and got[2]['message'].endswith('assets/none.png'), f'a missing picture is not stored: {got[2:]}')
     open_(p, 'lesson-conc'); check(p.locator('.lecture').count() == 1, 'other screens fail too')
     # storage blocked: still works
     p = new(b, 1280, 800); p.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } })"); open_(p, 'practice-conc'); answer(p, True)

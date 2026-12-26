@@ -11,6 +11,7 @@ jobs:
     environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - name: unpack update.zip
         run: |
           if [ -f update.zip ]; then
@@ -22,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tests/run.js
-      - run: mkdir _site && cp -r index.html assets content css js _site/
+      - run: node tools/site.js _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }

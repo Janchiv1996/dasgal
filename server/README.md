@@ -5,6 +5,7 @@ Teachers' projects (shine-mongol-onoo) are separate; never mix them.
 
 - Tables and rules: schema.sql, tried on a local database by `python3 tests/server.py`. A change is a new migration on the project and the same change in schema.sql.
 - Teachers, assignments, closed units, the numbers of the teacher page: teacher.sql (after schema.sql), tried by the same test.
+- Errors of the site: errors.sql (after schema.sql). They come by themselves; how to read and close them is written at its top.
 - Making accounts, new passwords: account.ts, deployed as the edge function `dasgal-account` with JWT check off.
 - The app's side: js/core/config.js (address, public key), js/data/online.js.
 - A free database sleeps after a week without use: .github/workflows/awake.yml asks it something twice a week.

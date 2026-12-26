@@ -1,8 +1,10 @@
 // Starts the app and opens screens. Each screen is its own file, loaded when needed:
-// a broken screen shows a message and a report, the others keep working.
+// a broken screen shows a message, the others keep working. Errors store themselves: js/data/errors.js
 import { h } from './core/h.js';
 import { log, fail, at } from './core/log.js';
 import { open, store } from './data/store.js';
+import { watch } from './data/errors.js';
+import { ERRORS } from './core/config.js';
 import { mayOpen } from './brain/gate.js';
 import { applyPrefs, calm } from './core/prefs.js';
 import { listen } from './ui/sound.js';
@@ -27,8 +29,9 @@ async function show(again = false) {      // again: the same page once more, wit
   at({ screen: r.file, problem: null }); log('screen', location.hash || '#home');
   const load = (async () => {
     try { return await (await import(`./screens/${r.file}.js`)).render({ route: name, args, go, redraw: () => show(true), again: again === true, shut }); }
-    catch (e) { fail(`js/screens/${r.file}.js`, e); return broken(); }
+    catch (e) { fail(`js/screens/${r.file}.js`, e); if (fresh(e)) return new Promise(() => location.reload()); return broken(); }
   })();
+  const slow = setTimeout(() => { if (mine === turn) fail(`js/screens/${r.file}.js`, 'the page did not open in time', 'slow'); }, ERRORS.slow); load.finally(() => clearTimeout(slow));
   const swap = page => {
     if (mine !== turn) return;       // the student has already gone somewhere else
     root.className = r.menu === undefined ? 'alone' : '';
@@ -38,6 +41,12 @@ async function show(again = false) {      // again: the same page once more, wit
   if (again === true) return swap(await load);
   if (!root.querySelector('.start')) return sweep(load, swap);
   if (await hello() && mine === turn) sweep(load, swap); else swap(await load);      // the first screen
+}
+
+// a file of the page could not be fetched: a new version may have come meanwhile. Opens the page again, once in a minute at most
+function fresh(e) {
+  if (!/dynamically imported|importing a module/i.test(e?.message || '') || !navigator.onLine) return false;
+  try { const last = Number(sessionStorage.getItem('dasgal:fresh') || 0); if (Date.now() - last < 60000) return false; sessionStorage.setItem('dasgal:fresh', Date.now()); return true; } catch { return false; }
 }
 
 // the first screen (index.html) stays long enough to be seen, once in a visit: true when it was this time
@@ -52,6 +61,8 @@ addEventListener('error', e => fail(e.filename?.match(/js\/.*\.js/)?.[0] || 'js/
 addEventListener('unhandledrejection', e => fail('js/main.js', e.reason));
 addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.code === 'KeyE') { e.preventDefault(); askReport(); } });   // report from anywhere
 
-applyPrefs(); listen();
+watch(); applyPrefs(); listen();
+const late = setTimeout(() => fail('js/data/store.js', 'the site did not start in time', 'slow'), ERRORS.slow);
 try { await open(); } catch (e) { fail('js/data/store.js', e); }
+clearTimeout(late);
 show();
