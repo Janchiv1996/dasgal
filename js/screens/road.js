@@ -2,6 +2,8 @@
 import { h, svg } from '../core/h.js';
 import { SCORE } from '../core/config.js';
 import { TOPICS, unitsOf, readyIn } from '../../content/topics.js';
+import { LONG } from '../../content/movies/index.js';
+import { icon } from '../ui/film.js';
 import { store } from '../data/store.js';
 import { topicOf, resume } from '../brain/progress.js';
 import { has, unitBadge, unitOpen, pending, isFull } from '../brain/badges.js';
@@ -63,7 +65,7 @@ function unit(u, i, now, open) {
     svg('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9 L12 16 L19 9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'arrow'));
   const el = h('section.unit.u' + i % 3, { id: 'unit-' + u.id }, head, body);
   el.set = on => {
-    if (on && !body.firstChild) body.append(h('div.fold', h('p.rule', T.road.prize), trail(u, now)));
+    if (on && !body.firstChild) body.append(h('div.fold', LONG[u.id] && h('a.unit-film', { href: '#film-' + u.id }, icon('play'), h('span', h('small', `${T.movie.unit}, ${T.movie.minutes}`), h('strong', LONG[u.id].mn))), h('p.rule', T.road.prize), trail(u, now)));
     el.classList.toggle('open', on); head.setAttribute('aria-expanded', String(on)); body.inert = !on;
   };
   el.set(false);

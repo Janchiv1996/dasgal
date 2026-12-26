@@ -36,9 +36,14 @@ function pieces(text) {
 // what a step gives: the text after its last =, when it is short enough to stand on the path
 export const resultOf = text => { const t = plain(text).split(/ [=≈] /); return t.length > 1 && t.at(-1).length <= 18 ? t.at(-1).trim() : ''; };
 
+// the drawings that belong to a problem and its steps, or null. A drawing that fails never stops the film
+export function picturesOf(p) {
+  const ends = p.steps.map(s => numbers(resultOf(s.text)).at(-1) ?? numbers(s.text).at(-1) ?? 0);
+  try { return FILM[`${p.topic}/${p.kind}`]?.(numbers(p.ask + ' ' + (p.given || '')), p, ends) || null; } catch { return null; }
+}
+
 export function film(p, o, mistake) {
-  const steps = p.steps, ends = steps.map(s => numbers(resultOf(s.text)).at(-1) ?? numbers(s.text).at(-1) ?? 0), right = o.right;
-  let pics = null; try { pics = FILM[`${p.topic}/${p.kind}`]?.(numbers(p.ask + ' ' + (p.given || '')), p, ends) || null; } catch { pics = null; }      // a drawing that fails never stops the film
+  const steps = p.steps, right = o.right, pics = picturesOf(p);
   const idea = TOPIC_CLIP[p.topic] || (CLIPS[p.topic] && p.topic), clipId = mistake?.clip || (!pics && idea && !CLIPS[idea].soon && idea), answer = withUnit(p.answer, p.unit), mine = withUnit(o.text, p.unit);
 
   // the path at the bottom: one stop for every step, the drop walks along it

@@ -26,3 +26,6 @@ export function rich(text) {
 // the same text with the markup removed, for labels and tests
 const strip = text => String(text).replace(PART, (_, b, e, a, c, _k, t) => b || (e && `(${e})`) || (a && `${a}/${c}`) || t);
 export const plain = text => strip(strip(text));       // twice: {[r:2]|100} holds one inside the other
+
+// "[words|part]" in the script of a film: the pieces of a line, each with the part of the picture it names, or null
+export const cut = text => { const out = []; let i = 0; for (const m of text.matchAll(/\[([^|\]]+)\|(\w+)\]/g)) { if (m.index > i) out.push([text.slice(i, m.index), null]); out.push([m[1], m[2]]); i = m.index + m[0].length; } if (i < text.length) out.push([text.slice(i), null]); return out; };

@@ -1,8 +1,8 @@
 // The explanation part of this lesson: every formula and idea its problems need. How a page is written: js/ui/learn.js
 export default [
-  { mn: 'Элемент, нэгдэл, холимог', en: 'element, compound, mixture', kinds: ['sort'], show: { kind: 'kinds' },
+  { mn: 'Элемент, нэгдэл, холимог', en: 'element, compound, mixture', kinds: ['sort'], only: /\(mixture|compound|element/, show: { kind: 'kinds' },
     say: ['Химийн элемент: зөвхөн нэг төрлийн атом агуулсан цэвэр бодис. Зэс, хүчилтөрөгч.', 'Химийн нэгдэл: өөр төрлийн атомууд тогтмол харьцаагаар химийн холбоогоор холбогдсон цэвэр бодис. H₂O, CO₂.', 'Холимог: хэд хэдэн бодис химийн холбоогүй нэг дор байна. Харьцаа нь өөр өөр байж болно. Агаар, далайн ус.', 'Хайлш _(alloy)_: металл шинж чанартай холимог. Ган: төмөр, нүүрстөрөгч.'] },
-  { mn: 'Гомоген, гетероген холимог', en: 'homogeneous, heterogeneous mixture', kinds: ['sort'], show: { kind: 'beaker', n: 12, v: 70 }, ex: ['sort', 2],
+  { mn: 'Гомоген, гетероген холимог', en: 'homogeneous, heterogeneous mixture', kinds: ['sort'], only: /homogeneous|Ган/, show: { kind: 'beaker', n: 12, v: 70 }, ex: ['sort', 2],
     say: ['Гомоген: бүх хэсэгтээ адилхан, бүрэлдэхүүн нь нүдэнд ялгарахгүй. Давсны уусмал, агаар, ган.', 'Гетероген: бүрэлдэхүүн нь ялгаран харагдана. Элстэй ус, тостой ус.', 'Уусмал бол гомоген холимог: ууссан бодисын жижиг хэсгүүд уусгагчид жигд тархсан.'] },
   { mn: 'Холимгийг ялгах аргууд', en: 'separation methods', kinds: ['method'], show: { kind: 'sieve', on: true },
     say: ['Ялгах арга бодисуудын аль шинж нь өөр байгаагаас шалтгаална.', 'Усанд уусдаггүй хатуу бодис: шүүх _(filtration)_. Соронзонд татагддаг: соронзон.', 'Уусмалаас цэвэр ус: нэрэх _(distillation)_. Уусмалаас талст: талстжуулах _(crystallization)_.', 'Буцлах цэг нь ойролцоо, холилддог шингэнүүд: хэсэгчилсэн нэрлэг _(fractional distillation)_. Этанол 78 °C, ус 100 °C.', 'Холилддоггүй шингэнүүд: хуваагч юүлүүр. Өнгөт бодисууд: хроматограф _(chromatography)_.'] },

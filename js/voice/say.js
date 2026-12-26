@@ -1,8 +1,9 @@
 // A line of the script: its words on the page and which part of the picture belongs to them.
 //   const s = say('Гадаа [хасах 30 градус|cold].');  s.at(0.5)  half of the line has been said -> the parts to light
 import { h } from '../core/h.js';
+import { cut } from '../core/rich.js';
+export { cut };
 
-export const cut = text => { const out = []; let i = 0; for (const m of text.matchAll(/\[([^|\]]+)\|(\w+)\]/g)) { if (m.index > i) out.push([text.slice(i, m.index), null]); out.push([m[1], m[2]]); i = m.index + m[0].length; } if (i < text.length) out.push([text.slice(i), null]); return out; };
 export const plain = text => cut(text).map(c => c[0]).join('');
 export const parts = text => [...new Set(cut(text).map(c => c[1]).filter(Boolean))];
 

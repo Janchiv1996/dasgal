@@ -20,7 +20,14 @@ Read this file first, then open only the file named below. No build step: the fi
 | The lecture at the start of a lesson: its words, pictures, order of pages | content/(topic)/lecture.js |
 | The explanation part of a lesson: a formula, what its letters mean, why, which example | content/(topic)/learn.js |
 | What a letter means in every topic (n, M, E°) | content/symbols.js |
-| The explanation part: how pages turn, the "Томьёо ба тайлбар" button and its window in practice, letters under a solution | js/ui/learn.js, js/steps/learn.js, css/learn.css |
+| The order inside a lesson: which idea, which step after it, which 3D clip belongs to an idea | content/movies/index.js (ORDER, CLIP_OF) |
+| One idea in a lesson: film, text, then 1 or 2 problems, how many, what a mistake does | js/steps/part.js, js/steps/solve.js, looks: css/learn.css |
+| Which question of a shared bank belongs to which idea | `only` in content/(topic)/learn.js |
+| The page of an idea, the "Томьёо ба тайлбар" button and its window in practice, letters under a solution | js/ui/learn.js, css/learn.css |
+| The short films: their words and pictures | content/movies/mole.js, content/movies/react.js, content/movies/solution.js. A page without a script gets a film from its own text (filmOf in js/ui/movie.js) |
+| The films: subtitles, speed, bar, how the example grows | js/ui/movie.js, css/movie.css |
+| The films on a phone: moving close to a part, whole screen | js/ui/camera.js |
+| The long film of a unit, its page and its step in the first lesson | LONG in content/movies/index.js, js/ui/long.js, js/screens/film.js, js/steps/long.js, words: content/voice/ |
 | The lecture player: speed, buttons, how long a sentence stays | js/ui/lecture.js, js/steps/lecture.js, looks: css/lecture.css |
 | Roadmap: units, topic order, grade, picture, home question, "coming soon" | content/road/chem.js, content/road/bio.js (joined in content/topics.js) |
 | Mistakes many topics share | content/common.js |
@@ -66,7 +73,7 @@ Read this file first, then open only the file named below. No build step: the fi
 | The same recorder beside the chat with Claude: recordings go to Claude, cleaned sound comes back | tools/recorder/app.js, tools/recorder/keep.js, tools/recorder/index.html, made with tools/recorder/build.py |
 | Work on his recordings: clean them, find the time of every word | tools/voice/clean.py (what he sent, a report on every line), tools/voice/audacity.py (noise, tone, loudness, done by Audacity), tools/voice/align.py (word times), tools/voice/asr.py (what a recognizer hears) |
 | The scripts he reads, which words light which part | content/voice/ (index, warm = long video 1, short = short sentences) |
-| Pictures whose parts light up | js/ui/show.js (how, atom colours), js/ui/show-warm.js and js/ui/show-warm2.js (hand warmer), js/ui/show-sum.js (calculations), js/ui/show-react.js (equations, limiting reagent), js/ui/show-lab.js (glassware), assets/show/ (cut from tools/film/) |
+| Pictures whose parts light up | js/ui/show.js (how, atom colours), js/ui/show-warm.js and js/ui/show-warm2.js (hand warmer), js/ui/show-sum.js (calculations), js/ui/show-react.js (equations, limiting reagent), js/ui/show-lab.js (glassware), js/ui/show-mole.js (mole, formulas, gases), js/ui/show-road.js (grams to moles to grams), assets/show/ (cut from tools/film/) |
 | The drop that flies across between pages and problems, its tricks, speed | js/ui/whoosh.js, css/whoosh.css |
 | "Why", "skip", "give up" buttons | js/ui/question.js (why), js/screens/practice.js (skip, give up), js/screens/lesson.js (in a lesson), js/screens/check.js (in a unit check). Skip is always there; "give up" after STUCK mistakes in a row, js/core/config.js |
 | The "give up" window with the crying drop | js/ui/giveup.js, css/windows.css, the drop's face: cry in js/ui/drop.js |

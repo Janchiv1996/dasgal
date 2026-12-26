@@ -10,12 +10,12 @@ export function newScore(score, right, level) {
   return right ? Math.min(100, score + SCORE.gain[level - 1]) : Math.max(0, score - SCORE.loss);
 }
 
-// a: { topic, level, right, mistake, canShow: [mistakes this problem can reveal], at }
+// a: { topic, level, right, mistake, gentle, canShow: [mistakes this problem can reveal], at }
 // gives back { state, news } where news lists what to celebrate
 export function answer(state, a) {
   const s = structuredClone(state), t = { ...topicOf(s, a.topic) }, news = [];
   const before = t.score, isReview = t.done && t.due > 0 && a.at >= t.due;
-  t.score = newScore(t.score, a.right, a.level);
+  if (a.right || !a.gentle) t.score = newScore(t.score, a.right, a.level);      // gentle: in a lesson a mistake takes no points
   t.tries++; if (a.right) t.right++;
   t.at = a.at;
 

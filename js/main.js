@@ -16,7 +16,7 @@ import { sweep } from './ui/whoosh.js';
 const ROUTES = {
   home: { file: 'home', menu: 'home' }, chem: { file: 'road', menu: 'chem' }, bio: { file: 'road', menu: 'bio' }, review: { file: 'review', menu: 'review' }, mistakes: { file: 'mistakes', menu: 'mistakes' },
   clips: { file: 'clips', menu: 'clips' }, sounds: { file: 'sounds', menu: '' }, teacher: { file: 'teacher', menu: 'teacher' }, stickers: { file: 'stickers', menu: 'stickers' }, login: { file: 'login', menu: 'login' }, debug: { file: 'debug', menu: '' }, voice: { file: 'voice' },
-  lesson: { file: 'lesson' }, practice: { file: 'practice' }, fix: { file: 'practice' }, check: { file: 'check' },
+  lesson: { file: 'lesson' }, practice: { file: 'practice' }, fix: { file: 'practice' }, check: { file: 'check' }, film: { file: 'film' },
 };
 
 const root = document.getElementById('app');

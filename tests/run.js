@@ -22,7 +22,7 @@ for (const s of Object.values(STICKERS)) if (!existsSync(join(root, `assets/stic
 const files = [...walk('js'), ...walk('content'), ...walk('css')], all = Object.fromEntries(files.map(f => [f, readFileSync(join(root, f), 'utf8')]));
 const MAY = {                       // which folders a folder may use
   'js/core': ['js/core'], 'js/brain': ['js/core', 'js/brain', 'content'], 'js/data': ['js/core', 'js/brain', 'js/data'],
-  'js/home': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/steps', 'content'], 'js/ui': ['js/core', 'js/brain', 'js/data', 'js/ui', 'content'], 'js/steps': ['js/core', 'js/brain', 'js/ui', 'content'],
+  'js/home': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/steps', 'content'], 'js/ui': ['js/core', 'js/brain', 'js/data', 'js/ui', 'content'], 'js/steps': ['js/core', 'js/brain', 'js/ui', 'js/steps', 'content'],
   'js/screens': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/steps', 'js/home', 'js/teacher', 'js/voice', 'content'], 'js/teacher': ['js/core', 'js/brain', 'js/data', 'js/ui', 'js/teacher', 'content'], 'js/voice': ['js/core', 'js/voice'], content: ['content', 'js/core/num.js'],
 };
 for (const [f, text] of Object.entries(all)) {
@@ -49,6 +49,21 @@ for (const m of (await import('node:fs')).readFileSync(new URL('../css/road.css'
   for (const x of FILMS.flatMap(lines)) { n++; if (ids.has(x.id)) bad.push(`voice line ${x.id} twice`); ids.add(x.id); const pic = P[x.pic]?.(); if (!pic) { bad.push(`voice line ${x.id}: no picture ${x.pic}`); continue; } if (/undefined|NaN|null/.test(pic)) bad.push(`picture ${x.pic} has undefined, NaN or null in it`);
     for (const id of parts(x.text)) if (!pic.includes(`data-p="${id}"`)) bad.push(`voice line ${x.id}: picture ${x.pic} has no part ${id}`); if (/[[\]|]/.test(plain(x.text)) || relight(x.text, plain(x.text)) !== x.text) bad.push(`voice line ${x.id}: brackets are wrong`); }
   console.log(`voice: ${n} lines, ${Object.keys(P).length} pictures`); }
+
+/* ---- 3c. the short films of the lessons: pictures and parts exist, one film for every page, about a minute ---- */
+{ const { FILMS } = await use('content/movies/index.js'), { loadTopic, TOPICS } = await use('content/topics.js'), { cut, plain } = await use('js/core/rich.js'), P = await (await use('js/ui/show.js')).loadPictures(), { CLIPS } = await use('content/clips.js'); let n = 0;
+  for (const id of Object.keys(FILMS)) { const topic = await loadTopic(id);
+    topic.learn.forEach((x, i) => { const say = t => bad.push(`content/movies: ${id} film ${i + 1}: ${t}`); if (!x.film) return say('is missing');
+      const last = {}; let time = 0;
+      for (const l of x.film) { if (!Array.isArray(l)) { if (!CLIPS[l.clip]?.say) say(`no clip "${l.clip}"`); time += (CLIPS[l.clip]?.long || 9); continue; }
+        const [pic, text] = l, words = plain(cut(text).map(c => c[0]).join('')); time += 1.3 + words.length * 0.062; n++;
+        if (!P[pic]) { say(`no picture "${pic}"`); continue; }
+        if (words.length > 130) say(`a line is too long (${words.length}): ${words}`); if (/[\[\]|{}]/.test(words)) say('broken marks: ' + words);
+        const names = new Set([...P[pic]().matchAll(/data-p="(\w+)"/g)].map(m => m[1])), later = new Set([...P[pic]().matchAll(/data-p="(\w+)" class="later"/g)].map(m => m[1]));
+        for (const [, p] of cut(text)) if (p && !names.has(p)) say(`picture "${pic}" has no part "${p}": ${text}`);
+        (last[pic] ||= { later, seen: new Set() }); for (const [, p] of cut(text)) if (p) last[pic].seen.add(p); }
+      if (time > 75) say(`is ${Math.round(time)} seconds long without its example`); if (time < 10) say(`is only ${Math.round(time)} seconds long`); }); }
+  console.log(`films: ${n} lines`); }
 
 /* ---- 4. score, reviews, mistakes ---- */
 const P = await use('js/brain/progress.js'), { merge } = await use('js/brain/merge.js'), { SCORE, MISTAKE } = await use('js/core/config.js');

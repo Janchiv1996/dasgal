@@ -9,7 +9,7 @@ import { ELEMENTS } from '../../content/elements.js';
 import { plain } from '../core/rich.js';
 import { build } from './problem.js';
 
-const STEP_TYPES = ['lecture', 'learn', 'molecule', 'predict', 'explore', 'link', 'solve'];
+const STEP_TYPES = ['long', 'lecture', 'part', 'molecule', 'predict', 'explore', 'link', 'solve'];
 
 export async function checkContent(seeds = 300) {
   const bad = [];
@@ -61,7 +61,7 @@ function checkLesson(topic, bad) {
     const say = t => bad.push(`content/${topic.id}/lesson.js step ${i + 1}: ${t}`);
     if (!STEP_TYPES.includes(s.type)) return say(`unknown type "${s.type}"`);
     if (s.type === 'lecture') return checkLecture(topic, bad);
-    if (s.type === 'learn') return;
+    if (s.type === 'part' || s.type === 'long') return;
     if (s.type === 'solve') { if (!topic.problems[s.kind]) say(`no problem "${s.kind}"`); return; }
     if (!s.ask || !s.ok) say('needs ask and ok');
     if (s.type === 'molecule' && (!s.no || !s.mol?.every(m => MOLECULES[m]))) say('needs no, and mol with names from content/molecules.js');
@@ -95,7 +95,13 @@ const signs = keys => keys.flatMap(k => (Array.isArray(k) ? k[0] : k).split(', '
 function checkLearn(topic, bad) {
   const say = (i, t) => bad.push(`content/${topic.id}/learn.js page ${i + 1}: ${t}`), told = new Set(topic.learn.flatMap(x => x.kinds));
   for (const kind of Object.keys(topic.problems)) if (!told.has(kind)) bad.push(`content/${topic.id}/learn.js: no page explains the problems "${kind}"`);
+  // the order of the lesson (content/movies/index.js): every page and every step once
+  const way = topic.lesson.filter(s => s.type !== 'lecture' && s.type !== 'long'), parts = way.filter(s => s.type === 'part').map(s => s.n);
+  if ([...parts].sort((a, b) => a - b).join() !== topic.learn.map((_, i) => i).join()) bad.push(`content/movies/index.js: ORDER of ${topic.id} needs every page of learn.js once`);
+  if (way.length - parts.length !== topic.steps) bad.push(`content/movies/index.js: ORDER of ${topic.id} has ${way.length - parts.length} of ${topic.steps} steps of lesson.js`);
   topic.learn.forEach((x, i) => {
+    if (x.clip && !CLIPS[x.clip]?.say) say(i, `no clip "${x.clip}" with words (CLIP_OF in content/movies/index.js)`);
+    if (x.only) { const asks = new Set(); for (const k of x.kinds) for (let s = 1; s < 150; s++) { const p = build(topic, k, s); if (x.only.test(p.ask)) asks.add(p.ask); } if (asks.size < 1) say(i, '`only` fits no problem'); }
     if (!x.mn || !x.en || !x.say?.length) return say(i, 'needs mn, en and say');
     for (const k of x.kinds) if (!topic.problems[k]) say(i, `no problem "${k}"`);
     if (x.say.length > 6) say(i, 'too many sentences on one page');

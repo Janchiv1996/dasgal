@@ -1,12 +1,12 @@
 // The explanation part of this lesson: every formula and idea its problems need. How a page is written: js/ui/learn.js
 export default [
-  { mn: 'Гурван төлөв, жижиг хэсгийн байрлал', en: 'three states, arrangement of particles', kinds: ['model'], show: { kind: 'particles', state: 'liquid' },
+  { mn: 'Гурван төлөв, жижиг хэсгийн байрлал', en: 'three states, arrangement of particles', kinds: ['model'], only: /Мөс|ойрхон|эгнэж/, show: { kind: 'particles', state: 'liquid' }, shows: [{ kind: 'particles', state: 'liquid' }, { kind: 'particles', state: 'solid' }, { kind: 'particles', state: 'liquid' }, { kind: 'particles', state: 'gas' }],
     say: ['Бүх бодис жижиг хэсгүүдээс тогтоно: атом, молекул, ион. Жижиг хэсгүүд тасралтгүй хөдөлнө.', 'Хатуу: жижиг хэсгүүд ойрхон, эгнэж байрлана. Байрандаа хэлбэлзэнэ, тиймээс хатуу бодис хэлбэрээ хадгална.', 'Шингэн: ойрхон боловч эмх цэгцгүй. Байрлалаа өөрчилнө, тиймээс шингэн урсаж савныхаа хэлбэрийг авна.', 'Хий: хоорондоо хол, чөлөөтэй хурдан хөдөлнө. Хоорондын зай ихтэй тул хий амархан шахагдана.'] },
-  { mn: 'Диффуз ба хийн даралт', en: 'diffusion and gas pressure', kinds: ['model'], show: { kind: 'particles', state: 'gas' }, ex: ['model', 4],
+  { mn: 'Диффуз ба хийн даралт', en: 'diffusion and gas pressure', kinds: ['model'], only: /ханан|үнэр|шахагддаг/, show: { kind: 'particles', state: 'gas' }, ex: ['model', 4],
     say: ['Диффуз _(diffusion)_: жижиг хэсгүүд өөрсдөө хөдөлж холилдон тархах үзэгдэл. Сүрчигний үнэр өрөөгөөр тархдаг нь үүний жишээ.', 'Хийд диффуз хурдан, шингэнд удаан, учир нь шингэний жижиг хэсгүүд ойрхон байж бие биедээ саад болно.', 'Хийн даралт _(gas pressure)_: жижиг хэсгүүд савны хананд мөргөх мөргөлтөөс үүснэ. Мөргөлт олон, хүчтэй бол даралт их.'] },
-  { mn: 'Төлөв шилжих', en: 'changes of state', kinds: ['change'], show: { kind: 'heating', x: 30 },
+  { mn: 'Төлөв шилжих', en: 'changes of state', kinds: ['change'], show: { kind: 'heating', x: 30 }, shows: [{ kind: 'heating', x: 75 }, { kind: 'heating', x: 30 }, { kind: 'heating', x: 75 }, { kind: 'heating', x: 53 }],
     say: ['Хайлах: хатуу → шингэн. Уурших, буцлах: шингэн → хий. Энерги шингээнэ, учир нь жижиг хэсгүүдийг бие биеэс нь салгах хэрэгтэй.', 'Конденсацлагдах: хий → шингэн. Хөлдөх: шингэн → хатуу. Энерги ялгаруулна.', 'Буцалж буй ус халаасаар байвал ч 100 °C-т тогтмол байна. Өгсөн энерги молекулуудыг салгахад зарцуулагдаж, температур ихэсгэхгүй.', 'Уурших нь шингэний гадаргаас ямар ч температурт явагдана. Буцлах нь буцлах цэгт, шингэний бүх хэсэгт явагдана.'] },
-  { mn: 'Температураас төлөвийг олох', en: 'finding the state from temperature', kinds: ['point'], show: { kind: 'heating', x: 53 },
+  { mn: 'Температураас төлөвийг олох', en: 'finding the state from temperature', kinds: ['point'], show: { kind: 'heating', x: 53 }, shows: [{ kind: 'heating', x: 8 }, { kind: 'heating', x: 53 }, { kind: 'heating', x: 95 }, { kind: 'heating', x: 8 }],
     keys: [['хайлах цэг', 'хатуу бодис шингэрэх температур', 'melting point', '°C'], ['буцлах цэг', 'шингэн буцалж хий болох температур', 'boiling point', '°C']],
     say: ['Температур хайлах цэгээс бага бол хатуу.', 'Хайлах цэг, буцлах цэг хоёрын дунд бол шингэн.', 'Буцлах цэгээс их бол хий.', 'Сөрөг тоонд анхаарна: −225 нь −210-аас бага. Азот −225 °C-т хатуу.'] },
 ];

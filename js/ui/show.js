@@ -1,6 +1,6 @@
 // Pictures whose parts light up while they are named. Every part is p('name', ...), the script lights it with [words|name] (content/voice/).
 //   const pic = picture('w2');  pic.el on the page;  pic.light(['iron'], seen)     seen: the parts that were named before
-// The drawings: js/ui/show-warm.js, show-warm2.js (long video 1), show-sum.js (calculations), show-react.js (equations), show-lab.js (glassware)
+// The drawings: js/ui/show-warm.js, show-warm2.js (long video 1), show-sum.js (calculations), show-react.js (equations), show-lab.js (glassware), show-mole.js (mole, formulas, gases), show-road.js (grams to moles to grams)
 import { svg } from '../core/h.js';
 
 export const C = { ink: '#101828', grey: '#475467', line: '#98A2B3', pale: '#F2F6FB', blue: '#1160E0', sky: '#CFE4FF', red: '#C40F27', rose: '#FFE9EB', green: '#0B7A2B', mint: '#E4FAEA', heat: '#F2541B', sun: '#FFF3D6' };
@@ -23,7 +23,7 @@ export const packet = (x, y, w, H, o = {}) => { const dots = []; for (let i = 1;
 export const waves = (x, y, k = 1, c = C.heat) => [-40, 0, 40].map(d => path(`M${x + d * k} ${y}q${-14 * k} ${-16 * k} 0 ${-32 * k}t0 ${-32 * k}`, { c, w: 7 * k })).join('');
 export const balance = (x, y, read, o = {}) => box(x - 120, y, 240, 76, { r: 14, f: '#fff', c: C.ink }) + box(x - 62, y + 18, 124, 42, { r: 8, f: '#DDF3E4', c: C.green, w: 2.5 }) + t(x, y + 48, read, { z: 27, f: C.green }) + path(`M${x - 104} ${y - 14}H${x + 104}M${x} ${y - 14}V${y}`, { w: 7 }) + (o.on || '');
 
-const FILES = [() => import('./show-warm.js'), () => import('./show-warm2.js'), () => import('./show-sum.js'), () => import('./show-react.js'), () => import('./show-lab.js')];
+const FILES = [() => import('./show-warm.js'), () => import('./show-warm2.js'), () => import('./show-sum.js'), () => import('./show-react.js'), () => import('./show-lab.js'), () => import('./show-mole.js'), () => import('./show-road.js')];
 let PICS = null;
 export async function loadPictures() { if (!PICS) PICS = Object.assign({}, ...(await Promise.all(FILES.map(f => f()))).map(m => m.default)); return PICS; }
 

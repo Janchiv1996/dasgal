@@ -33,7 +33,7 @@ def shot(p, name, full=True):
     if OUT: p.wait_for_timeout(500); p.screenshot(path=f'{OUT}/{name}.png', full_page=full)
 def fits(p, where):
     w = p.evaluate('[document.documentElement.scrollWidth, innerWidth]'); out = w[0] > w[1] and p.evaluate("[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 5).map(e => e.tagName + '.' + (e.className.baseVal ?? e.className))"); check(not out, f'{where}: page is wider than the screen {w}: {out}')
-    small = p.evaluate('''[...document.querySelectorAll('main button, main a, nav a')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.height < 40 || r.width < (e.closest('.film-bar') ? 24 : 40)); }).map(e => e.textContent.trim().slice(0, 20))''')
+    small = p.evaluate('''[...document.querySelectorAll('main button, main a, nav a')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.height < 40 || r.width < (e.closest('.movie-bar') ? 5 : e.closest('.film-bar') ? 24 : 40)); }).map(e => e.textContent.trim().slice(0, 20))''')
     check(not small, f'{where}: too small to tap: {small}')
     cut = p.evaluate('''[...document.querySelectorAll('main *')].filter(e => e.children.length === 0 && e.textContent.trim() && !e.closest('svg, pre, .track') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline').map(e => e.textContent.trim().slice(0, 30))''')
     check(not cut, f'{where}: text does not fit: {cut}')
@@ -59,15 +59,20 @@ def write(p, text):           # types an answer the way a student does
     boxes.nth(0).fill(m[2].replace('.', ','))
     if m[3]: boxes.nth(1).fill(m[3].translate(str.maketrans('⁻⁰¹²³⁴⁵⁶⁷⁸⁹', '-0123456789')))
 
-def learn(p, where, name):       # the green button opens the example piece by piece, then the next page; at the end everything has been seen
-    pages = max(1, p.locator('.idea-row button').count()); at = 0
-    for click in range(90):
-        if p.locator('.example li[hidden], .example[hidden]').count() == 0:
-            at += 1; fits(p, f'{where} page {at}'); shot(p, f'{name}-learn-{at}')
-            if p.locator('.say .skip').count() == 0: break
-            if at == pages: check(False, where + ': the last page does not finish the step'); break
-        p.locator('.say .btn:not(.second)').click(); p.wait_for_timeout(60)
-    check(at == pages, f'{where}: {at} of {pages} pages were shown')
+def part(p, where, name):        # one idea: film and text, then its problems, each answered until it is right
+    if p.locator('.part[data-now=film]').count():
+        check(p.locator('.part .movie').count() == 1 and p.locator('.part .idea-say p').count() > 0, where + ': no film or no text'); shot(p, name + '-part')
+        if p.locator('.say .skip').count() == 0: return False
+        p.locator('.say .btn:not(.second)').click(); p.wait_for_timeout(80)
+    for n in range(8):
+        fits(p, f'{where} problem {n + 1}'); check(p.locator('.part[data-now=task]').count() == 1, where + ': no problem after the film')
+        if n == 0: shot(p, name + '-task')
+        for i in range(4):
+            if p.locator('.say.ok').count(): break
+            p.locator('.choice').nth(i).click()
+        if p.locator('.say .skip').count() == 0: return True
+        p.locator('.say .btn:not(.second)').click(); p.wait_for_timeout(80)
+    check(False, where + ': the problems do not end')
 def lecture(p, where, name): # every page of the lecture with all its words, the film loads
     pages = p.locator('.lecture .film-bar button')
     for i in range(pages.count()):
@@ -95,14 +100,15 @@ def lesson(p, name, tag):    # plays the whole lesson with the answers from cont
         elif s['type'] == 'molecule':
             check(p.evaluate("[...document.querySelectorAll('.molecule canvas')].every(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(x => x))"), where + ': the molecule is not drawn'); p.locator('.choice').nth(s['right']).click()
         elif s['type'] == 'lecture': lecture(p, where, f'{tag}-{name}')
-        elif s['type'] == 'learn': learn(p, where, f'{tag}-{name}')
+        elif s['type'] == 'long': check(p.locator('.long-film .movie').count() == 1, where + ': no long film')
+        elif s['type'] == 'part': told = part(p, where, f'{tag}-{name}-{n}')
         elif s['type'] == 'link': p.locator('.choice').nth(s['right']).click()
         else:
             for i in range(4):
                 if p.locator('.say.ok').count(): break
                 p.locator('.choice').nth(i).click()
-        check(s['type'] in ('lecture', 'learn') or p.locator('.say.ok').count() == 1, where + ': right answer not accepted'); check(p.locator('.say .skip').count() == (s['type'] == 'lecture'), where + ': the skip button'); fits(p, where + ' answered'); shot(p, f'{tag}-{name}-{n}' + ('b' if n == 2 else ''))
-        p.locator('.say .skip' if s['type'] == 'lecture' else '.say .btn:not(.second)').click(); p.wait_for_timeout(120)
+        check(s['type'] in ('lecture', 'long') or (s['type'] == 'part' and not told) or p.locator('.say.ok').count() == 1, where + ': right answer not accepted'); check(p.locator('.say .skip').count() == (s['type'] in ('lecture', 'long')), where + ': the skip button'); fits(p, where + ' answered'); shot(p, f'{tag}-{name}-{n}' + ('b' if n == 2 else ''))
+        p.locator('.say .skip' if s['type'] in ('lecture', 'long') else '.say .btn:not(.second)').click(); p.wait_for_timeout(120)
     p.wait_for_selector('.practice'); check(p.url.endswith('#practice-' + name), f'{name}: lesson does not end in practice')
 
 def topics(p): return ONLY if ONLY is not None else p.evaluate("import('/content/topics.js').then(m => m.readyIn('chem').concat(m.readyIn('bio')).map(t => t.id || t))")
@@ -139,8 +145,8 @@ with sync_playwright() as pw:
         p.locator('.party .btn').last.click(); open_(p, 'stickers'); check(p.locator('.element.got').count() == 1, 'element is not in the album'); shot(p, tag + '-stickers')
         open_(p, 'home'); fits(p, tag + ' home'); shot(p, tag + '-home')
         open_(p, 'chem'); check(p.locator('.stop.done').count() == 1, 'a finished topic is not marked on the road'); shot(p, tag + '-chem')
-        q = new(b, w, hgt); open_(q, 'lesson-moles'); q.locator('.say .skip').click(); q.wait_for_selector('.idea'); q.locator('.say .skip').click(); q.locator('.pick').nth(0).click(); q.locator('.pick').nth(1).click(); q.locator('.say .btn:not(.second)').click(); q.wait_for_timeout(150)      # leave a lesson at step 3, come back from the home page
-        open_(q, 'home'); check('lesson-moles' in q.locator('.hero .btn').first.get_attribute('href'), 'the home page does not lead back to the lesson'); q.locator('.hero .btn').first.click(); q.wait_for_selector('.segments'); q.wait_for_timeout(200); check(q.locator('.slider').count() > 0, 'the lesson does not open where it was left')
+        q = new(b, w, hgt); open_(q, 'lesson-moles'); q.locator('.say .skip').click(); q.wait_for_selector('.lecture'); q.locator('.say .skip').click(); q.locator('.pick').nth(0).click(); q.locator('.pick').nth(1).click(); q.locator('.say .btn:not(.second)').click(); q.wait_for_timeout(150)      # leave a lesson at step 3, come back from the home page
+        open_(q, 'home'); check('lesson-moles' in q.locator('.hero .btn').first.get_attribute('href'), 'the home page does not lead back to the lesson'); q.locator('.hero .btn').first.click(); q.wait_for_selector('.segments'); q.wait_for_timeout(200); check(q.locator('.part .movie').count() > 0, 'the lesson does not open where it was left')
         open_(p, 'practice-conc-prepare-4821'); one = p.locator('.ask').inner_text(); open_(p, 'practice-conc-prepare-4821'); check(one == p.locator('.ask').inner_text(), 'the same code gives another problem')
         open_(p, 'login'); p.locator('.login .row .btn').click(); p.wait_for_timeout(200); fits(p, tag + ' join'); p.locator('form .btn').click(); p.wait_for_timeout(300); check(p.locator('.problem').inner_text() != '', 'empty form is accepted'); shot(p, tag + '-join')
 
@@ -173,7 +179,7 @@ with sync_playwright() as pw:
     p.wait_for_timeout(1500); check(p.locator('.bit').count() == 0 and d.locator('.body').count() == 1, 'the drop does not come back')
 
     # the lecture goes on by itself, stops on a click, ends with a word from the drop
-    p = new(b, 1280, 800); open_(p, 'lesson-moles'); p.wait_for_selector('.lecture[data-kind=clip]', timeout=12000); p.wait_for_function("document.querySelectorAll('.lecture-words .on').length > 1", timeout=20000); p.locator('.film-main').click(); check(p.evaluate("document.querySelector('.lecture video').paused"), 'the lecture does not pause')
+    p = new(b, 1280, 800); open_(p, 'lesson-empirical'); p.wait_for_selector('.lecture[data-kind=clip]', timeout=12000); p.wait_for_function("document.querySelectorAll('.lecture-words .on').length > 1", timeout=20000); p.locator('.film-main').click(); check(p.evaluate("document.querySelector('.lecture video').paused"), 'the lecture does not pause')
     # the film plays when the student asks why, stops when a clip starts, and ends with the right answer
     p = new(b, 1280, 800); open_(p, 'practice-reacting-mass-5'); answer(p, False, 'nomass'); p.locator('.why-button').click(); p.wait_for_timeout(500); check(p.locator('.film.playing').count() == 1, 'the film does not start'); check(p.locator('.node.flag').count() == 1, 'the film does not mark where the student stopped')
     p.locator('.film-main').click(); check(p.locator('.film.playing').count() == 0, 'the film cannot be paused'); p.locator('.film-bar button').last.click(); p.wait_for_timeout(1500); check('144 г' in p.locator('.film-words').inner_text().replace('\u00a0', ' '), 'the film does not end with the right answer')
@@ -196,11 +202,15 @@ with sync_playwright() as pw:
         # the formula button: the page of this kind of problem in a window, the example is never the same question; not in the unit check
         open_(p, 'practice-cells-longnernst-3'); q = p.locator('.ask h1').inner_text(); p.locator('.formula-button').click(); p.wait_for_timeout(300); check('Nernst' in p.locator('.learn-window .idea h2').inner_text(), 'the formula button opens another page'); check(p.locator('.learn-window .example-ask').inner_text() != q, 'the example gives the answer away'); check(p.locator('.learn-window .letters > div').count() == 5, 'letters are missing')
         box = p.locator('.learn-window').bounding_box(); check(box['x'] >= 0 and box['x'] + box['width'] <= w and box['y'] + box['height'] <= hgt, f'{tag}: the formula window does not fit the screen {box}'); shot(p, tag + '-formula', False); p.locator('.learn-window .close').click(); p.wait_for_timeout(200); check(p.locator('dialog').count() == 0 and p.locator('.dock.idle').count() == 1, 'the formula window does not close'); answer(p, False); p.locator('.why-button').click(); check(p.locator('.why .letters').count() == 1, 'no letters under the solution')
+        # the film with subtitles plays by itself, its words light up a part, and it can fill the screen
+        open_(p, 'film-mole'); p.wait_for_function("document.querySelector('.movie .show [data-p].lit')", timeout=9000); p.wait_for_timeout(1200); check(p.locator('.movie.playing').count() == 1 and not p.locator('.movie-time').inner_text().startswith('0:00'), tag + ': the long film does not play'); fits(p, tag + ' film'); shot(p, tag + '-film', False)
+        p.locator('.movie-wide').click(); p.wait_for_timeout(700); box = p.locator('.movie').bounding_box(); check(abs(box['width'] - w) < 3 and abs(box['height'] - hgt) < 3 and abs(box['x']) < 2 and abs(box['y']) < 2, f'{tag}: the film does not fill the screen {box}'); shot(p, tag + '-film-full', False); p.keyboard.press('Escape'); p.wait_for_timeout(200); check(p.locator('.movie.full').count() == 0, tag + ': the film stays on the whole screen')
+        p.locator('.movie-bar button').last.click(); p.wait_for_timeout(400); check(p.locator('.movie-sub').inner_text() != '', tag + ': no words at the last part'); p.locator('.movie-main').click(); check(p.locator('.movie.playing').count() == 0, tag + ': the film does not stop')
         # a lesson: back to an earlier step and forward again, skip in a step that needs the right answer
-        open_(p, 'lesson-moles'); go = lambda how='.btn:not(.second)': (p.locator('.say ' + how).click(), p.wait_for_timeout(750)); go('.skip'); go('.skip'); check(p.locator('.say .skip').count() == 1, 'no skip in a step'); p.locator('.pick').nth(0).click(); go(); check(p.locator('.slider').count() > 0, 'step 3 is not open'); check(p.locator('.segments button:enabled').count() == 4, 'steps that are not reached yet can be opened')
+        open_(p, 'lesson-empirical'); go = lambda how='.btn:not(.second)': (p.locator('.say ' + how).click(), p.wait_for_timeout(750)); go('.skip'); check(p.locator('.say .skip').count() == 1, 'no skip in a step'); [p.locator('.pick').nth(i).click() for i in (0, 1)]; go(); check(p.locator('.part .movie').count() == 1, 'step 3 is not open'); check(p.locator('.segments button:enabled').count() == 3, 'steps that are not reached yet can be opened')
         p.locator('.back').click(); p.wait_for_timeout(750); check(p.locator('.pick').count() == 2 and p.locator('.say .btn.off').count() == 0, 'the back button does not lead to a finished step'); p.locator('.segments button').nth(0).click(); p.wait_for_timeout(750); check(p.locator('.lesson > * .lecture').count() == 1, 'the row of steps does not lead to the lecture')
-        p.locator('.segments button').nth(3).click(); p.wait_for_timeout(750); check(p.locator('.slider').count() > 0, 'the row of steps does not lead forward'); fits(p, tag + ' lesson steps'); shot(p, tag + '-steps')
-        go('.skip'); check(p.locator('.segments .on').count() == 4, 'skip does not lead to the next step')
+        p.locator('.segments button').nth(2).click(); p.wait_for_timeout(750); check(p.locator('.part .movie').count() == 1, 'the row of steps does not lead forward'); fits(p, tag + ' lesson steps'); shot(p, tag + '-steps')
+        go('.skip'); check(p.locator('.segments .on').count() == 3, 'skip does not lead to the next step')
         # 100 points: a window with the way to the next topic, a star; the green button leads out
         p.evaluate("async () => { const { empty } = await import('/js/brain/progress.js'), s = empty(); s.topics.conc = { score: 97, tries: 20, right: 19, done: true, step: 0, due: 0, at: 1 }; s.stickers.conc = 1; localStorage.setItem('dasgal:guest', JSON.stringify(s)); }")
         open_(p, 'practice-conc'); answer(p, True); p.wait_for_selector('.party'); check('100' in p.locator('.party h2').inner_text() and p.locator('.party .btn').count() == 2, 'nothing happens at 100 points'); p.locator('.party .second').click(); fits(p, tag + ' 100 points'); check(p.locator('.score .star').count() == 1, 'no star at 100 points')
@@ -208,7 +218,7 @@ with sync_playwright() as pw:
     # the drop carries the pages; with less motion they change at once; every sound can be played
     p = new(b, 1280, 800); p.goto(URL); p.wait_for_selector('.start .hopper'); check(p.locator('.start .name').bounding_box()['width'] > 1000, 'the first screen is small'); p.wait_for_selector('.sweep'); p.wait_for_selector('main > *'); p.wait_for_timeout(700)
     p.evaluate("location.hash = 'chem'"); p.wait_for_selector('.sweep .drop'); p.wait_for_selector('.road'); p.evaluate("location.hash = 'bio'; setTimeout(() => location.hash = 'clips', 40)"); p.wait_for_timeout(1300); check(p.locator('.sweep').count() == 0 and p.locator('.unit-tabs').count() == 1, 'two quick page changes end on the wrong page')
-    p.evaluate("location.hash = 'lesson-moles'"); p.wait_for_selector('.lecture'); p.wait_for_timeout(600); check(p.locator('.lecture.playing').count() == 1, 'the lecture does not start after the wave'); p.evaluate("location.hash = 'practice-moles-frommass-1'"); p.wait_for_selector('.practice'); p.wait_for_timeout(600); check(p.locator('.typed .num:focus').count() == 1, 'the number box is not ready for typing after the wave')
+    p.evaluate("location.hash = 'lesson-empirical'"); p.wait_for_selector('.lecture'); p.wait_for_timeout(600); check(p.locator('.lecture.playing').count() == 1, 'the lecture does not start after the wave'); p.evaluate("location.hash = 'practice-moles-frommass-1'"); p.wait_for_selector('.practice'); p.wait_for_timeout(600); check(p.locator('.typed .num:focus').count() == 1, 'the number box is not ready for typing after the wave')
     long = p.evaluate("async () => { const { SETS } = await import('/content/sounds.js'), c = new OfflineAudioContext(1, 44100, 44100), out = {}; for (const f of new Set(Object.values(SETS).flatMap(s => Object.values(s).filter(Array.isArray).map(x => x[0])))) out[f] = (await c.decodeAudioData(await (await fetch('assets/sounds/' + f)).arrayBuffer())).duration; return out; }"); check(len(long) > 25 and all(0.005 < x < 5 for x in long.values()), f'a sound file does not open: {long}')
     open_(p, 'voice-warm-9'); fits(p, 'voice'); p.keyboard.press('KeyP'); p.wait_for_timeout(5200); check(p.evaluate("[...document.querySelectorAll('.lit')].map(x => x.dataset.p).join()") == 'iron', 'the recording page does not light the named part'); open_(p, 'voice-short'); fits(p, 'voice');
     open_(p, 'sounds'); fits(p, 'sounds'); p.locator('.sound-set .pick-topic').first.click(); p.wait_for_timeout(200); check(p.evaluate("import('/js/core/log.js').then(m => m.getEvents().filter(e => e.what === 'no sound').length)") == 0, 'a sound does not play'); p.locator('.sound-set .btn').first.click(); p.wait_for_timeout(1000); check(p.locator('.sound-set.now h2').inner_text() == 'Switch', 'the sound set cannot be changed')

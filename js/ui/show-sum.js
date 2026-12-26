@@ -1,15 +1,16 @@
 // Calculations as cards: mass : molar mass = moles. The numbers are examples, the part names stay the same for every problem.
 import { C, p, t, l, box, path, arrow, ball, sub, balance } from './show.js';
 
-const ICON = {      // small pictures, 150 wide, the middle at x, the floor at y
+export const ICON = {      // small pictures, 150 wide, the middle at x, the floor at y
   mass: (x, y) => `<g transform="translate(${x} ${y - 52}) scale(.62)">${balance(0, 0, 'г')}${path('M-60 -14Q-30 -26 -20 -48Q0 -70 20 -48Q32 -24 60 -14Z', { f: '#CBD5E1' })}</g>`,
   one: (x, y) => ICON.mass(x, y) + box(x - 48, y - 124, 96, 30, { r: 10, f: C.blue, c: C.blue }) + t(x, y - 102, '1 моль', { z: 20, f: '#fff' }),
   mol: (x, y) => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const r = i < 4 ? 0 : i < 7 ? 1 : i < 9 ? 2 : 3, k = i - [0, 4, 7, 9][r]; return ball(x - 45 + k * 30 + r * 15, y - 16 - r * 26, 14, 'dot'); }).join(''),
   vol: (x, y, dots = 0, f = '#CFE4FF') => path(`M${x - 48} ${y - 84}H${x + 48}V${y - 10}Q${x + 48} ${y} ${x + 38} ${y}H${x - 38}Q${x - 48} ${y} ${x - 48} ${y - 10}Z`, { f, w: 0 }) + Array.from({ length: dots }, (_, i) => ball(x - 34 + (i % 4) * 22, y - 66 + Math.floor(i / 4) * 24, 7, 'dot')).join('') + path(`M${x - 54} ${y - 118}L${x - 48} ${y - 110}V${y - 10}Q${x - 48} ${y} ${x - 38} ${y}H${x + 38}Q${x + 48} ${y} ${x + 48} ${y - 10}V${y - 116}`),
+  gas: (x, y) => `<ellipse cx="${x}" cy="${y - 64}" rx="50" ry="56" fill="#CFE4FF" stroke="${C.ink}" stroke-width="3"/>` + path(`M${x - 7} ${y}L${x} ${y - 8}L${x + 7} ${y}Z`, { f: '#CFE4FF' }) + [[-22, -80], [4, -92], [24, -66], [-6, -58], [-26, -46], [14, -36]].map(([a, b]) => ball(x + a, y + b, 6, 'dot')).join(''),
   conc: (x, y) => ICON.vol(x, y, 12, '#BBD8FF'), acid: (x, y) => ICON.vol(x, y, 8, '#FFD9DE'), n: (x, y) => ICON.mol(x, y), index: (x, y) => ball(x, y - 62, 34, 'O', true) + ball(x - 40, y - 28, 22, 'H', true) + ball(x + 40, y - 28, 22, 'H', true), big: (x, y) => t(x, y - 30, '6.02', { z: 40 }) + t(x, y, '· 10²³', { z: 28 }), pct: (x, y) => t(x, y - 24, '%', { z: 88, f: C.blue }),
 };
 // cells: [part, icon, name, number, unit], between them the signs
-const sum = (title, cells, signs) => () => { const n = cells.length, w = n > 3 ? 206 : 268, gap = (1000 - n * w) / (n + 1); return t(500, 52, title, { z: 27, f: C.grey }) + cells.map(([id, icon, name, num, unit], i) => { const x = gap + i * (w + gap), last = i === n - 1; return p(id, box(x, 96, w, 378, { f: last ? '#F2FBF4' : '#F7FAFF', c: last ? C.green : C.line }) + ICON[icon](x + w / 2, 268) + t(x + w / 2, 322, name, { z: n > 3 ? 19 : 22, w: 700, f: C.grey }) + t(x + w / 2, 386, num, { z: 46, f: last ? C.green : C.ink }) + t(x + w / 2, 430, unit, { z: 26 }), last) + (last ? '' : t(x + w + gap / 2, 298, signs[i], { z: 52 })); }).join(''); };
+export const sum = (title, cells, signs) => () => { const n = cells.length, w = n > 3 ? 206 : 268, gap = (1000 - n * w) / (n + 1); return t(500, 52, title, { z: 27, f: C.grey }) + cells.map(([id, icon, name, num, unit], i) => { const x = gap + i * (w + gap), last = i === n - 1; return p(id, box(x, 96, w, 378, { f: last ? '#F2FBF4' : '#F7FAFF', c: last ? C.green : C.line }) + ICON[icon](x + w / 2, 268) + t(x + w / 2, 322, name, { z: n > 3 ? 19 : 22, w: 700, f: C.grey }) + t(x + w / 2, 386, num, { z: 46, f: last ? C.green : C.ink }) + t(x + w / 2, 430, unit, { z: 26 }), last) + (last ? '' : t(x + w + gap / 2, 298, signs[i], { z: 52 })); }).join(''); };
 
 export default {
   a1: sum('NaOH', [['m', 'mass', 'масс', '8.0', 'г'], ['M', 'one', 'молийн масс', '40', 'г/моль'], ['n', 'mol', 'молийн тоо', '0.20', 'моль']], ['÷', '=']),

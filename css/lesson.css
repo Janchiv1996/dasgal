@@ -38,7 +38,7 @@
 .given { width: fit-content; padding: 8px 16px; border-radius: 14px; background: var(--blue-soft); font-weight: 700; }
 @media (max-width: 760px) {
   .lesson { gap: 18px; } .lesson .top, .practice .top { gap: 10px 12px; }
-  .lesson .top { flex-wrap: wrap; justify-content: flex-end; } .lesson .top .close { margin-right: auto; } .segments { flex-basis: 100%; order: 3; gap: 5px; } .segments button { min-height: 44px; align-content: start; padding-top: 6px; } .segments span { display: none; } .segments .here { flex: 2.6; } .segments .here span { display: block; }
+  .lesson, .lesson .top { min-width: 0; } .focus.lesson { grid-template-columns: minmax(0, 1fr); } .lesson .top { flex-wrap: wrap; justify-content: flex-end; } .lesson .top .close { margin-right: auto; } .segments { flex: 0 0 100%; min-width: 0; max-width: 100%; box-sizing: border-box; order: 3; gap: 5px; overflow-x: auto; scrollbar-width: none; } .segments button { min-width: 40px; min-height: 44px; align-content: start; padding-top: 6px; } .segments span { display: none; } .segments .here { flex: 2.6; min-width: 76px; } .segments .here span { display: block; }
   .to-lecture { min-height: 44px; padding: 4px 13px 4px 8px; font-size: 16px; }
   .dock .btn { padding-inline: 12px; font-size: 17px; min-height: 50px; } .lesson .dock { gap: 8px 12px; min-height: 0; padding: 10px 12px 14px; } .lesson .dock .drop { --size: 46px !important; } .lesson .dock p { line-height: 1.35; }
   .say { flex-wrap: wrap; gap: 10px 14px; padding: 12px 14px; } .say .btn { width: 100%; } .dock { bottom: 6px; } .dock-buttons { width: 100%; } .dock-buttons .btn { flex: 1; width: auto; padding-inline: 14px; }
