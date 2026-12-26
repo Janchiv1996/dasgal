@@ -1,5 +1,5 @@
 // Short films of the lessons moles, empirical, reacting: one film for every page of content/<topic>/learn.js, about the same text.
-// A line: ['picture', 'words'] or { clip: '3D clip with its own words' }. [words|part] lights a part of the picture (js/ui/show-*.js).
+// A line: ['picture', 'words'], ['photo:mg', 'words'] (content/photos.js) or { clip: '3D clip with its own words' }. [words|part] lights a part of the picture (js/ui/show-*.js).
 // The example at the end of a film is added by js/ui/movie.js from the page.
 export const moles = [
   [{ clip: 'dozen' }, ['mol1', 'Цаасыг [500 хуудастай боодлоор|pack] тоолдог.'], ['mol1', 'Атом, молекулыг [молиор|mol] тоолно. 1 моль = [6.02 · 10²³ ширхэг|na].'], { clip: 'samecount' }],
@@ -19,6 +19,6 @@ export const empirical = [
 ];
 export const reacting = [
   [{ clip: 'halve' }, ['a3', '[Коэффициентийг|k] харна. 2 моль Al 3 моль Cl₂-той урвалд орно.'], ['a3', '0.40 моль Al байна. [2-т хувааж, 3-аар үржүүлнэ|k].'], ['a3', '[0.60 моль Cl₂|ans] хэрэгтэй.'], ['a3', '[Коэффициент|k] молийн харьцааг заана. Массын харьцааг заадаггүй.']],
-  [{ clip: 'mgburn' }, ['road', 'Грамм, грамм хоёрыг шууд харьцуулахгүй. Моль дундуур дамжина.'], ['road', 'H₂-ын [массаас|ma] эхэлнэ. 2-т хуваахад [3.0 моль|na].'], ['road', '3H₂-оос 2NH₃ үүснэ. 3-т хувааж, 2-оор үржүүлнэ: [2.0 моль NH₃|nb].'], ['road', 'Молийг 17-оор үржүүлнэ. [34 г NH₃|mb] гарна.'], ['road', 'Бүтээгдэхүүнээс урвалж руу бодоход ч зам нь ижил.']],
+  [['photo:mg', 'Магни агаарт нүд гялбам цагаан дөлөөр шатна.'], { clip: 'mgburn' }, ['road', 'Грамм, грамм хоёрыг шууд харьцуулахгүй. Моль дундуур дамжина.'], ['road', 'H₂-ын [массаас|ma] эхэлнэ. 2-т хуваахад [3.0 моль|na].'], ['road', '3H₂-оос 2NH₃ үүснэ. 3-т хувааж, 2-оор үржүүлнэ: [2.0 моль NH₃|nb].'], ['road', 'Молийг 17-оор үржүүлнэ. [34 г NH₃|mb] гарна.'], ['road', 'Бүтээгдэхүүнээс урвалж руу бодоход ч зам нь ижил.']],
   [['bake', '[Холимогт|before] NaHCO₃ хэд байгааг олно. Бусад нь халаахад өөрчлөгдөхгүй.'], ['bake', '[Халаахад|after] CO₂, усны уур гарна.'], ['bake', '[3.1 г|gone] багассан. 1 моль CO₂, 1 моль H₂O хамтдаа 62 г.'], ['bake', '3.1-ийг 62-т хуваана. Үүнээс NaHCO₃-ын моль, масс, [хувь|end] гарна.']],
 ];

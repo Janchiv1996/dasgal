@@ -1,12 +1,13 @@
 // A film with subtitles: pictures, 3D clips and drawings change while the words under them say what is seen. No sound is needed.
 //   movie(lines, { done })          el.start()   lines: scripts from content/movies/ and content/voice/
 //   filmOf(topic, i, example)       the lines for page i of the explanation part: its own script, or one made from the text of the page, then the example
-// A line: { pic | clip | board | ex, text }. [words|part] in the text lights a part of the picture. How it looks: css/movie.css
+// A line: { pic | photo | clip | board | ex, text }. [words|part] in the text lights a part of the picture. How it looks: css/movie.css
 import { h, add } from '../core/h.js';
 import { rich, plain, cut } from '../core/rich.js';
 import { calm } from '../core/prefs.js';
 import { CLIPS } from '../../content/clips.js';
 import { SYMBOLS } from '../../content/symbols.js';
+import { PHOTOS } from '../../content/photos.js';
 import { picture, loadPictures } from './show.js';
 import { scene, tween } from './scenes.js';
 import { icon, picturesOf } from './film.js';
@@ -16,7 +17,7 @@ import { T } from '../../content/text.js';
 
 const M = T.movie, bare = text => plain(cut(text).map(c => c[0]).join('')), read = text => 1300 + Math.min(8200, bare(text).length * 62);      // how long a line stays, ms
 const clipLines = id => CLIPS[id].say.map(([at, text]) => ({ clip: id, at, text }));
-export const scriptLines = list => list.flatMap(x => (Array.isArray(x) ? [{ pic: x[0], text: x[1] }] : x.clip ? clipLines(x.clip) : x.lines ? x.lines.map(l => ({ pic: x.pic, text: l })) : [x]));
+export const scriptLines = list => list.flatMap(x => (Array.isArray(x) ? [{ [x[0].startsWith('photo:') ? 'photo' : 'pic']: x[0].replace('photo:', ''), text: x[1] }] : x.clip ? clipLines(x.clip) : x.lines ? x.lines.map(l => ({ pic: x.pic, text: l })) : [x]));
 
 export function filmOf(topic, i, example, last) {      // last: the answer in words, when the steps do not say it
   const idea = topic.learn[i], big = [idea.big || []].flat(), keys = (idea.keys || []).map(k => (Array.isArray(k) ? k : [k, ...(SYMBOLS[k] || [])])), out = [];
@@ -29,7 +30,7 @@ export function filmOf(topic, i, example, last) {      // last: the answer in wo
   if (example) out.push({ ex: example, step: 0, text: T.learn.example + '.', time: read(example.ask + (example.given || '')) }, ...example.steps.map((s, n) => ({ ex: example, step: n + 1, text: `${n + 1}. ${s.mn}.`, time: read(s.mn + s.text) })), ...(last ? [{ ex: example, step: example.steps.length + 1, text: `${T.learn.answer}${last}.` }] : []));
   return out;
 }
-const same = (a, b) => a && b && ['pic', 'clip', 'board', 'ex'].every(k => a[k] === b[k]);
+const same = (a, b) => a && b && ['pic', 'photo', 'clip', 'board', 'ex'].every(k => a[k] === b[k]);
 const timeOf = l => l.time || read(l.text);
 const lengthOf = s => (s[0].clip ? Math.max((CLIPS[s[0].clip].long || 9) * 1000, 0) + 500 : s.reduce((n, l) => n + timeOf(l), 0));
 const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}`;
@@ -38,6 +39,7 @@ const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 
 const STAGE = {
   pic(l) { const pic = picture(l.pic); return { el: pic.el, pic, svg: pic.el.firstChild }; },
   clip(l) { const c = CLIPS[l.clip], v = h('video', { src: `assets/clips/${c.file || l.clip}.mp4`, poster: `assets/clips/${c.file || l.clip}.jpg`, playsinline: true, preload: 'auto' }); v.muted = true; return { el: v, video: v }; },
+  photo(l) { const p = PHOTOS[l.photo]; return { el: h('figure.movie-photo.' + p.fit, h('img', { src: `assets/photos/${l.photo}.webp`, alt: p.mn, style: { 'object-position': `50% ${p.at ?? 50}%` } }), h('figcaption', `${p.by}, ${p.license}`)) }; },
   board({ board: b }) {
     const rows = b.keys.map(([sign, name]) => h('div', h('b', rich(sign)), h('span', name))), pic = h('div.board-pic', scene(b.show));
     return { el: h('div.board' + (b.big.length || rows.length ? '' : '.alone'), pic, h('div.board-words', b.big.map(x => h('p.board-big', rich(x))), rows.length > 0 && h('div.board-keys', rows))), line(l) { if (l.show) { tween(pic, this.was || b.show, l.show, calm() ? 0 : 900); this.was = l.show; } rows.forEach((r, i) => { if (i === l.key) r.classList.add('on'); r.classList.toggle('now', i === l.key); }); } };
@@ -64,7 +66,7 @@ export function movie(lines, { done = () => {}, name = M.name } = {}) {
 
   function open(i) {
     now?.video?.pause(); Object.assign(at, { scene: i, line: -1, ms: 0, seen: [], end: false, stuck: 0, was: -1 });
-    const l = scenes[i][0], kind = l.clip ? 'clip' : l.board ? 'board' : l.ex ? 'ex' : 'pic';
+    const l = scenes[i][0], kind = l.clip ? 'clip' : l.board ? 'board' : l.ex ? 'ex' : l.photo ? 'photo' : 'pic';
     now = STAGE[kind](l); el.dataset.kind = kind; stage.replaceChildren(now.el); if (!calm()) now.el.classList.add('enter'); cam.look(now.svg);
     const next = scenes[i + 1]?.[0].clip; if (next) new Image().src = `assets/clips/${CLIPS[next].file || next}.jpg`;
     line(0);

@@ -51,12 +51,13 @@ for (const m of (await import('node:fs')).readFileSync(new URL('../css/road.css'
   console.log(`voice: ${n} lines, ${Object.keys(P).length} pictures`); }
 
 /* ---- 3c. the short films of the lessons: pictures and parts exist, one film for every page, about a minute ---- */
-{ const { FILMS } = await use('content/movies/index.js'), { loadTopic, TOPICS } = await use('content/topics.js'), { cut, plain } = await use('js/core/rich.js'), P = await (await use('js/ui/show.js')).loadPictures(), { CLIPS } = await use('content/clips.js'); let n = 0;
+{ const { FILMS } = await use('content/movies/index.js'), { loadTopic, TOPICS } = await use('content/topics.js'), { cut, plain } = await use('js/core/rich.js'), P = await (await use('js/ui/show.js')).loadPictures(), { CLIPS } = await use('content/clips.js'), { PHOTOS } = await use('content/photos.js'); let n = 0;
   for (const id of Object.keys(FILMS)) { const topic = await loadTopic(id);
     topic.learn.forEach((x, i) => { const say = t => bad.push(`content/movies: ${id} film ${i + 1}: ${t}`); if (!x.film) return say('is missing');
       const last = {}; let time = 0;
       for (const l of x.film) { if (!Array.isArray(l)) { if (!CLIPS[l.clip]?.say) say(`no clip "${l.clip}"`); time += (CLIPS[l.clip]?.long || 9); continue; }
         const [pic, text] = l, words = plain(cut(text).map(c => c[0]).join('')); time += 1.3 + words.length * 0.062; n++;
+        if (pic.startsWith('photo:')) { const k = pic.slice(6); if (!PHOTOS[k]?.by || !PHOTOS[k].license || !readdirSync(join(root, 'assets/photos')).includes(k + '.webp')) say(`no photo "${k}" with author, license and file`); continue; }
         if (!P[pic]) { say(`no picture "${pic}"`); continue; }
         if (words.length > 130) say(`a line is too long (${words.length}): ${words}`); if (/[\[\]|{}]/.test(words)) say('broken marks: ' + words);
         const names = new Set([...P[pic]().matchAll(/data-p="(\w+)"/g)].map(m => m[1])), later = new Set([...P[pic]().matchAll(/data-p="(\w+)" class="later"/g)].map(m => m[1]));

@@ -3,9 +3,12 @@
 // ORDER: the way through a lesson. l: lecture is always first. Numbers: pages of the explanation, each with its problems.
 //        p predict, e explore, m molecule, k link, s solve: the steps of content/<topic>/lesson.js
 // LONG: the long film at the start of a unit, a script from content/voice/
+// Biology: content/movies/bio.js
+import * as bio from './bio.js';
+
 const mole = () => import('./mole.js'), react = () => import('./react.js'), solution = () => import('./solution.js');
-export const FILMS = { moles: mole, empirical: mole, reacting: mole, balance: react, limiting: react, yield: react, gasvolume: solution, conc: solution, titration: solution };
-export const LONG = { mole: { mn: 'Гар дулаацуулагч яагаад халдаг вэ?', en: 'how a hand warmer works', film: () => import('../voice/warm.js') } };
+export const FILMS = { moles: mole, empirical: mole, reacting: mole, balance: react, limiting: react, yield: react, gasvolume: solution, conc: solution, titration: solution, ...bio.FILMS };
+export const LONG = { mole: { mn: 'Гар дулаацуулагч яагаад халдаг вэ?', en: 'how a hand warmer works', film: () => import('../voice/warm.js') }, ...bio.LONG };
 
 // topic: { page: clip }
 export const CLIP_OF = {
@@ -14,7 +17,7 @@ export const CLIP_OF = {
   orbitals: { 1: 'orbitals' }, ionization: { 3: 'ionization' }, shapes: { 1: 'shapes' }, polarity: { 2: 'polarity' }, forces: { 1: 'forces' }, lattices: { 3: 'hit' }, gaslaws: { 1: 'gaslaws' },
   kc: { 3: 'kc' }, ph: { 1: 'ph' }, weak: { 2: 'weak' }, buffer: { 1: 'buffer' }, ksp: { 1: 'ksp' }, ratelaw: { 4: 'ratelaw' }, entropy: { 1: 'entropy' }, cells: { 2: 'cell' }, electrolysis: { 1: 'electrolysis' }, transition: { 4: 'transition' }, nuclear: { 2: 'nuclear' },
   naming: { 4: 'naming' }, isomers: { 3: 'mirror' }, alkanes: { 1: 'alkanes' }, alkenes: { 1: 'alkenes' }, alcohols: { 2: 'alcohols' }, carbonyl: { 2: 'carbonyl' }, esters: { 3: 'esters' }, arenes: { 1: 'benzene' }, amines: { 3: 'amines' }, polymers: { 1: 'polymer' },
-  enzyme: { 1: 'enzyme' }, osmosis: { 1: 'osmosis' }, respiration: { 1: 'respiration' }, nephron: { 2: 'nephron' },
+  ...bio.CLIP_OF,
 };
 
 export const ORDER = {
@@ -27,5 +30,5 @@ export const ORDER = {
   kc: 'p 1 2 e 3 k 4 5 s', ph: 'p 1 e 2 3 4 k 5 s', weak: 'p 1 2 k 3 e 4 5 s', buffer: 'p 1 k 2 3 e 4 5 s', ksp: 'p 1 2 3 4 e k 5 s',
   ratelaw: 'p 1 2 3 4 e 5 k 6 s', entropy: 'p 1 2 3 k 4 e 5 s', cells: 'p 1 2 k 3 e 4 5 s', electrolysis: 'p 1 2 3 k 4 e 5 s', transition: 'p 1 2 3 e 4 k s', nuclear: 'p 1 2 3 k 4 e 5 s',
   naming: 'p 1 e 2 3 4 k s', isomers: 'p 1 e 2 k 3 m s', alkanes: 'p 1 k 2 e 3 m 4 5 s', alkenes: 'p 1 m 2 e 3 k s', alcohols: 'p 1 m 2 e 3 4 k 5 s', carbonyl: 'p 1 m 2 e 3 k s', esters: 'p 1 2 e m 3 k 4 s', arenes: 'p 1 e m 2 k 3 s', amines: 'p 1 2 m k 3 e 4 s', polymers: 'p 1 2 e 3 k 4 s',
-  enzyme: 'p 1 2 e 3 k s', osmosis: 'p 1 2 k 3 4 e s', respiration: 'p 1 e 2 3 k s', nephron: 'p 1 2 3 e 4 k s',
+  ...bio.ORDER,
 };
